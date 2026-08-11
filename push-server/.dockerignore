@@ -1,0 +1,8 @@
+.env
+node_modules
+subscriptions*.json
+state.json
+stats.json
+teams_cache.json
+weather_*.json
+*.tmp

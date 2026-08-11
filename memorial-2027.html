@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/webp" href="/assets/logos/logo-solectwo-gwizdziny.webp" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Memoriał 2027" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://memorial.z4quuu.com/memorial-2027" />
+  <meta property="og:title" content="II Memoriał im. Bolesława Groszkowskiego — 2027" />
+  <meta property="og:description" content="Edycja 2027 jest w przygotowaniu. Aktualne informacje pojawią się na tej stronie." />
+  <meta property="og:image" content="https://memorial.z4quuu.com/assets/logos/logo-og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <title>II Memoriał 2027 — edycja w przygotowaniu</title>
+  <link rel="stylesheet" href="/styles.css?v=16.27.07.26" />
+</head>
+<body class="edition-placeholder-page">
+
+<header id="site-header">
+  <h1>⚽🏆 II MEMORIAŁ IM. BOLESŁAWA GROSZKOWSKIEGO 🏆⚽</h1>
+  <div class="live-badge">
+    <span class="edition-placeholder-badge">2027 · Edycja w przygotowaniu</span>
+  </div>
+  <div class="header-actions">
+    <button class="header-action-btn" onclick="shareSite()">📤 Udostępnij</button>
+  </div>
+</header>
+
+<nav id="main-nav">
+  <div class="nav-inner"></div>
+</nav>
+
+<main class="edition-placeholder">
+  <section class="edition-placeholder-hero" aria-labelledby="edition-placeholder-title">
+    <div class="edition-placeholder-year">2027</div>
+    <div class="memorial-eyebrow">II Memoriał im. Bolesława Groszkowskiego</div>
+    <h2 id="edition-placeholder-title">Przygotowujemy kolejną edycję turnieju</h2>
+    <p>Data wydarzenia, zasady zapisów, harmonogram oraz komunikaty organizacyjne zostaną opublikowane tutaj, gdy będą gotowe.</p>
+    <div class="memorial-hero-actions">
+      <a class="memorial-btn memorial-btn-primary" href="/">Strona Memoriału</a>
+      <button class="memorial-btn memorial-btn-secondary" type="button" onclick="openEditionsModal()">Wybierz edycję</button>
+    </div>
+  </section>
+
+  <section id="informacje" class="placeholder-info-grid" aria-label="Aktualny status edycji 2027">
+    <article class="placeholder-info-card">
+      <span>📅</span>
+      <strong>Termin</strong>
+      <p>Zostanie ogłoszony</p>
+    </article>
+    <article class="placeholder-info-card">
+      <span>📍</span>
+      <strong>Miejsce</strong>
+      <p>Boisko KS Wicher Gwiździny</p>
+    </article>
+    <article class="placeholder-info-card">
+      <span>📝</span>
+      <strong>Zapisy</strong>
+      <p>Jeszcze nie rozpoczęte</p>
+    </article>
+  </section>
+
+  <section class="placeholder-registration-card">
+    <div>
+      <div class="memorial-eyebrow">Zapisy 2027</div>
+      <h2>Informacje pojawią się na stronie głównej</h2>
+      <p>Żeby nie powielać danych, status zapisów, limit miejsc i dane kontaktowe będą publikowane wyłącznie w jednym miejscu. Numer telefonu pozostaje obecnie ukryty.</p>
+    </div>
+    <a class="memorial-btn memorial-btn-primary" href="/#zapisy">Sprawdź status zapisów</a>
+  </section>
+
+  <section id="co-dalej" class="placeholder-next-section">
+    <div class="memorial-section-heading">
+      <span>→</span>
+      <div>
+        <div class="memorial-eyebrow">W kolejnych etapach</div>
+        <h2>Ta strona zmieni się w centrum edycji 2027</h2>
+      </div>
+    </div>
+    <div class="placeholder-features">
+      <div>📢 <strong>Ogłoszenia organizatora</strong></div>
+      <div>🕐 <strong>Harmonogram turnieju</strong></div>
+      <div>👥 <strong>Drużyny i składy</strong></div>
+      <div>⚽ <strong>Wyniki na żywo</strong></div>
+      <div>📊 <strong>Tabele i statystyki</strong></div>
+      <div>🔔 <strong>Powiadomienia aplikacji</strong></div>
+    </div>
+  </section>
+
+  <section class="placeholder-links" aria-label="Aktualne linki">
+    <h2>Aktualne linki</h2>
+    <div class="placeholder-link-grid">
+      <a href="/">🏠 Strona Memoriału</a>
+      <a href="/memorial-2026">🏆 Archiwum edycji 2026</a>
+      <a href="https://www.facebook.com/profile.php?id=100083539021858" target="_blank" rel="noopener">📣 Sołectwo wsi Gwiździny — Facebook ↗</a>
+      <a href="https://www.google.com/maps/search/?api=1&amp;query=Boisko+KS+Wicher+Gwi%C5%BAdziny" target="_blank" rel="noopener">📍 Boisko KS Wicher — Mapy Google ↗</a>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer">
+  <span>© 2026 Jan Gawiński</span>
+  <span class="footer-sep">·</span>
+  <span class="footer-nick">z4quuu</span>
+</footer>
+
+<button id="back-to-top" aria-label="Do góry" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script src="/nav.js?v=16.27.07.26"></script>
+<script>
+  window.addEventListener('scroll', function () {
+    document.getElementById('back-to-top')
+      .classList.toggle('visible', window.scrollY > 300);
+  }, { passive: true });
+</script>
+
+</body>
+</html>

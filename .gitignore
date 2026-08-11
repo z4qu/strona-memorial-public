@@ -1,0 +1,26 @@
+# Push server — dane wrażliwe i runtime
+push-server/.env
+push-server/.env.*
+!push-server/.env.example
+push-server/node_modules/
+push-server/subscriptions*.json
+push-server/state.json
+push-server/stats.json
+push-server/teams_cache.json
+push-server/weather_*.json
+
+# Local source data and generated reports
+sheets/
+*.xlsx
+*.xls
+*.csv
+
+# System operacyjny
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Edytory
+.vscode/
+*.swp
+*.swo

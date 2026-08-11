@@ -1,0 +1,19 @@
+{
+  "name": "memorial-push-server",
+  "version": "1.0.0",
+  "description": "Web Push serwer dla I Memoriału im. Bolesława Groszkowskiego",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "generate-keys": "node -e \"const wp=require('web-push');const k=wp.generateVAPIDKeys();console.log('VAPID_PUBLIC_KEY='+k.publicKey+'\\nVAPID_PRIVATE_KEY='+k.privateKey);\""
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.22.2",
+    "express-rate-limit": "^7.4.1",
+    "helmet": "^8.0.0",
+    "node-fetch": "^2.7.0",
+    "web-push": "^3.6.7"
+  }
+}

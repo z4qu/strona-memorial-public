@@ -1,0 +1,9 @@
+.git
+.DS_Store
+Dockerfile
+docker-compose.yml
+docs
+sheets
+push-server
+node_modules
+*.log

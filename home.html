@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<!-- Ponadczasowa strona główna Memoriału. -->
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/webp" href="/assets/logos/logo-solectwo-gwizdziny.webp" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Memoriał Gwiździny" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://memorial.z4quuu.com/" />
+  <meta property="og:title" content="Memoriał im. Bolesława Groszkowskiego" />
+  <meta property="og:description" content="Pamięć, sport i wspólnota. Oficjalna strona Memoriału w Gwiździnach." />
+  <meta property="og:image" content="https://memorial.z4quuu.com/assets/logos/logo-og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <title>Memoriał im. Bolesława Groszkowskiego</title>
+  <link rel="stylesheet" href="/styles.css?v=16.27.07.26" />
+</head>
+<body class="memorial-home-page">
+
+<header id="site-header">
+  <h1>⚽🏆 MEMORIAŁ IM. BOLESŁAWA GROSZKOWSKIEGO 🏆⚽</h1>
+  <div class="live-badge">
+    <span class="home-header-subtitle">Pamięć · Sport · Wspólnota</span>
+  </div>
+  <div class="header-actions">
+    <button class="header-action-btn" onclick="shareSite()">📤 Udostępnij</button>
+  </div>
+</header>
+
+<nav id="main-nav">
+  <div class="nav-inner"></div>
+</nav>
+
+<main class="memorial-home">
+  <section class="memorial-hero" aria-labelledby="memorial-hero-title">
+    <div class="memorial-hero-copy">
+      <div class="memorial-eyebrow">Gwiździny · Turniej piłki nożnej</div>
+      <h2 id="memorial-hero-title">Turniej, który łączy pamięć o człowieku z pasją do sportu</h2>
+      <p>Memoriał im. Bolesława Groszkowskiego upamiętnia wieloletniego Prezesa KS Wicher Gwiździny i ważną postać lokalnej społeczności. Każda edycja łączy sportową rywalizację, spotkanie mieszkańców i wspólne pielęgnowanie pamięci.</p>
+      <div class="memorial-hero-actions">
+        <a class="memorial-btn memorial-btn-primary" href="/memorial-2027">Zobacz edycję 2027</a>
+        <button class="memorial-btn memorial-btn-secondary" type="button" onclick="openEditionsModal()">Wybierz edycję</button>
+      </div>
+    </div>
+    <div class="memorial-hero-mark" aria-hidden="true">
+      <span>🏆</span>
+      <strong>Memoriał</strong>
+      <small>im. Bolesława Groszkowskiego</small>
+    </div>
+  </section>
+
+  <section id="o-memoriale" class="memorial-section">
+    <div class="memorial-section-heading">
+      <span>01</span>
+      <div>
+        <div class="memorial-eyebrow">O Memoriale</div>
+        <h2>Pamięć, która łączy kolejne pokolenia</h2>
+      </div>
+    </div>
+    <div class="memorial-story-grid">
+      <article class="memorial-content-card">
+        <div class="memorial-card-icon">🕯️</div>
+        <h3>Bolesław Groszkowski</h3>
+        <p>Był mieszkańcem Gwiździn, wieloletnim Prezesem KS Wicher Gwiździny oraz osobą mocno zaangażowaną w życie klubu i miejscowości. Sport traktował jako wspólnotę ludzi połączonych pasją, przyjaźnią i odpowiedzialnością za lokalne otoczenie.</p>
+        <p>Memoriał jest wyrazem wdzięczności za pracę, życzliwość i trwały ślad, który pozostawił w historii Gwiździn.</p>
+      </article>
+      <article class="memorial-content-card memorial-content-card-accent">
+        <div class="memorial-card-icon">⚽</div>
+        <h3>Idea wydarzenia</h3>
+        <p>Turniej ma być czymś więcej niż rozgrywkami. To dzień sportowych emocji, integracji mieszkańców oraz spotkania osób związanych z klubem i miejscowością.</p>
+        <blockquote>„Pamięć o człowieku trwa tak długo, jak długo żyje w sercach innych.”</blockquote>
+      </article>
+    </div>
+  </section>
+
+  <section id="zapisy" class="memorial-section">
+    <div class="memorial-section-heading">
+      <span>02</span>
+      <div>
+        <div class="memorial-eyebrow">Następna edycja</div>
+        <h2>Zapisy do Memoriału 2027</h2>
+      </div>
+    </div>
+    <div class="registration-home-card">
+      <div class="registration-status-icon" aria-hidden="true">📝</div>
+      <div class="registration-status-copy">
+        <div class="registration-status-badge">Zapisy jeszcze nie rozpoczęte</div>
+        <h3>Informacje organizacyjne są w przygotowaniu</h3>
+        <p>Termin rozpoczęcia zapisów, limit drużyn i formularze zgłoszeniowe opublikujemy na tej stronie. Numer telefonu kontaktowego jest obecnie ukryty.</p>
+      </div>
+      <a class="memorial-btn memorial-btn-primary" href="/memorial-2027">Strona edycji 2027</a>
+    </div>
+  </section>
+
+  <section id="edycje" class="memorial-section">
+    <div class="memorial-section-heading">
+      <span>03</span>
+      <div>
+        <div class="memorial-eyebrow">Edycje turnieju</div>
+        <h2>Najbliższa edycja i archiwum</h2>
+      </div>
+    </div>
+    <div class="home-editions-grid">
+      <article class="home-edition-card home-edition-upcoming">
+        <div class="home-edition-year">2027</div>
+        <div class="home-edition-status">W przygotowaniu</div>
+        <h3>II Memoriał im. Bolesława Groszkowskiego</h3>
+        <p>Data, zapisy, harmonogram i ogłoszenia pojawią się po zakończeniu przygotowań organizacyjnych.</p>
+        <a class="memorial-btn memorial-btn-primary" href="/memorial-2027">Przejdź do edycji</a>
+      </article>
+      <article class="home-edition-card">
+        <div class="home-edition-year">2026</div>
+        <div class="home-edition-status home-edition-status-finished">Edycja zakończona</div>
+        <h3>I Memoriał im. Bolesława Groszkowskiego</h3>
+        <p>12 drużyn · 38 meczów · 64 bramki<br>Zwycięzca: Naprzód Huragan</p>
+        <a class="memorial-btn memorial-btn-secondary" href="/memorial-2026">Zobacz archiwum 2026</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="organizatorzy" class="memorial-section">
+    <div class="memorial-section-heading">
+      <span>04</span>
+      <div>
+        <div class="memorial-eyebrow">Wspólnie dla Memoriału</div>
+        <h2>Organizatorzy i partnerzy</h2>
+      </div>
+    </div>
+    <div class="home-partners-grid">
+      <a class="home-partner-card" href="https://www.facebook.com/profile.php?id=100083539021858" target="_blank" rel="noopener">
+        <img src="/assets/logos/logo-solectwo-gwizdziny.webp" alt="Sołectwo wsi Gwiździny" />
+        <strong>Sołectwo wsi Gwiździny</strong>
+        <small>Organizator · Facebook ↗</small>
+      </a>
+      <a class="home-partner-card" href="https://www.facebook.com/wichergwizdziny1968" target="_blank" rel="noopener">
+        <img src="/assets/logos/logo-wicher.webp" alt="KS Wicher Gwiździny" />
+        <strong>KS Wicher Gwiździny</strong>
+        <small>Partner sportowy · Facebook ↗</small>
+      </a>
+      <a class="home-partner-card" href="https://www.facebook.com/gminabratian" target="_blank" rel="noopener">
+        <img src="/assets/logos/logo-gmina-bratian.webp" alt="Gmina Bratian" />
+        <strong>Gmina Bratian</strong>
+        <small>Partner · Facebook ↗</small>
+      </a>
+      <a class="home-partner-card" href="https://www.facebook.com/NoweMiastoDlaWas" target="_blank" rel="noopener">
+        <img src="/assets/logos/logo-Klik-nml.webp" alt="Klik Nowe Miasto dla Was" />
+        <strong>Klik — Nowe Miasto dla Was</strong>
+        <small>Patronat medialny · Facebook ↗</small>
+      </a>
+    </div>
+  </section>
+
+  <section id="lokalizacja" class="memorial-section">
+    <div class="memorial-section-heading">
+      <span>05</span>
+      <div>
+        <div class="memorial-eyebrow">Miejsce wydarzenia</div>
+        <h2>Boisko KS Wicher Gwiździny</h2>
+      </div>
+    </div>
+    <div class="home-location-grid">
+      <div class="home-location-copy">
+        <div class="memorial-card-icon">📍</div>
+        <h3>Gwiździny</h3>
+        <p>Edycje Memoriału odbywają się na boisku KS Wicher Gwiździny. Szczegóły organizacyjne każdorazowo publikujemy na stronie konkretnej edycji.</p>
+        <a class="memorial-btn memorial-btn-secondary" href="https://www.google.com/maps/search/?api=1&amp;query=Boisko+KS+Wicher+Gwi%C5%BAdziny" target="_blank" rel="noopener">Otwórz w Mapach Google ↗</a>
+      </div>
+      <div class="home-map-wrap">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2829.242755628261!2d19.64453007203203!3d53.395149404831606!2m3!1f0!2f0!3f0!2m3!1i1024!2i768!4f13.1!3m3!1m2!1s0x471d113762c77d9f%3A0x222437d921ac808e!2sBoisko%20KS%20Wicher%20Gwi%C5%BAdziny!5e0!3m2!1spl!2spl!4v1781169901609!5m2!1spl!2spl"
+          title="Mapa — Boisko KS Wicher Gwiździny"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen>
+        </iframe>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer">
+  <span>© 2026 Jan Gawiński</span>
+  <span class="footer-sep">·</span>
+  <span class="footer-nick">z4quuu</span>
+</footer>
+
+<button id="back-to-top" aria-label="Do góry" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script src="/nav.js?v=16.27.07.26"></script>
+<script>
+  window.addEventListener('scroll', function () {
+    document.getElementById('back-to-top')
+      .classList.toggle('visible', window.scrollY > 300);
+  }, { passive: true });
+</script>
+
+</body>
+</html>

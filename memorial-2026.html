@@ -1,0 +1,2695 @@
+<!DOCTYPE html>
+<!-- Zamrożony widok I Memoriału 2026; strona główna jest niezależną wizytówką Memoriału. -->
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/webp" href="/assets/logos/logo-solectwo-gwizdziny.webp" />
+
+  <!-- Open Graph (podgląd przy udostępnianiu na FB/WhatsApp) -->
+  <meta property="og:type"        content="website" />
+  <meta property="og:url"         content="https://memorial.z4quuu.com/memorial-2026" />
+  <meta property="og:title"       content="🏆 I Memoriał im. Bolesława Groszkowskiego — 2026" />
+  <meta property="og:description" content="Archiwum wyników I Memoriału · 28 czerwca 2026" />
+  <meta property="og:image"        content="https://memorial.z4quuu.com/assets/logos/logo-og-image.jpg" />
+  <meta property="og:image:width"  content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <title>I Memoriał im. Bolesława Groszkowskiego</title>
+  <link rel="stylesheet" href="/styles.css?v=16.27.07.26" />
+
+  <!-- PWA (test) -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="apple-touch-icon" href="/assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="/assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="/assets/icons/icon-512.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Memoriał Gwiździny" />
+</head>
+<body>
+
+<header id="site-header">
+  <h1>⚽🏆 I MEMORIAŁ IM. BOLESŁAWA GROSZKOWSKIEGO 🏆⚽</h1>
+  <div class="live-badge">
+    <span class="live-date">28 czerwca · 09:00</span>
+    <div class="live-dot" id="live-dot"></div>
+    <span id="live-label">NA ŻYWO</span>
+    <span id="last-update">· Ładowanie…</span>
+  </div>
+  <div class="header-visitors">
+    <img id="visitor-badge" alt="Licznik odwiedzin" />
+  </div>
+  <div class="header-actions" id="header-actions">
+    <button class="header-action-btn" onclick="addToCalendar()">📅 Dodaj do kalendarza</button>
+    <button class="header-action-btn" onclick="shareSite()">📤 Udostępnij</button>
+  </div>
+</header>
+
+<nav id="main-nav">
+  <div class="nav-inner"></div>
+</nav>
+
+<div id="archive-banner" class="archive-banner" hidden>
+  <div class="archive-banner-inner">
+    <span>📚 <strong>Oglądasz archiwum edycji 2026</strong> · dane końcowe turnieju</span>
+    <a href="/">Aktualny turniej</a>
+    <button type="button" onclick="openEditionsModal()">Wszystkie edycje</button>
+  </div>
+</div>
+
+<div class="logos-bar">
+  <div class="logos-grid">
+    <!-- Gmina -->
+    <div class="logo-cell">
+      <a class="header-logo-link" href="https://www.facebook.com/gminabratian" target="_blank" rel="noopener" title="Gmina Bratian">
+        <img class="header-logo" src="/assets/logos/logo-gmina-bratian.webp" alt="Gmina Bratian" />
+      </a>
+    </div>
+    <!-- Wicher -->
+    <div class="logo-cell">
+      <a class="header-logo-link" href="https://www.facebook.com/wichergwizdziny1968" target="_blank" rel="noopener" title="Wicher Gwizdziny">
+        <img class="header-logo" src="/assets/logos/logo-wicher.webp" alt="Wicher Klub Sportowy" />
+      </a>
+    </div>
+    <!-- Sołectwo -->
+    <div class="logo-cell">
+      <a class="header-logo-link" href="https://www.facebook.com/profile.php?id=100083539021858" target="_blank" rel="noopener" title="Sołectwo">
+        <img class="header-logo" src="/assets/logos/logo-solectwo-gwizdziny.webp" alt="Sołectwo" />
+      </a>
+    </div>
+    <!-- Klik (patronat) - środkowa kolumna, pod spodem -->
+    <div></div>
+    <div class="logo-cell">
+      <div class="patronat-label">Patronat medialny</div>
+      <a class="header-logo-link" href="https://www.facebook.com/NoweMiastoDlaWas" target="_blank" rel="noopener" title="Klik – Patronat Medialny">
+        <img class="header-logo" src="/assets/logos/logo-Klik-nml.webp" alt="Klik" />
+      </a>
+    </div>
+    <div></div>
+  </div>
+</div>
+
+<div id="ostatnie-nadchodzace-mecze-row" style="display:none">
+  <div id="ostatnie-mecze-section">
+    <div class="section-title">🕓 Ostatnie mecze</div>
+    <div id="ostatnie-mecze-list"></div>
+  </div>
+  <div id="nadchodzace-mecze-section">
+    <div class="section-title">⏭️ Nadchodzące mecze</div>
+    <div id="nadchodzace-mecze-list"></div>
+  </div>
+  <div id="turniej-zakonczony-actions" class="rmw-finished-actions" style="display:none">
+    <a class="rmw-action-card" href="assets/raport-memorial-2026.html" target="_blank" rel="noopener">
+      📊 <strong>Raport turnieju</strong>
+    </a>
+    <a class="rmw-action-card" href="#klasyfikacja">
+      📋 <strong>Klasyfikacja generalna</strong>
+    </a>
+  </div>
+</div>
+
+<div id="team-count-section">
+  <div class="loading">⏳ Sprawdzanie zgłoszeń…</div>
+</div>
+
+<div id="ogloszenia-harmonogram-row">
+
+  <div id="ogloszenia-section">
+    <div class="section-title">📢 Ogłoszenia</div>
+    <div class="fb-posts-inner">
+      <a class="fb-post-card" href="https://www.facebook.com/share/p/1EgyxJWNuS/" target="_blank" rel="noopener">
+        📢 <strong>Ogłoszenie 1</strong> - 9 czerwca 2026
+      </a>
+      <a class="fb-post-card" href="https://www.facebook.com/share/1Hx9S6maFq/?mibextid=wwXIfr" target="_blank" rel="noopener">
+        📢 <strong>Ogłoszenie 2</strong> - 14 czerwca 2026
+      </a>
+      <!-- POST 3: <a class="fb-post-card" href="LINK3" target="_blank" rel="noopener">📢 <strong>Ogłoszenie 3</strong> - data</a> -->
+      <div class="fb-post-card fb-post-card--info">
+        <div class="info-card-row">
+          <span class="info-icon">🏟️</span>
+          <span class="info-text"><strong>Zaplecze:</strong> KS Wicher Gwiździny udostępnia szatnie dla zawodników oraz zaplecze sanitarne dla wszystkich.</span>
+        </div>
+        <div class="info-card-divider"></div>
+        <div class="info-card-row">
+          <span class="info-icon">🍽️</span>
+          <span class="info-text"><strong>Dla zawodników</strong> przewidziany jest poczęstunek oraz woda.</span>
+        </div>
+        <div class="info-card-divider"></div>
+        <div class="info-card-row">
+          <span class="info-icon">🍿</span>
+          <span class="info-text"><strong>MDP Gwiździny</strong> prowadzi sprzedaż: popcornu, smażonego ziemniaka, ciasta.</span>
+        </div>
+      </div>
+      <a class="fb-post-card fb-post-card--pwa" href="#" onclick="if(window.installPWA)window.installPWA();return false;">
+        <span class="fb-pwa-title">📱 <strong>Aplikacja mobilna -</strong></span>
+        <span class="fb-pwa-desc">wyniki na żywo +<br>powiadomienia push</span>
+      </a>
+      <a id="notif-announce-card" class="fb-post-card fb-post-card--notif" href="#" onclick="if(window._subscribeNotifications)window._subscribeNotifications();return false;">
+        🔔 <strong>Powiadomienia push</strong> - włącz i bądź na bieżąco
+      </a>
+    </div>
+  </div>
+
+  <div id="harmonogram-section">
+    <div class="section-title">🕐 Harmonogram</div>
+    <ol class="harmonogram-list">
+      <li id="weather-harm-item" style="display:none">
+        <span class="harm-time" style="font-size:.8rem">🌤️ Pogoda<br><small>08:00-15:00</small></span>
+        <span class="harm-desc" id="weather-harm-text">Ładowanie…</span>
+      </li>
+      <li><span class="harm-time">08:30</span><span class="harm-desc">Losowanie drużyn <em>(obowiązkowa obecność Kapitanów)</em></span></li>
+      <li><span class="harm-time">08:40</span><span class="harm-desc">Oficjalne otwarcie turnieju</span></li>
+      <li><span class="harm-time">09:00</span><span class="harm-desc">Start pierwszych meczów</span></li>
+      <li><span class="harm-time">12:55</span><span class="harm-desc">Zakończenie rozgrywek</span></li>
+      <li><span class="harm-time">13:05</span><span class="harm-desc">Wręczenie pucharów <em>(miejsca 1–3)</em></span></li>
+    </ol>
+  </div>
+
+</div>
+
+<!--
+  =====================================================================
+  TRANSMISJA NA ŻYWO
+  Odkomentuj i wklej link do transmisji poniżej (np. YouTube / Facebook)
+  =====================================================================
+
+<div style="max-width:700px; margin:.75rem auto; padding:0 1.5rem; text-align:center;">
+  <a href="WKLEJ_LINK_DO_TRANSMISJI_TUTAJ"
+     target="_blank" rel="noopener"
+     style="display:inline-flex;align-items:center;gap:.5rem;
+            background:#ef4444;color:#fff;font-weight:700;
+            padding:.6rem 1.4rem;border-radius:8px;text-decoration:none;
+            font-size:.95rem;letter-spacing:.02em;">
+    ▶ OGLĄDAJ TRANSMISJĘ NA ŻYWO
+  </a>
+</div>
+
+  =====================================================================
+-->
+
+<div id="podium-row">
+  <div id="podium-section"></div>
+  <div id="krol-strzelcow-section"></div>
+</div>
+
+<div id="push-section" style="display:none"></div>
+
+<main id="main">
+  <div class="loading">⏳ Pobieranie danych…</div>
+</main>
+
+<div class="map-section" id="lokalizacja">
+  <div class="map-inner">
+    <div class="map-lokalizacja-row">
+      <div class="map-lokalizacja-col">
+        <div class="section-title" style="margin-bottom:1rem">📍 Lokalizacja - Boisko KS Wicher Gwizdziny</div>
+        <div class="map-wrap">
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2829.242755628261!2d19.64453007203203!3d53.395149404831606!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x471d113762c77d9f%3A0x222437d921ac808e!2sBoisko%20KS%20Wicher%20Gwi%C5%BAdziny!5e0!3m2!1spl!2spl!4v1781169901609!5m2!1spl!2spl"
+            title="Mapa - Boisko KS Wicher Gwizdziny"
+            style="border:0;" allowfullscreen="" loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade">
+          </iframe>
+        </div>
+      </div>
+      <div class="map-pogoda-col">
+        <div class="section-title" style="margin-bottom:1rem">🌤️ Pogoda 28 czerwca · 08:00-15:00</div>
+        <div id="weather-widget"><div class="loading" style="font-size:.85rem">⏳ Pobieranie pogody…</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Informacje ogólne o Memoriale znajdują się na stronie głównej. -->
+
+<!-- Help modal -->
+<div id="help-modal" class="modal-overlay" onclick="closeHelpModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <span>❓ Jak korzystać ze strony?</span>
+      <button class="modal-close" onclick="closeHelpModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="help-section"><div class="help-icon">📱</div><div><div class="help-title">Aplikacja na telefon</div><div class="help-desc">Zainstaluj stronę jako aplikację na telefon — szybszy dostęp i działa jak normalna apka.</div></div></div>
+      <div class="help-section"><div class="help-icon">🔔</div><div><div class="help-title">Powiadomienia</div><div class="help-desc">Włącz powiadomienia push — wyniki meczów prosto na ekran telefonu, nawet gdy apka jest zamknięta. Możesz subskrybować powiadomienia konkretnej drużyny.</div></div></div>
+      <div class="help-section"><div class="help-icon">📖</div><div><div class="help-title">O Memoriale</div><div class="help-desc">Historia turnieju oraz wspomnienie śp. Bolesława Groszkowskiego — człowieka, któremu poświęcony jest ten memoriał.</div></div></div>
+      <div class="help-section"><div class="help-icon">📢</div><div><div class="help-title">Ogłoszenia</div><div class="help-desc">Ważne komunikaty organizatora: powiadomienia push, zaplecze i wyżywienie, aplikacja mobilna.</div></div></div>
+      <div class="help-section"><div class="help-icon">🔴</div><div><div class="help-title">Status turnieju</div><div class="help-desc">Pasek na górze pokazuje aktualną fazę: odliczanie, faza grupowa, pucharowa, finał lub wynik końcowy. Aktualizuje się automatycznie co minutę.</div></div></div>
+      <div class="help-section"><div class="help-icon">🕐</div><div><div class="help-title">Harmonogram</div><div class="help-desc">Godziny wszystkich meczów — od losowania do ceremonii wręczenia pucharów. Zawiera prognozę pogody na dzień turnieju.</div></div></div>
+      <div class="help-section"><div class="help-icon">👥</div><div><div class="help-title">Zgłoszone drużyny</div><div class="help-desc">Lista wszystkich drużyn uczestniczących w turnieju. Po zamknięciu zapisów widoczna lista rezerwowa.</div></div></div>
+      <div class="help-section"><div class="help-icon">⚽</div><div><div class="help-title">Wyniki na żywo</div><div class="help-desc">Wyniki meczów aktualizują się automatycznie — strona sama odświeża dane gdy coś się zmieni, nie musisz nic robić.</div></div></div>
+      <div class="help-section"><div class="help-icon">🔄</div><div><div class="help-title">Ostatnie i nadchodzące mecze</div><div class="help-desc">Widget pokazujący 4 ostatnie wyniki oraz 4 kolejne zaplanowane mecze — widoczny w dniu turnieju.</div></div></div>
+      <div class="help-section"><div class="help-icon">📊</div><div><div class="help-title">Tabele grup</div><div class="help-desc">Punktacja Grupy A i Grupy B.</div></div></div>
+      <div class="help-section"><div class="help-icon">🏆</div><div><div class="help-title">Faza pucharowa</div><div class="help-desc">Wyniki od ćwierćfinałów aż do finału.</div></div></div>
+      <div class="help-section"><div class="help-icon">🥇</div><div><div class="help-title">Klasyfikacja strzelców</div><div class="help-desc">Ranking najlepszych strzelców turnieju.</div></div></div>
+      <div class="help-section"><div class="help-icon">📈</div><div><div class="help-title">Statystyki turnieju</div><div class="help-desc">Łączna liczba meczów, goli, średnia goli na mecz, najskuteczniejsza drużyna i zwycięzca. Dostępne w menu.</div></div></div>
+      <div class="help-section"><div class="help-icon">📍</div><div><div class="help-title">Lokalizacja</div><div class="help-desc">Mapa dojazdu na boisko KS Wicher Gwiździny z prognozą pogody na dzień turnieju.</div></div></div>
+      <div class="help-section"><div class="help-icon">📁</div><div><div class="help-title">Dokumenty</div><div class="help-desc">Regulamin, zgody, formularz zgłoszeniowy i raport turnieju po zakończeniu.</div></div></div>
+      <div class="help-section"><div class="help-icon">📸</div><div><div class="help-title">Zdjęcia</div><div class="help-desc">Galeria zdjęć z turnieju — dostępna w trakcie i po zakończeniu.</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Scorer modal -->
+<div id="scorer-modal" class="modal-overlay" onclick="closeScorerModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <span>👑 Król Strzelców</span>
+      <div style="display:flex;gap:.5rem;align-items:center">
+        <button class="modal-toggle-btn" id="scorer-toggle-btn" onclick="toggleScorerDetails()">👁 Pokaż mecze</button>
+        <button class="modal-close" onclick="closeScorerModal()">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" id="scorer-modal-body">
+      <div class="scorer-table-wrap">
+        <table class="standings scorer-table" id="scorer-table">
+          <thead id="scorer-thead">
+            <tr><th>#</th><th>Zawodnik</th><th>Drużyna</th><th>Σ</th></tr>
+          </thead>
+          <tbody id="scorer-modal-tbody">
+            <tr><td colspan="4" style="text-align:center;padding:1rem">⏳ Ładowanie…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Teams modal -->
+<div id="teams-modal" class="modal-overlay" onclick="closeTeamsModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <span>📋 Drużyny</span>
+      <div style="display:flex;gap:.5rem;align-items:center">
+        <button class="modal-toggle-btn" id="teams-back-btn" onclick="teamsModalShowList()" style="display:none">← Lista drużyn</button>
+        <button class="modal-close" onclick="closeTeamsModal()">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" id="teams-modal-body">
+      <div style="text-align:center;padding:1rem">⏳ Ładowanie…</div>
+    </div>
+  </div>
+</div>
+
+<!-- Lineups modal -->
+<div id="lineups-modal" class="modal-overlay" onclick="closeLineupsModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <span>👥 Składy meczowe</span>
+      <div style="display:flex;gap:.5rem;align-items:center">
+        <button class="modal-toggle-btn" id="lineups-back-btn" onclick="lineupsModalShowList()" style="display:none">← Lista drużyn</button>
+        <button class="modal-close" onclick="closeLineupsModal()">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" id="lineups-modal-body">
+      <div style="text-align:center;padding:1rem">⏳ Ładowanie…</div>
+    </div>
+  </div>
+</div>
+
+<!-- Stats modal -->
+<div id="stats-modal" class="modal-overlay" onclick="closeStatsModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <span>📊 Statystyki drużyn</span>
+      <div style="display:flex;gap:.5rem;align-items:center">
+        <button class="modal-close" onclick="closeStatsModal()">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" id="stats-modal-body">
+      <div style="text-align:center;padding:1rem">⏳ Ładowanie…</div>
+    </div>
+  </div>
+</div>
+
+<div id="tournament-stats-modal" class="modal-overlay" onclick="closeTournamentStatsModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <span>📈 Statystyki turnieju</span>
+      <div style="display:flex;gap:.5rem;align-items:center">
+        <button class="modal-close" onclick="closeTournamentStatsModal()">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" id="tournament-stats-modal-body">
+      <div style="text-align:center;padding:1rem">⏳ Ładowanie…</div>
+    </div>
+  </div>
+</div>
+
+<div id="photos-modal" class="modal-overlay" onclick="closePhotosModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <span>📸 Zdjęcia z turnieju</span>
+      <button class="modal-close" onclick="closePhotosModal()">✕</button>
+    </div>
+    <div class="modal-body" id="photos-modal-body" style="text-align:center;padding:2rem 1rem">
+      <div style="font-size:2rem;margin-bottom:.75rem">📷</div>
+      <div style="color:var(--muted);font-size:.95rem">Zdjęcia z turnieju będą dostępne wkrótce po jego zakończeniu.</div>
+    </div>
+  </div>
+</div>
+
+<footer id="site-footer">
+  <span id="footer-sub-count" style="display:none"></span>
+  <span id="footer-sub-sep" class="footer-sep" style="display:none">·</span>
+  <span>© 2026 Jan Gawiński</span>
+  <span class="footer-sep">·</span>
+  <span class="footer-nick">z4quuu</span>
+</footer>
+
+<button id="back-to-top" aria-label="Do góry" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+<button id="help-fab" aria-label="Pomoc" onclick="openHelpModal()">❓</button>
+<div id="team-tooltip" popover="auto"></div>
+
+<script src="/nav.js?v=16.27.07.26"></script>
+<script>
+  const IS_ARCHIVE_2026 = window.location.pathname === '/memorial-2026'
+    || window.location.pathname === '/memorial-2026/';
+  const ARCHIVE_2026_DATA_URL = '/assets/data/editions/2026.json';
+
+  if (IS_ARCHIVE_2026) {
+    document.body.classList.add('archive-page');
+    document.title = 'I Memoriał 2026 — archiwum';
+    const archiveBanner = document.getElementById('archive-banner');
+    if (archiveBanner) archiveBanner.hidden = false;
+    const liveLabel = document.getElementById('live-label');
+    const lastUpdate = document.getElementById('last-update');
+    if (liveLabel) liveLabel.textContent = 'ARCHIWUM 2026';
+    if (lastUpdate) lastUpdate.textContent = '· Dane końcowe';
+    document.querySelectorAll('.header-action-btn').forEach(button => {
+      if (button.textContent.includes('kalendarza')) button.style.display = 'none';
+    });
+    const canonicalUrl = 'https://memorial.z4quuu.com/memorial-2026';
+    const ogUrl = document.querySelector('meta[property="og:url"]');
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    const ogDescription = document.querySelector('meta[property="og:description"]');
+    if (ogUrl) ogUrl.content = canonicalUrl;
+    if (ogTitle) ogTitle.content = '🏆 I Memoriał im. Bolesława Groszkowskiego — 2026';
+    if (ogDescription) ogDescription.content = 'Archiwum wyników I Memoriału · 28 czerwca 2026';
+  }
+
+  // Licznik odwiedzin – timestamp w URL wymusza fresh request (brak cache przeglądarki)
+  (function () {
+    var b = document.getElementById('visitor-badge');
+    if (b) b.src = 'https://visitor-badge.laobi.icu/badge?page_id='
+      + (IS_ARCHIVE_2026 ? 'memorial-groszkowski-archive-2026' : 'memorial-groszkowski-2026')
+      + '&left_text=Wejscia&left_color=%231e293b&right_color=%233b82f6'
+      + '&_=' + Date.now();
+  })();
+  const CSV_URL         = '/push-api/csv?type=results';
+  const TEAMS_CSV_URL   = '/push-api/csv?type=teams';
+  const SCORERS_CSV_URL = '/push-api/csv?type=scorers';
+  const LINEUPS_CSV_URL = (window.__ENV__ && window.__ENV__.LINEUPS_CSV_URL)
+    || (window.ENV && window.ENV.LINEUPS_CSV_URL)
+    || window.LINEUPS_CSV_URL
+    || `${location.origin}/push-api/csv?type=lineups`;
+  const PUSH_API        = '/push-api';
+
+  const REFRESH_MS = 60_000;
+
+  // ── Liczba subskrybentów push (baza +20, pokazuj gdy ≥30) ───────────
+  window._updateSubCountDisplay = function(count) {
+    const displayed = count + 20;
+    if (displayed < 30) return;
+    const label = `🔔 już ${displayed} osób włączyło powiadomienia`;
+    window._lastSubLabel = label;
+    const footerEl = document.getElementById('footer-sub-count');
+    const footerSep = document.getElementById('footer-sub-sep');
+    if (footerEl) { footerEl.textContent = label; footerEl.style.display = ''; }
+    if (footerSep) footerSep.style.display = '';
+    const cardEl = document.getElementById('notif-announce-card');
+    if (cardEl && !cardEl.classList.contains('fb-post-card--notif-on')) {
+      cardEl.innerHTML = `🔔 <strong>Powiadomienia push</strong> - włącz i bądź na bieżąco<br><small style="font-weight:normal;opacity:.75">${label}</small>`;
+    }
+  };
+  (async function fetchSubCount() {
+    if (IS_ARCHIVE_2026) return;
+    try {
+      const testSubs = new URLSearchParams(window.location.search).get('testsubs');
+      const count = testSubs !== null
+        ? parseInt(testSubs) || 0
+        : await fetch(PUSH_API + '/subscribers-count').then(r => r.json()).then(d => d.count || 0);
+      window._updateSubCountDisplay(count);
+    } catch(e) {}
+  })();
+
+  // ── Widget pogody (dane utrwalane po stronie serwera) ────────────
+  (function initWeatherWidget() {
+    if (IS_ARCHIVE_2026) {
+      const widget = document.getElementById('weather-widget');
+      if (widget) {
+        widget.innerHTML = '<div class="weather-card"><div class="weather-desc">☀️ Słoneczny dzień turniejowy</div><div class="weather-src">Archiwalna informacja z relacji organizatora</div></div>';
+      }
+      const harmItem = document.getElementById('weather-harm-item');
+      if (harmItem) harmItem.style.display = 'none';
+      return;
+    }
+    const WEATHER_REFRESH_MS = 10 * 60 * 1000;
+
+    function renderWeather(snapshot) {
+      const timeLabel = snapshot.hour || (snapshot.time || '').slice(11, 16);
+      const status = snapshot.finalized
+        ? 'Zapis pogody z dnia turnieju'
+        : snapshot.stale
+          ? 'Ostatni zapis z serwera'
+          : snapshot.mode === 'before'
+          ? 'Prognoza na start turnieju'
+          : 'Prognoza godzinowa w trakcie turnieju';
+      const html = `
+        <div class="weather-card">
+          <div class="weather-desc">${snapshot.desc}</div>
+          <div class="weather-row">🕘 Godzina: <strong>${timeLabel}</strong></div>
+          <div class="weather-row">🌡️ Temperatura: <strong>${snapshot.temp}°C</strong></div>
+          <div class="weather-row">🌧️ Opady: <strong>${snapshot.rain} mm</strong></div>
+          <div class="weather-row">💨 Wiatr: <strong>${snapshot.wind} km/h</strong></div>
+          <div class="weather-src">${status} · Źródło: ${snapshot.source || 'open-meteo.com'}</div>
+        </div>`;
+
+      const widget = document.getElementById('weather-widget');
+      if (widget) widget.innerHTML = html;
+
+      const harmText = document.getElementById('weather-harm-text');
+      const harmItem = document.getElementById('weather-harm-item');
+      if (harmText) harmText.textContent = `${timeLabel} · ${snapshot.desc} · ${snapshot.temp}°C · Opady ${snapshot.rain} mm`;
+      if (harmItem) harmItem.style.display = '';
+    }
+
+    async function fetchWeather() {
+      try {
+        const r = await fetch(PUSH_API + '/weather');
+        if (!r.ok) throw new Error('brak danych');
+        const snapshot = await r.json();
+        renderWeather(snapshot);
+        return snapshot.finalized;
+      } catch(e) {
+        const widget = document.getElementById('weather-widget');
+        if (widget) widget.innerHTML = '<div style="color:var(--muted);font-size:.83rem;padding:.5rem">Brak danych pogodowych</div>';
+        return false;
+      }
+    }
+
+    fetchWeather();
+    const weatherTimer = setInterval(async () => {
+      const finalized = await fetchWeather();
+      if (finalized) clearInterval(weatherTimer);
+    }, WEATHER_REFRESH_MS);
+  })();
+
+  let lastData = null; // ostatnio wczytane dane (do modali: drużyny, statystyki)
+
+  /* ── Live badge ─────────────────────────────────── */
+  function parseMatchRange(time) {
+    const match = String(time || '').match(/^(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})$/);
+    if (!match) return null;
+    const start = parseInt(match[1], 10) * 60 + parseInt(match[2], 10);
+    const end = parseInt(match[3], 10) * 60 + parseInt(match[4], 10);
+    return { start, end };
+  }
+
+  function dateAtMinutes(base, mins) {
+    const d = new Date(base);
+    d.setHours(Math.floor(mins / 60), mins % 60, 0, 0);
+    return d;
+  }
+
+  function getSheetTiming(data) {
+    if (!data) return null;
+    const groupMatches = [...(data.groupA || []), ...(data.groupB || [])];
+    const koMatches = [...(data.qf || []), ...(data.sf || []), ...(data.medal3 || [])];
+    const finalMatches = data.final || [];
+    const allMatches = [...groupMatches, ...koMatches, ...finalMatches];
+
+    function timed(matches) {
+      return matches
+        .map(m => ({ match: m, range: parseMatchRange(m.time) }))
+        .filter(item => item.range);
+    }
+
+    const groups = timed(groupMatches).sort((a, b) => a.range.start - b.range.start);
+    const kos = timed(koMatches).sort((a, b) => a.range.start - b.range.start);
+    const finals = timed(finalMatches).sort((a, b) => a.range.start - b.range.start);
+    const allTimed = timed(allMatches);
+    if (!groups.length || !allTimed.length) return null;
+
+    return {
+      firstGroup: groups[0].range,
+      firstKO: kos[0]?.range || null,
+      final: finals[0]?.range || null,
+      eventEnd: Math.max(...allTimed.map(item => item.range.end)),
+    };
+  }
+
+  function updateLiveBadge() {
+    const now    = getNow();
+    const dot    = document.getElementById('live-dot');
+    const label  = document.getElementById('live-label');
+    const params = new URLSearchParams(window.location.search);
+    const isTest = !!params.get('testtime');
+
+    function toMins(h, m) { return h * 60 + m; }
+    const nowMins = toMins(now.getHours(), now.getMinutes());
+    const timing = getSheetTiming(lastData);
+
+    if (!timing) {
+      dot.style.background = '#f59e0b';
+      dot.style.animation  = 'none';
+      label.textContent    = 'Ładowanie harmonogramu…';
+      return;
+    }
+
+    const before = nowMins < timing.firstGroup.start;
+    const during = nowMins >= timing.firstGroup.start && nowMins <= timing.eventEnd;
+
+    if (before) {
+      const eventStart = isTest ? dateAtMinutes(now, timing.firstGroup.start) : dateAtMinutes(new Date(), timing.firstGroup.start);
+      const diff = eventStart - (isTest ? now : new Date());
+      const days = Math.floor(diff / 86400000);
+      const hrs  = Math.floor((diff % 86400000) / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      dot.style.background = '#f59e0b';
+      dot.style.animation  = 'none';
+      label.textContent    = days > 0
+        ? `Za ${days} dni ${hrs} godz.`
+        : `Za ${hrs} godz. ${mins} min`;
+      return;
+    }
+
+    if (!during && !before) {
+      // Po turnieju
+      dot.style.background = '#64748b';
+      dot.style.animation  = 'none';
+      const winner = lastData?.final?.[0]?.winner;
+      label.textContent = winner
+        ? `🏆 Turniej zakończony · Zwycięzca: ${winner}`
+        : 'ZAKOŃCZONE';
+      return;
+    }
+
+    // ── Wykryj fazę z danych CSV (priorytet nad zegarem) ─
+    const d = lastData;
+
+    // Sprawdź czy finał ma zwycięzcę
+    const finalWinner = d?.final?.[0]?.winner;
+    if (finalWinner) {
+      dot.style.background = '#64748b';
+      dot.style.animation  = 'none';
+      label.textContent    = `🏆 Turniej zakończony · Zwycięzca: ${finalWinner}`;
+      return;
+    }
+
+    // Czy finał ma wyniki (gra w toku)?
+    const finalPlayed = d?.final?.some(m => m.goals1 !== '' && m.goals2 !== '');
+    if (finalPlayed || (timing.final && nowMins >= timing.final.start && nowMins < timing.final.end)) {
+      dot.style.background = '#f59e0b';
+      dot.style.animation  = 'blink 1s ease-in-out infinite';
+      label.textContent    = '🏆 FINAŁ';
+      return;
+    }
+
+    // Czy faza pucharowa trwa — jakikolwiek mecz QF/SF/o3 ma wyniki?
+    const knockoutPlayed = [
+      ...(d?.qf || []), ...(d?.sf || []), ...(d?.medal3 || [])
+    ].some(m => m.goals1 !== '' && m.goals2 !== '');
+
+    if (knockoutPlayed || (timing.firstKO && nowMins >= timing.firstKO.start)) {
+      dot.style.background = 'var(--green)';
+      dot.style.animation  = 'blink 2s ease-in-out infinite';
+      label.textContent    = '🥊 Faza pucharowa';
+      return;
+    }
+
+    // Czy faza grupowa zakończyła się — wszystkie mecze grupowe rozegrane?
+    const groupMatches = [...(d?.groupA || []), ...(d?.groupB || [])];
+    const allGroupDone = groupMatches.length > 0 &&
+      groupMatches.every(m => m.goals1 !== '' && m.goals2 !== '');
+    if (allGroupDone) {
+      dot.style.background = 'var(--green)';
+      dot.style.animation  = 'blink 2s ease-in-out infinite';
+      label.textContent    = '🥊 Faza pucharowa';
+      return;
+    }
+
+    // Faza grupowa w toku (czas >= startu pierwszego meczu z Google Sheets)
+    dot.style.background = 'var(--green)';
+    dot.style.animation  = 'blink 2s ease-in-out infinite';
+    label.textContent    = '⚽ Faza grupowa';
+  }
+
+  /* ── Widget: ostatnie + nadchodzące mecze ───────────── */
+  function renderRecentUpcoming(data) {
+    const row = document.getElementById('ostatnie-nadchodzace-mecze-row');
+    if (!row) return;
+    const recentSection = document.getElementById('ostatnie-mecze-section');
+    const upcomingSection = document.getElementById('nadchodzace-mecze-section');
+    const finishedActions = document.getElementById('turniej-zakonczony-actions');
+
+    const allMatches = [...(data.groupA||[]), ...(data.groupB||[]),
+                        ...(data.qf||[]), ...(data.sf||[]), ...(data.medal3||[]), ...(data.final||[])];
+
+    // tylko mecze z wpisanym czasem
+    const withTime = allMatches.filter(m => m.time && m.team1 && m.team2);
+    const played   = withTime.filter(m => isPlayed(m));
+    const upcoming = withTime.filter(m => !isPlayed(m));
+    const lastScheduled = withTime
+      .map(m => ({ match: m, range: parseMatchRange(m.time) }))
+      .filter(item => item.range)
+      .sort((a, b) => (b.range.end - a.range.end) || (b.range.start - a.range.start))[0]?.match;
+    const tournamentFinished = !!lastScheduled && isPlayed(lastScheduled);
+
+    // pokaż widget tylko w dniu turnieju lub gdy są jakieś wyniki lub w trybie testtime
+    const today   = getNow().toISOString().slice(0,10);
+    const isTest  = !!new URLSearchParams(window.location.search).get('testtime');
+    if (today !== TOURNAMENT_DATE && played.length === 0 && !isTest) { row.style.display = 'none'; return; }
+    row.style.display = '';
+
+    if (tournamentFinished) {
+      if (recentSection) recentSection.style.display = 'none';
+      if (upcomingSection) upcomingSection.style.display = 'none';
+      if (finishedActions) finishedActions.style.display = '';
+      return;
+    }
+
+    if (recentSection) recentSection.style.display = '';
+    if (upcomingSection) upcomingSection.style.display = '';
+    if (finishedActions) finishedActions.style.display = 'none';
+
+    function matchCard(m, showScore) {
+      const score = showScore
+        ? `<span class="rmw-score">${m.goals1} : ${m.goals2}</span>`
+        : `<span class="rmw-time">${(m.time||'').split(/[–-]/)[0].trim()}</span>`;
+      return `<div class="rmw-card">
+        <span class="rmw-team">${m.team1}</span>
+        ${score}
+        <span class="rmw-team rmw-team-right">${m.team2}</span>
+      </div>`;
+    }
+
+    const RECENT_UPCOMING_LIMIT = 4;
+    const lastPlayed   = played.slice(-RECENT_UPCOMING_LIMIT).reverse();
+    const nextUpcoming = upcoming.slice(0, RECENT_UPCOMING_LIMIT);
+
+    document.getElementById('ostatnie-mecze-list').innerHTML =
+      lastPlayed.length ? lastPlayed.map(m => matchCard(m, true)).join('') : '<div class="rmw-empty">Brak rozegranych meczów</div>';
+    document.getElementById('nadchodzace-mecze-list').innerHTML =
+      nextUpcoming.length ? nextUpcoming.map(m => matchCard(m, false)).join('') : '<div class="rmw-empty">Brak nadchodzących meczów</div>';
+  }
+
+  /* ── CSV parser ─────────────────────────────────── */
+  function parseCSV(text) {
+    const rows = [];
+    for (const line of text.split('\n')) {
+      const trimmed = line.replace(/\r$/, '');
+      if (!trimmed) continue;
+      const row = [];
+      let cell = '', inQ = false;
+      for (let i = 0; i < trimmed.length; i++) {
+        const c = trimmed[i];
+        if (c === '"') {
+          if (inQ && trimmed[i + 1] === '"') { cell += '"'; i++; }
+          else inQ = !inQ;
+        } else if (c === ',' && !inQ) {
+          row.push(cell.trim()); cell = '';
+        } else {
+          cell += c;
+        }
+      }
+      row.push(cell.trim());
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  /* ── Data extraction ────────────────────────────── */
+  function get(rows, r, c) {
+    return (rows[r] && rows[r][c] != null) ? rows[r][c] : '';
+  }
+
+  function extractSchedule(rows, start, end) {
+    const out = [];
+    for (let r = start; r <= end; r++) {
+      if (get(rows, r, 2)) {
+        out.push({
+          time:   get(rows, r, 0),
+          id:     get(rows, r, 1),
+          team1:  get(rows, r, 2),
+          goals1: get(rows, r, 3),
+          goals2: get(rows, r, 4),
+          team2:  get(rows, r, 5),
+          pts1:   get(rows, r, 6),
+          pts2:   get(rows, r, 7),
+        });
+      }
+    }
+    return out;
+  }
+
+  function extractStandings(rows, start, end) {
+    const out = [];
+    for (let r = start; r <= end; r++) {
+      if (get(rows, r, 17)) {
+        out.push({
+          pos:     get(rows, r, 16),
+          team:    get(rows, r, 17),
+          matches: get(rows, r, 18),
+          points:  get(rows, r, 19),
+          balance: get(rows, r, 20),
+          goals:   get(rows, r, 21),
+        });
+      }
+    }
+    return out;
+  }
+
+  function extractKO(rows, start, end) {
+    const out = [];
+    for (let r = start; r <= end; r++) {
+      if (get(rows, r, 10) || get(rows, r, 11)) {
+        out.push({
+          id:      `ko-${r}`,
+          time:    get(rows, r, 9),
+          label:   get(rows, r, 10),
+          team1:   get(rows, r, 11),
+          goals1:  get(rows, r, 12),
+          goals2:  get(rows, r, 13),
+          team2:   get(rows, r, 14),
+          karne:   get(rows, r, 15),
+          karne1:  get(rows, r, 16),
+          karne2:  get(rows, r, 17),
+          winner:  get(rows, r, 18),
+        });
+      }
+    }
+    return out;
+  }
+
+  function extractAll(rows) {
+    // Klasyfikacja Generalna: rows 1-12, cols X=23, Y=24
+    const generalRanking = [];
+    for (let r = 1; r <= 12; r++) {
+      const place = get(rows, r, 23);
+      const team  = get(rows, r, 24);
+      if (team) generalRanking.push({ place, team });
+    }
+
+    return {
+      groupA:         extractSchedule(rows, 1,  15),
+      groupB:         extractSchedule(rows, 18, 32),
+      standingsA:     extractStandings(rows, 1, 6),
+      standingsB:     extractStandings(rows, 9, 14),
+      qf:             extractKO(rows, 17, 20),
+      sf:             extractKO(rows, 24, 25),
+      medal3:         extractKO(rows, 28, 28),
+      final:          extractKO(rows, 29, 29),
+      generalRanking,
+    };
+  }
+
+  /* ── Render helpers ─────────────────────────────── */
+  function isPlayed(m) { return m.goals1 !== '' && m.goals2 !== ''; }
+  function matchKey(m) { return m.id || m.label || ''; }
+  function goalDisplay(value, live) { return value !== '' ? value : (live ? '0' : '–'); }
+
+  function allMatchesFromData(data) {
+    if (!data) return [];
+    return [
+      ...(data.groupA || []), ...(data.groupB || []),
+      ...(data.qf || []), ...(data.sf || []), ...(data.medal3 || []), ...(data.final || []),
+    ];
+  }
+
+  function playedResultSnapshot(data) {
+    const snapshot = {};
+    allMatchesFromData(data).forEach(m => {
+      const key = matchKey(m);
+      if (key && isPlayed(m)) snapshot[key] = { goals1: m.goals1, goals2: m.goals2 };
+    });
+    return snapshot;
+  }
+
+  function applyStableResults(data, previousData) {
+    const previousResults = playedResultSnapshot(previousData);
+    allMatchesFromData(data).forEach(m => {
+      const key = matchKey(m);
+      if (!key || isPlayed(m)) return;
+      if (previousResults[key] && isFinished(m)) {
+        m.goals1 = previousResults[key].goals1;
+        m.goals2 = previousResults[key].goals2;
+      }
+    });
+  }
+
+  // sprawdza, czy mecz jest aktualnie w trakcie na podstawie zakresu "HH:MM–HH:MM" (lub "HH:MM-HH:MM")
+  // data turnieju (z plików: 28 czerwca 2026)
+  const TOURNAMENT_DATE = '2026-06-28';
+
+  // pozwala testować "na żywo" bez zmiany zegara serwera:
+  // dodaj do adresu np. ?testtime=12:05 - wtedy strona zachowuje się
+  // jakby była 28.06.2026 o 12:05
+  function getNow() {
+    const params = new URLSearchParams(window.location.search);
+    const testtime = params.get('testtime');
+    if (testtime && /^\d{1,2}:\d{2}$/.test(testtime)) {
+      const [h, mnt] = testtime.split(':').map(Number);
+      const d = new Date();
+      d.setHours(h, mnt, 0, 0);
+      return d;
+    }
+    return new Date();
+  }
+
+  // czy aktualna godzina jest w przedziale czasowym meczu (niezależnie od wpisanego wyniku)
+  function isCurrentMatch(m) {
+    if (!m.time) return false;
+    const match = m.time.match(/^(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})$/);
+    if (!match) return false;
+
+    const params = new URLSearchParams(window.location.search);
+    const now = getNow();
+
+    // miganie tylko w dniu turnieju (chyba że używamy ?testtime= - wtedy ignorujemy datę)
+    if (!params.get('testtime')) {
+      const todayStr = now.getFullYear() + '-' +
+        String(now.getMonth() + 1).padStart(2, '0') + '-' +
+        String(now.getDate()).padStart(2, '0');
+      if (todayStr !== TOURNAMENT_DATE) return false;
+    }
+
+    const start = new Date(now);
+    start.setHours(parseInt(match[1], 10), parseInt(match[2], 10), 0, 0);
+    const end = new Date(now);
+    end.setHours(parseInt(match[3], 10), parseInt(match[4], 10), 0, 0);
+    return now >= start && now < end;
+  }
+
+  // czy mecz jest formalnie zakończony (czas minął) - od tego zależy ikonka ✅ i styl "played"
+  function isFinished(m) {
+    if (!m.time) return isPlayed(m); // brak godziny - opieramy się na wyniku
+    const match = m.time.match(/^(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})$/);
+    if (!match) return isPlayed(m);
+
+    const params = new URLSearchParams(window.location.search);
+    const now = getNow();
+
+    if (!params.get('testtime')) {
+      const todayStr = now.getFullYear() + '-' +
+        String(now.getMonth() + 1).padStart(2, '0') + '-' +
+        String(now.getDate()).padStart(2, '0');
+      if (todayStr !== TOURNAMENT_DATE) return isPlayed(m);
+    }
+
+    const end = new Date(now);
+    end.setHours(parseInt(match[3], 10), parseInt(match[4], 10), 0, 0);
+    return now >= end;
+  }
+
+  function renderScheduleHeader(groupLabel) {
+    return `
+      <div class="match-header">
+        <div style="text-align:center">Godz.<br>${esc(groupLabel)}</div>
+        <div style="text-align:center">D1</div>
+        <div style="text-align:center">Wynik</div>
+        <div style="text-align:center">D2</div>
+        <div style="text-align:center">Pkt<br>D1/D2</div>
+        <div style="text-align:center">Stan</div>
+      </div>`;
+  }
+
+  function renderMatchRow(m) {
+    const p        = isPlayed(m);
+    const live     = isCurrentMatch(m);
+    const finished = isFinished(m);
+    const key      = matchKey(m);
+    return `
+      <div class="match-row${finished ? ' played' : ''}${live ? ' live-match' : ''}" data-match-id="${esc(key)}">
+        <div class="match-meta">
+          ${m.time ? `<div>${esc(m.time)}</div>` : ''}
+          <div>${esc(m.id)}</div>
+        </div>
+        <div class="team">${esc(m.team1)}</div>
+        <div class="scorebox${live ? ' live-blink' : ''}">
+          <div class="score">${esc(goalDisplay(m.goals1, live))}</div>
+          <span class="sep">:</span>
+          <div class="score">${esc(goalDisplay(m.goals2, live))}</div>
+        </div>
+        <div class="team right">${esc(m.team2)}</div>
+        <div class="pts-col">
+          ${esc(m.pts1)} / ${esc(m.pts2)}
+        </div>
+        <div class="match-status ${finished ? 'played' : 'not-played'}${live ? ' live-blink' : ''}">
+          ${finished ? (p ? '✅' : '❓') : (live ? '🟡' : '⏳')}
+        </div>
+      </div>`;
+  }
+
+  function renderStandingsTable(rows) {
+    const trs = rows.map((s, i) => `
+      <tr>
+        <td class="rank">${esc(s.pos) || i + 1}</td>
+        <td>${esc(s.team)}</td>
+        <td>${esc(s.matches)}</td>
+        <td class="pts-val">${esc(s.points)}</td>
+        <td>${esc(s.balance)}</td>
+        <td>${esc(s.goals)}</td>
+      </tr>`).join('');
+    return `
+      <table class="standings">
+        <thead>
+          <tr>
+            <th>#</th><th>Drużyna</th><th>M</th>
+            <th>Pkt</th><th>Bil.</th><th>Gole+</th>
+          </tr>
+        </thead>
+        <tbody>${trs}</tbody>
+      </table>`;
+  }
+
+  function renderKOCard(m) {
+    const live     = isCurrentMatch(m);
+    const finished = isFinished(m);
+    const key = matchKey(m);
+    const t1 = m.team1 || '?';
+    const t2 = m.team2 || '?';
+    const tbd1 = !m.team1 ? ' tbd' : '';
+    const tbd2 = !m.team2 ? ' tbd' : '';
+    const penalties = (m.karne === 'TAK' && (m.karne1 || m.karne2))
+      ? `<div class="ko-penalties">Karne: ${esc(m.karne1)} – ${esc(m.karne2)}</div>` : '';
+    const winner = m.winner
+      ? `<div class="ko-winner">🏆 ${esc(m.winner)}</div>` : '';
+
+    return `
+      <div class="ko-card${finished ? ' played' : ''}${live ? ' live-match' : ''}" data-match-id="${esc(key)}">
+        <div class="ko-card-head">
+          <span>${esc(m.label)}</span>
+          <span>${esc(m.time)}</span>
+        </div>
+        <div class="ko-body">
+          <div class="ko-matchup">
+            <div class="ko-team${tbd1}">${esc(t1)}</div>
+            <div class="ko-score${live ? ' live-blink' : ''}">
+              <div class="score">${esc(goalDisplay(m.goals1, live))}</div>
+              <span class="sep">:</span>
+              <div class="score">${esc(goalDisplay(m.goals2, live))}</div>
+            </div>
+            <div class="ko-team right${tbd2}">${esc(t2)}</div>
+          </div>
+          ${penalties}${winner}
+        </div>
+      </div>`;
+  }
+
+  function esc(s) {
+    return String(s ?? '')
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  async function loadTeamCount() {
+    try {
+      // Czytaj arkusz teams (A1:C17) przez proxy CSV
+      let text;
+      if (window._sseTeamsText) {
+        text = window._sseTeamsText;
+        window._sseTeamsText = null;
+      } else {
+        const res = await fetchTimeout(TEAMS_CSV_URL);
+        if (res.status === 304) return; // brak zmian
+        const etag = res.headers.get('ETag');
+        if (etag) _csvEtags[TEAMS_CSV_URL] = etag;
+        text = await res.text();
+      }
+      const rows = parseCSV(text);
+
+      // Kolumny: A=index 0 (lp.), B=index 1 (data), C=index 2 (nazwa)
+      const teamNames = [];
+      const reserveNames = [];
+      let inReserve = false;
+
+      for (let r = 0; r < rows.length; r++) {
+        const lp   = (rows[r][0] || '').trim();
+        const name = (rows[r][2] || '').trim();
+        // Wiersz podsumowania rezerwy np. "z rezerwa,..."
+        if (lp.toLowerCase().includes('rezerw') || name === '') continue;
+        // Nagłówek
+        if (lp === 'lp.' || lp === 'lp') continue;
+        // Po wierszu "rezerwa?" zaczynamy zbierać rezerwę
+        if (lp.toLowerCase().includes('rezerwa?')) { inReserve = true; continue; }
+
+        if (!inReserve && /^\d+$/.test(lp)) {
+          const idx = parseInt(lp) - 1;
+          if (idx >= 0 && idx < 12 && name) teamNames[idx] = name;
+        } else if (inReserve && /^\d+$/.test(lp) && name) {
+          reserveNames.push(name);
+        }
+      }
+
+      // C17 = suma z rezerwą (wiersz "z rezerwa,...,13")
+      const withReserveRow = rows.find(r => (r[0] || '').toLowerCase().includes('z rezerwa'));
+      const totalWithReserve = withReserveRow ? parseInt(withReserveRow[2]) || 0 : 0;
+      const reserveClosed = totalWithReserve >= 13;
+
+      const count = teamNames.filter(Boolean).length;
+      renderTeamCount(count, teamNames, reserveNames, reserveClosed);
+    } catch(e) {
+      const s = document.getElementById('team-count-section');
+      if (s) s.innerHTML = '<div class="team-count-inner" style="color:var(--muted);text-align:center">⚠️ Błąd ładowania zgłoszeń</div>';
+    }
+  }
+
+  let teamCountExpanded = false;
+
+  function toggleTeamCountPanel() {
+    teamCountExpanded = !teamCountExpanded;
+    const panel = document.getElementById('team-count-content');
+    const toggle = document.getElementById('team-count-toggle');
+    if (panel) panel.hidden = !teamCountExpanded;
+    if (toggle) {
+      toggle.setAttribute('aria-expanded', teamCountExpanded ? 'true' : 'false');
+      toggle.querySelector('.team-count-arrow').textContent = teamCountExpanded ? '▲' : '▼';
+    }
+  }
+  window.toggleTeamCountPanel = toggleTeamCountPanel;
+
+  function renderTeamCount(count, teamNames, reserveNames = [], reserveClosed = false) {
+    const LIMIT = 12;
+    const section = document.getElementById('team-count-section');
+    const isFull = count >= LIMIT;
+    const pct = Math.min(100, Math.round(count / LIMIT * 100));
+    const params = new URLSearchParams(window.location.search);
+    const now = getNow();
+    const todayStr = now.getFullYear() + '-' +
+      String(now.getMonth() + 1).padStart(2, '0') + '-' +
+      String(now.getDate()).padStart(2, '0');
+    const collapseOnTournamentDay = todayStr === TOURNAMENT_DATE || !!params.get('testtime');
+    const isExpanded = !collapseOnTournamentDay || teamCountExpanded;
+
+    // Zbuduj listę 12 drużyn (z TBA dla pustych miejsc)
+    const allSlots = Array.from({length: LIMIT}, (_, i) => teamNames?.[i] || 'TBA');
+
+    // Wiersz rezerwy (bez numeru LP gdy lista zamknięta)
+    const reserveHTML = reserveNames.length
+      ? reserveNames.map(name => `
+          <div class="team-count-name-item reserve">
+            ${reserveClosed ? '' : '<span class="team-count-name-lp">R.</span>'}
+            <span class="team-count-name-text">${esc(name)}</span>
+          </div>`).join('')
+      : '';
+
+    const teamsHTML = `
+      <div class="team-count-names">
+        <div class="team-count-names-title">📋 Lista drużyn:</div>
+        <div class="team-count-names-grid">
+          ${allSlots.map((name, i) => `
+            <div class="team-count-name-item${name === 'TBA' ? ' tba' : ''}">
+              <span class="team-count-name-lp">${i + 1}.</span>
+              <span class="team-count-name-text">${esc(name)}</span>
+            </div>`).join('')}
+          ${reserveHTML}
+        </div>
+        <div class="team-count-notif-hint">
+          🔔 <a href="#" onclick="if(window.openNotifPanel)window.openNotifPanel();return false;" style="color:var(--accent);text-decoration:underline">Włącz powiadomienia</a> na wybraną drużynę!
+        </div>
+      </div>`;
+
+    const countLabel = reserveClosed
+      ? `${count} / ${LIMIT} miejsc zajętych + lista rezerwowa`
+      : `${count} / ${LIMIT} miejsc zajętych`;
+
+    section.innerHTML = `
+      <div class="team-count-inner">
+        ${collapseOnTournamentDay
+          ? `<button class="team-count-title team-count-toggle" id="team-count-toggle" type="button" onclick="toggleTeamCountPanel()" aria-expanded="${isExpanded ? 'true' : 'false'}" aria-controls="team-count-content">
+               <span>🏟️ Zgłoszone drużyny</span>
+               <span class="team-count-arrow" aria-hidden="true">${isExpanded ? '▲' : '▼'}</span>
+             </button>`
+          : `<div class="team-count-title">🏟️ Zgłoszone drużyny</div>`
+        }
+        <div id="team-count-content" ${isExpanded ? '' : 'hidden'}>
+          <div class="team-count-bar-wrap">
+            <div class="team-count-bar${isFull ? ' full' : ''}" style="width:${pct}%"></div>
+          </div>
+          <div class="team-count-num">${countLabel}</div>
+          ${reserveClosed
+            ? `<div class="team-count-msg full">🔴 Lista rezerwowa zamknięta.</div>`
+            : isFull
+              ? `<div class="team-count-msg full">✅ Wszystkie miejsca zajęte.</div>`
+              : `<div class="team-count-msg open">Wolne miejsca: ${LIMIT - count}</div>
+                 <div class="registration-contact-hidden">Dane kontaktowe do zapisów zostaną opublikowane na stronie Memoriału.</div>`
+          }
+          ${teamsHTML}
+        </div>
+      </div>`;
+  }
+
+  /* ── Scorer / King of scorers ───────────────────── */
+  let scorersData = [];
+  let scorerDetailsVisible = false;
+  let scorerGoalsByPlayer = new Map();
+  let scorersLineupLoadPromise = null;
+
+  function normalizeLookupText(v) {
+    const str = normalizeCell(v).toLowerCase();
+    return str.normalize ? str.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : str;
+  }
+
+  function scorerPlayerKey(firstName, lastName, teamName) {
+    return `${normalizeLookupText(firstName)}|${normalizeLookupText(lastName)}|${normalizeLookupText(teamName)}`;
+  }
+
+  function buildScorerGoalsByPlayer(data) {
+    const map = new Map();
+    data.forEach(s => {
+      const goals = parseInt(normalizeCell(s.goals), 10);
+      const keyWithTeam = scorerPlayerKey(s.name, s.surname, s.team);
+      const keyNoTeam = scorerPlayerKey(s.name, s.surname, '');
+      if (keyWithTeam) map.set(keyWithTeam, goals);
+      if (keyNoTeam && !map.has(keyNoTeam)) map.set(keyNoTeam, goals);
+    });
+    scorerGoalsByPlayer = map;
+  }
+
+  function getLineupPlayerGoals(teamName, firstName, lastName) {
+    const keyWithTeam = scorerPlayerKey(firstName, lastName, teamName);
+    const keyNoTeam = scorerPlayerKey(firstName, lastName, '');
+    const goals = scorerGoalsByPlayer.get(keyWithTeam) ?? scorerGoalsByPlayer.get(keyNoTeam);
+    return Number.isFinite(goals) && goals > 0 ? String(goals) : '-';
+  }
+
+  async function ensureScorerDataForLineups() {
+    if (scorerGoalsByPlayer.size) return;
+    if (scorersLineupLoadPromise) return scorersLineupLoadPromise;
+    scorersLineupLoadPromise = (async () => {
+      await loadScorers();
+    })();
+    try {
+      return await scorersLineupLoadPromise;
+    } finally {
+      scorersLineupLoadPromise = null;
+    }
+  }
+
+  async function loadScorers() {
+    if (IS_ARCHIVE_2026 && scorersData.length) {
+      buildScorerGoalsByPlayer(scorersData);
+      renderScorerTop3(scorersData);
+      renderScorerModalTable(scorersData);
+      return;
+    }
+    try {
+      let text;
+      if (window._sseScorersText) {
+        text = window._sseScorersText;
+        window._sseScorersText = null;
+      } else {
+        const res = await fetchTimeout(SCORERS_CSV_URL);
+        if (res.status === 304) return; // brak zmian
+        const etag = res.headers.get('ETag');
+        if (etag) _csvEtags[SCORERS_CSV_URL] = etag;
+        text = await res.text();
+      }
+      const rows = parseCSV(text);
+      scorersData = [];
+      for (let r = 1; r <= 120; r++) {
+        // CSV ma dwie tabele obok siebie:
+        // Lewa (0-13): grupy A-D-1/2/3/4 - niesortowane
+        // Prawa (15-28): posortowany ranking P1:AC121
+        // 15=lp, 16=Imię, 17=Nazwisko, 18=Drużyna,
+        // 19-23=mecz1-5, 24=sumaGr, 25=1/4, 26=1/2, 27=final/o3, 28=sumaKońcowa
+        const pos = get(rows, r, 15);
+        if (!pos || isNaN(parseInt(pos)) || parseInt(pos) <= 0) continue;
+        const name    = get(rows, r, 16);
+        const surname = get(rows, r, 17);
+        if (!name && !surname) continue;
+        scorersData.push({
+          pos:      pos,
+          name:     name,
+          surname:  surname,
+          team:     get(rows, r, 18),
+          g1:       get(rows, r, 19),
+          g2:       get(rows, r, 20),
+          g3:       get(rows, r, 21),
+          g4:       get(rows, r, 22),
+          g5:       get(rows, r, 23),
+          groupSum: get(rows, r, 24),
+          gQF:      get(rows, r, 25),
+          gSF:      get(rows, r, 26),
+          gFinal:   get(rows, r, 27),
+          goals:    get(rows, r, 28),
+        });
+      }
+      buildScorerGoalsByPlayer(scorersData);
+      renderScorerTop3(scorersData);
+      renderScorerModalTable(scorersData);
+    } catch(e) {
+      const tbody = document.getElementById('scorer-modal-tbody');
+      if (tbody) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:1rem;color:var(--muted)">⚠️ Błąd ładowania danych</td></tr>';
+    }
+  }
+
+  function toggleScorerDetails() {
+    scorerDetailsVisible = !scorerDetailsVisible;
+    const btn = document.getElementById('scorer-toggle-btn');
+    const wrap = document.querySelector('.scorer-table-wrap');
+    btn.textContent = scorerDetailsVisible ? '👁 Ukryj mecze' : '👁 Pokaż mecze';
+    if (wrap) wrap.classList.toggle('expanded', scorerDetailsVisible);
+    renderScorerModalTable(scorersData);
+  }
+
+  function renderScorerTop3(scorers) {
+    const section = document.getElementById('krol-strzelcow-section');
+    section.style.display = 'block';
+
+    const isInvalid = v => !v || v === '#N/A';
+
+    const medals = ['🥇','🥈','🥉'];
+    let top3 = scorers.slice(0, 3);
+
+    // jeśli pierwszy wpis jest puste/#N/A - pokaż TBA na całej trójce
+    if (!top3.length || isInvalid(top3[0]?.name)) {
+      top3 = [{}, {}, {}];
+    }
+
+    section.innerHTML = `
+      <div class="section-title">👑 Król Strzelców</div>
+      <div class="scorer-top3">
+        ${top3.map((s, i) => {
+          const name  = isInvalid(s.name)  ? 'TBA' : `${esc(s.name)} ${esc(s.surname)}`;
+          const team  = isInvalid(s.team)  ? 'TBA' : esc(s.team);
+          const goals = isInvalid(s.goals) ? '–'   : `${esc(s.goals)} goli`;
+          return `
+          <div class="scorer-place s${i+1}">
+            <div class="scorer-medal">${medals[i]}</div>
+            <div class="team scorer-name">${name}</div>
+            <div class="team scorer-team">${team}</div>
+            <div class="scorer-goals">${goals}</div>
+          </div>`;
+        }).join('')}
+      </div>`;
+  }
+
+  function renderScorerModalTable(scorers) {
+    const tbody = document.getElementById('scorer-modal-tbody');
+    const thead = document.getElementById('scorer-thead');
+    if (!tbody || !thead) return;
+    if (!scorers.length) {
+      thead.innerHTML = '<tr><th>#</th><th>Zawodnik</th><th>Drużyna</th><th>Mecze</th><th>Σ</th></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:1rem;color:var(--muted)">Brak danych</td></tr>';
+      return;
+    }
+    if (scorerDetailsVisible) {
+      thead.innerHTML = '<tr><th>#</th><th>Zawodnik</th><th>Drużyna</th><th>M1</th><th>M2</th><th>M3</th><th>M4</th><th>M5</th><th>ΣG</th><th>¼</th><th>½</th><th>F/3</th><th>ΣK</th></tr>';
+      tbody.innerHTML = scorers.map(s => `
+        <tr>
+          <td class="rank">${esc(s.pos)}</td>
+          <td class="scorer-name-cell"><div class="team">${esc(s.name)} ${esc(s.surname)}</div></td>
+          <td class="scorer-team-cell"><div class="team">${esc(s.team)}</div></td>
+          <td class="pts-val">${esc(s.g1) || '-'}</td>
+          <td class="pts-val">${esc(s.g2) || '-'}</td>
+          <td class="pts-val">${esc(s.g3) || '-'}</td>
+          <td class="pts-val">${esc(s.g4) || '-'}</td>
+          <td class="pts-val">${esc(s.g5) || '-'}</td>
+          <td class="pts-val">${esc(s.groupSum) || '-'}</td>
+          <td class="pts-val">${esc(s.gQF) || '-'}</td>
+          <td class="pts-val">${esc(s.gSF) || '-'}</td>
+          <td class="pts-val">${esc(s.gFinal) || '-'}</td>
+          <td class="pts-val"><strong>${esc(s.goals)}</strong></td>
+        </tr>`).join('');
+    } else {
+      thead.innerHTML = '<tr><th>#</th><th>Zawodnik</th><th>Drużyna</th><th>Mecze</th><th>ΣK</th></tr>';
+      tbody.innerHTML = scorers.map(s => `
+        <tr>
+          <td class="rank">${esc(s.pos)}</td>
+          <td class="scorer-name-cell"><div class="team">${esc(s.name)} ${esc(s.surname)}</div></td>
+          <td class="scorer-team-cell"><div class="team">${esc(s.team)}</div></td>
+          <td class="pts-val scorer-dots" onclick="toggleScorerDetails()" title="Kliknij aby zobaczyć">···</td>
+          <td class="pts-val">${esc(s.goals)}</td>
+        </tr>`).join('');
+    }
+  }
+
+  function openScorerModal() {
+    document.getElementById('scorer-modal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    loadScorers();
+  }
+  function closeScorerModal() {
+    document.getElementById('scorer-modal').classList.remove('open');
+    document.body.style.overflow = '';
+    scorerDetailsVisible = false;
+    const btn = document.getElementById('scorer-toggle-btn');
+    if (btn) btn.textContent = '👁 Pokaż mecze';
+    const wrap = document.querySelector('.scorer-table-wrap');
+    if (wrap) wrap.classList.remove('expanded');
+  }
+  window.openHelpModal = function() {
+    document.getElementById('help-modal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  };
+  window.closeHelpModal = function() {
+    document.getElementById('help-modal').classList.remove('open');
+    document.body.style.overflow = '';
+  };
+  function openPhotosModal() {
+    document.getElementById('photos-modal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    const body = document.getElementById('photos-modal-body');
+    if (IS_ARCHIVE_2026) {
+      body.innerHTML = `
+        <article class="archive-photo-post">
+          <div class="archive-photo-icon">📸</div>
+          <h3>Wspomnienia z I Memoriału</h3>
+          <p>28 czerwca 2026 roku w Gwiździnach spotkało się 12 drużyn, aby wspólnie uczcić pamięć Bolesława Groszkowskiego. To był dzień pełen sportowych emocji, dobrej atmosfery i lokalnej integracji.</p>
+          <p class="archive-photo-meta">Galeria zawiera 31 zdjęć opublikowanych przez Sołectwo wsi Gwiździny.</p>
+          <a class="archive-photo-link" href="https://www.facebook.com/share/p/1h8m3iX453/"
+             target="_blank" rel="noopener noreferrer">Zobacz pełną galerię na Facebooku ↗</a>
+        </article>`;
+      return;
+    }
+    body.innerHTML = '<div style="padding:1rem;color:var(--muted)">⏳ Ładowanie…</div>';
+    fetch('/push-api/photos-list')
+      .then(r => r.json())
+      .then(d => {
+        if (!d.albums || d.albums.length === 0) {
+          body.innerHTML = `
+            <div style="font-size:2rem;margin-bottom:.75rem">📷</div>
+            <div style="color:var(--muted);font-size:.95rem">Zdjęcia z turnieju będą dostępne wkrótce po jego zakończeniu.</div>`;
+          return;
+        }
+        body.innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:.65rem;padding:.5rem 0">
+            ${d.albums.map(a => {
+              let safeUrl = '';
+              try { const u = new URL(a.url); safeUrl = u.protocol === 'https:' ? u.href : ''; } catch {}
+              if (!safeUrl) return '';
+              return `<a href="${esc(safeUrl)}" target="_blank" rel="noopener"
+                 style="display:flex;align-items:center;gap:.6rem;background:var(--surface-2,rgba(255,255,255,.06));
+                        border:1px solid var(--border);border-radius:8px;padding:.75rem 1rem;
+                        text-decoration:none;color:var(--text);font-weight:600;font-size:.95rem">
+                <span style="font-size:1.3rem">📸</span>
+                <span>${d.albums.length > 1 ? `Album ${parseInt(a.i, 10) || ''}` : 'Zobacz zdjęcia'}</span>
+                <span style="margin-left:auto;font-size:.85rem;color:var(--accent)">↗</span>
+              </a>`;
+            }).join('')}
+          </div>`;
+      })
+      .catch(() => {
+        body.innerHTML = `
+          <div style="font-size:2rem;margin-bottom:.75rem">📷</div>
+          <div style="color:var(--muted);font-size:.95rem">Zdjęcia z turnieju będą dostępne wkrótce po jego zakończeniu.</div>`;
+      });
+  }
+  function closePhotosModal() {
+    document.getElementById('photos-modal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  /* ── Teams modal (📋 Drużyny) ────────────────────── */
+  function allMatches() {
+    if (!lastData) return [];
+    const { groupA, groupB, qf, sf, medal3, final } = lastData;
+    return [...groupA, ...groupB, ...qf, ...sf, ...medal3, ...final];
+  }
+
+  window.allTeamNames = function allTeamNames() {
+    const set = new Set();
+    allMatches().forEach(m => {
+      if (m.team1) set.add(m.team1);
+      if (m.team2) set.add(m.team2);
+    });
+    return [...set].sort((a, b) => a.localeCompare(b, 'pl'));
+  }
+
+  function openTeamsModal() {
+    document.getElementById('teams-modal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    teamsModalShowList();
+  }
+  function closeTeamsModal() {
+    document.getElementById('teams-modal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function teamsModalShowList() {
+    document.getElementById('teams-back-btn').style.display = 'none';
+    const body = document.getElementById('teams-modal-body');
+    const teams = allTeamNames();
+
+    if (teams.length) {
+      // Po losowaniu — drużyny z meczy
+      _renderTeamsList(body, teams);
+    } else {
+      // Przed losowaniem — pobierz listę rejestracyjną z serwera
+      body.innerHTML = '<div style="text-align:center;padding:1rem">⏳ Ładowanie…</div>';
+      fetch('/push-api/teams-list')
+        .then(r => r.json())
+        .then(d => {
+          if (d.teams && d.teams.length) {
+            _renderTeamsList(body, d.teams, true);
+          } else {
+            body.innerHTML = '<div style="text-align:center;padding:1rem;color:var(--muted)">Drużyny zostaną ogłoszone po losowaniu.</div>';
+          }
+        })
+        .catch(() => {
+          body.innerHTML = '<div style="text-align:center;padding:1rem">⏳ Ładowanie danych…</div>';
+        });
+    }
+  }
+
+  function _renderTeamsList(body, teams, registrationOnly) {
+    body.innerHTML = `
+      ${registrationOnly ? '<div style="text-align:center;font-size:.82rem;color:var(--muted);padding-bottom:.5rem">Lista zgłoszonych drużyn (przed losowaniem)</div>' : ''}
+      <div class="teams-list">
+        ${teams.map(t => registrationOnly
+          ? `<div class="team-list-item" style="cursor:default;pointer-events:none">${esc(t)}</div>`
+          : `<button class="team-list-item" data-team="${esc(t)}">${esc(t)}</button>`
+        ).join('')}
+      </div>`;
+    if (!registrationOnly) {
+      body.querySelectorAll('.team-list-item[data-team]').forEach(btn => {
+        btn.addEventListener('click', () => teamsModalShowMatches(btn.dataset.team));
+      });
+    }
+  }
+
+  function teamsModalShowMatches(teamName) {
+    document.getElementById('teams-back-btn').style.display = '';
+    const body = document.getElementById('teams-modal-body');
+    const matches = allMatches().filter(m => m.team1 === teamName || m.team2 === teamName);
+
+    body.innerHTML = `
+      <div class="team-matches-title">${esc(teamName)}</div>
+      <div class="team-matches-list">
+        ${matches.length ? matches.map(m => {
+          const p = isPlayed(m);
+          const label = m.label || m.id || '';
+          const score = p ? `${esc(m.goals1)} : ${esc(m.goals2)}` : '– : –';
+          const status = p ? '✅' : '⏳';
+          return `
+          <div class="team-match-row">
+            <div class="team-match-meta">
+              <div>${esc(m.time || '')}</div>
+              ${label ? `<div class="team-match-label">${esc(label)}</div>` : ''}
+            </div>
+            <div class="team-match-teams">
+              <span class="${m.team1 === teamName ? 'team-match-self' : ''}">${esc(m.team1 || 'TBA')}</span>
+              <span class="team-match-score">${score}</span>
+              <span class="${m.team2 === teamName ? 'team-match-self' : ''}">${esc(m.team2 || 'TBA')}</span>
+            </div>
+            <div class="team-match-status">${status}</div>
+          </div>`;
+        }).join('') : '<div style="text-align:center;padding:1rem;color:var(--muted)">Brak meczów</div>'}
+      </div>`;
+  }
+
+  /* ── Lineups modal (👥 Składy meczowe) ─────────── */
+  let lineupsData = null;
+  let lineupsLoadingPromise = null;
+  let lineupsLoadedAt = 0;
+  const LINEUP_BLOCK_SIZE = 6; // LP,Imię,Nazwisko,Gole,Faule + separator
+
+  function normalizeCell(v) { return String(v || '').trim(); }
+
+  function isLineupHeaderRow(row) {
+    for (let base = 0; base < row.length; base += LINEUP_BLOCK_SIZE) {
+      if (
+        normalizeCell(row[base]).toLowerCase() === 'lp' &&
+        normalizeCell(row[base + 1]).toLowerCase() === 'imię' &&
+        normalizeCell(row[base + 2]).toLowerCase() === 'nazwisko' &&
+        normalizeCell(row[base + 3]).toLowerCase() === 'gole' &&
+        normalizeCell(row[base + 4]).toLowerCase() === 'faule'
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function getLineupHeaderBases(row) {
+    const bases = [];
+    for (let base = 0; base < row.length; base += LINEUP_BLOCK_SIZE) {
+      if (
+        normalizeCell(row[base]).toLowerCase() === 'lp' &&
+        normalizeCell(row[base + 1]).toLowerCase() === 'imię' &&
+        normalizeCell(row[base + 2]).toLowerCase() === 'nazwisko' &&
+        normalizeCell(row[base + 3]).toLowerCase() === 'gole' &&
+        normalizeCell(row[base + 4]).toLowerCase() === 'faule'
+      ) {
+        bases.push(base);
+      }
+    }
+    return bases;
+  }
+
+function isEmptyRow(row) { return !row || row.every(cell => !normalizeCell(cell)); }
+
+  function parseLineupBlocks(rows) {
+    const teams = [];
+
+    for (let r = 0; r < rows.length; r++) {
+      if (!isLineupHeaderRow(rows[r])) continue;
+
+      const bases = getLineupHeaderBases(rows[r]);
+      if (!bases.length) continue;
+      const namesRow = rows[r - 1] || [];
+
+      const currentTeams = bases.map(base => ({
+        name: normalizeCell(namesRow[base]),
+        players: [],
+        base,
+      }));
+
+      let rr = r + 1;
+      for (; rr < rows.length; rr++) {
+        const row = rows[rr];
+        if (isEmptyRow(row) || isLineupHeaderRow(row)) break;
+
+        currentTeams.forEach(team => {
+          const lp = normalizeCell(row[team.base]);
+          const firstName = normalizeCell(row[team.base + 1]);
+          const lastName = normalizeCell(row[team.base + 2]);
+          if (!/^\d+$/.test(lp) || !firstName || !lastName || firstName === '-' || lastName === '-') return;
+          team.players.push({ lp, firstName, lastName });
+        });
+      }
+
+      teams.push(...currentTeams);
+      r = rr - 1;
+    }
+
+    return teams;
+  }
+
+  async function getLineupsData() {
+    const now = Date.now();
+    if (IS_ARCHIVE_2026 && lineupsData) return lineupsData;
+    if (lineupsData && (now - lineupsLoadedAt) < REFRESH_MS && !window._sseLineupsText) return lineupsData;
+    if (!LINEUPS_CSV_URL) throw new Error('Brak URL do danych składów meczowych.');
+    if (lineupsLoadingPromise) return lineupsLoadingPromise;
+
+    lineupsLoadingPromise = (async () => {
+      let text;
+      if (window._sseLineupsText) {
+        text = window._sseLineupsText;
+        window._sseLineupsText = null;
+        lineupsLoadedAt = Date.now();
+      } else {
+        const res = await fetchTimeout(LINEUPS_CSV_URL);
+        if (res.status === 304) {
+          if (lineupsData) return lineupsData;
+          return [];
+        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const etag = res.headers.get('ETag');
+        if (etag) _csvEtags[LINEUPS_CSV_URL] = etag;
+        text = await res.text();
+      }
+      const rows = parseCSV(text);
+      lineupsData = parseLineupBlocks(rows);
+      lineupsLoadedAt = Date.now();
+      return lineupsData;
+    })();
+
+    try {
+      return await lineupsLoadingPromise;
+    } finally {
+      lineupsLoadingPromise = null;
+    }
+  }
+
+  function openLineupsModal() {
+    document.getElementById('lineups-modal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    lineupsModalShowList();
+  }
+  function closeLineupsModal() {
+    document.getElementById('lineups-modal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  async function lineupsModalShowList() {
+    const body = document.getElementById('lineups-modal-body');
+    const backBtn = document.getElementById('lineups-back-btn');
+    if (backBtn) backBtn.style.display = 'none';
+    body.innerHTML = '<div style="text-align:center;padding:1rem">⏳ Ładowanie…</div>';
+
+    try {
+      const [teams] = await Promise.all([
+        getLineupsData(),
+        ensureScorerDataForLineups(),
+      ]);
+      if (!teams.length) {
+        body.innerHTML = '<div style="text-align:center;padding:1rem;color:var(--muted)">Brak danych składów.</div>';
+        return;
+      }
+      body.innerHTML = `
+        <div class="teams-list">
+          ${teams.map((team, index) => `<button class="team-list-item" data-lineup-team="${index}">${esc(team.name)}</button>`).join('')}
+        </div>`;
+      body.querySelectorAll('.team-list-item[data-lineup-team]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const index = parseInt(btn.dataset.lineupTeam, 10);
+          lineupsModalShowTeam(teams[index]);
+        });
+      });
+    } catch (err) {
+      if (err.message && err.message.includes('Brak URL')) {
+        body.innerHTML = '<div style="text-align:center;padding:1rem;color:var(--muted)">Skonfiguruj źródło danych składów w pliku środowiskowym.</div>';
+        return;
+      }
+      body.innerHTML = '<div style="text-align:center;padding:1rem;color:var(--muted)">⚠️ Nie udało się wczytać składów.</div>';
+    }
+  }
+
+  function lineupsModalShowTeam(team) {
+    const body = document.getElementById('lineups-modal-body');
+    const backBtn = document.getElementById('lineups-back-btn');
+    if (backBtn) backBtn.style.display = '';
+      body.innerHTML = `
+      <div class="lineup-team-title">${esc(team.name)}</div>
+      ${team.players.length
+        ? `<div class="lineup-table-wrap">
+             <table class="lineup-table">
+               <thead>
+                 <tr>
+                   <th style="width:16%">LP</th>
+                   <th>IMIĘ</th>
+                   <th>NAZWISKO</th>
+                   <th style="width:20%">GOLE</th>
+                 </tr>
+               </thead>
+               <tbody>
+                 ${team.players.map(p => `
+                   <tr>
+                     <td>${esc(p.lp)}</td>
+                     <td>${esc(p.firstName)}</td>
+                     <td>${esc(p.lastName)}</td>
+                     <td>${getLineupPlayerGoals(team.name, p.firstName, p.lastName)}</td>
+                   </tr>`).join('')}
+               </tbody>
+             </table>
+           </div>`
+        : '<div style="text-align:center;padding:1rem;color:var(--muted)">Brak zawodników dla tej drużyny.</div>'}
+    `;
+  }
+
+  function invalidateLineupsCache() {
+    lineupsData = null;
+    lineupsLoadedAt = 0;
+    lineupsLoadingPromise = null;
+  }
+
+  /* ── Stats modal (📊 Statystyki drużyn) ──────────── */
+  function openStatsModal() {
+    document.getElementById('stats-modal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    renderStatsModal();
+  }
+  function closeStatsModal() {
+    document.getElementById('stats-modal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function openTournamentStatsModal() {
+    document.getElementById('tournament-stats-modal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    renderTournamentStatsModal();
+  }
+  function closeTournamentStatsModal() {
+    document.getElementById('tournament-stats-modal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function renderTournamentStatsModal() {
+    const body = document.getElementById('tournament-stats-modal-body');
+    if (!lastData) {
+      body.innerHTML = '<div style="text-align:center;padding:1rem">⏳ Ładowanie danych…</div>';
+      return;
+    }
+    const { groupA, groupB, qf, sf, medal3, final } = lastData;
+    const all = [...(groupA||[]), ...(groupB||[]), ...(qf||[]), ...(sf||[]), ...(medal3||[]), ...(final||[])];
+    const played = all.filter(m => isPlayed(m) && m.team1 && m.team2);
+
+    if (!played.length) {
+      body.innerHTML = '<div style="text-align:center;padding:1rem;color:var(--muted)">Brak rozegranych meczów</div>';
+      return;
+    }
+
+    let totalGoals = 0;
+    const teamGoals = {};
+    played.forEach(m => {
+      const g1 = parseInt(m.goals1) || 0;
+      const g2 = parseInt(m.goals2) || 0;
+      totalGoals += g1 + g2;
+      teamGoals[m.team1] = (teamGoals[m.team1] || 0) + g1;
+      teamGoals[m.team2] = (teamGoals[m.team2] || 0) + g2;
+    });
+    const avgGoals = played.length ? (totalGoals / played.length).toFixed(1) : 0;
+    const bestTeam = Object.entries(teamGoals).sort((a, b) => b[1] - a[1])[0];
+    const winner = final?.[0]?.winner ? `<div class="tstat-row"><span>🏆 Zwycięzca</span><strong>${esc(final[0].winner)}</strong></div>` : '';
+
+    body.innerHTML = `
+      <div class="tstat-grid">
+        <div class="tstat-row"><span>⚽ Rozegranych meczów</span><strong>${played.length}</strong></div>
+        <div class="tstat-row"><span>🥅 Łącznie goli</span><strong>${totalGoals}</strong></div>
+        <div class="tstat-row"><span>📊 Średnia goli / mecz</span><strong>${avgGoals}</strong></div>
+        ${bestTeam ? `<div class="tstat-row"><span>🔥 Najskuteczniejsza drużyna</span><strong>${esc(bestTeam[0])} (${bestTeam[1]} goli)</strong></div>` : ''}
+        ${winner}
+      </div>`;
+  }
+
+  function renderStatsModal() {
+    const body = document.getElementById('stats-modal-body');
+    if (!lastData) {
+      body.innerHTML = '<div style="text-align:center;padding:1rem">⏳ Ładowanie danych…</div>';
+      return;
+    }
+    const { groupA, groupB } = lastData;
+    const stats = {}; // team -> {w,r,p,gf,ga}
+
+    function ensure(t) {
+      if (!stats[t]) stats[t] = { w:0, r:0, p:0, gf:0, ga:0 };
+      return stats[t];
+    }
+
+    [...groupA, ...groupB].forEach(m => {
+      if (!isPlayed(m) || !m.team1 || !m.team2) return;
+      const g1 = parseInt(m.goals1) || 0;
+      const g2 = parseInt(m.goals2) || 0;
+      const s1 = ensure(m.team1);
+      const s2 = ensure(m.team2);
+      s1.gf += g1; s1.ga += g2;
+      s2.gf += g2; s2.ga += g1;
+      if (g1 > g2) { s1.w++; s2.p++; }
+      else if (g1 < g2) { s2.w++; s1.p++; }
+      else { s1.r++; s2.r++; }
+    });
+
+    const rows = Object.entries(stats).map(([team, s]) => ({
+      team, ...s, diff: s.gf - s.ga
+    })).sort((a, b) => b.diff - a.diff || b.gf - a.gf);
+
+    if (!rows.length) {
+      body.innerHTML = '<div style="text-align:center;padding:1rem;color:var(--muted)">Brak rozegranych meczów</div>';
+      return;
+    }
+
+    body.innerHTML = `
+      <div class="scorer-table-wrap">
+        <table class="standings scorer-table">
+          <thead>
+            <tr><th>Drużyna</th><th>W</th><th>R</th><th>P</th><th>Gole</th><th>Różnica</th></tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td>${esc(r.team)}</td>
+                <td>${r.w}</td>
+                <td>${r.r}</td>
+                <td>${r.p}</td>
+                <td>${r.gf}:${r.ga}</td>
+                <td>${r.diff > 0 ? '+' : ''}${r.diff}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  /* ── Final standings 1–8 ────────────────────────── */
+  function clean(v) {
+    return (!v || v === '#N/A') ? '' : v;
+  }
+
+  function matchLoser(m) {
+    if (!m || !clean(m.winner) || !clean(m.team1) || !clean(m.team2)) return '';
+    return m.winner === m.team1 ? m.team2 : m.team1;
+  }
+
+  function computeFinalRanking({ qf, sf, medal3, final }) {
+    const medals = [
+      { emoji: '🥇', cls: 'rank-gold',   team: clean(final[0]?.winner)   || '' },
+      { emoji: '🥈', cls: 'rank-silver', team: matchLoser(final[0]) },
+      { emoji: '🥉', cls: 'rank-bronze', team: clean(medal3[0]?.winner)  || '' },
+      { emoji: '',   cls: 'rank-4',      team: matchLoser(medal3[0]) },
+    ];
+    const qfLosers = qf.map(m => matchLoser(m));
+    for (let i = 0; i < 4; i++) {
+      medals.push({ emoji: '', cls: '', team: qfLosers[i] || '' });
+    }
+    return medals; // 8 entries: place 1..8
+  }
+
+  function renderPodium(ranking) {
+    const p1 = ranking[0].team, p2 = ranking[1].team, p3 = ranking[2].team;
+    document.getElementById('podium-section').style.display = 'block';
+    document.getElementById('podium-section').innerHTML = `
+      <div class="section-title">🏆 Podium</div>
+      <div class="podium">
+        <div class="podium-place p2">
+          <div class="podium-team">${esc(p2 || 'TBA')}</div>
+          <div class="podium-medal">🥈</div>
+          <div class="podium-block">2</div>
+        </div>
+        <div class="podium-place p1">
+          <div class="podium-team">${esc(p1 || 'TBA')}</div>
+          <div class="podium-medal">🥇</div>
+          <div class="podium-block">1</div>
+        </div>
+        <div class="podium-place p3">
+          <div class="podium-team">${esc(p3 || 'TBA')}</div>
+          <div class="podium-medal">🥉</div>
+          <div class="podium-block">3</div>
+        </div>
+      </div>`;
+  }
+
+  /* ── Full page render ───────────────────────────── */
+  function renderGeneralRanking(generalRanking) {
+    if (!generalRanking.length) return '';
+
+    const medalMap = { '1': '🥇', '2': '🥈', '3': '🥉', '4': '4️⃣' };
+    const clsMap   = { '1': 'rank-gold', '2': 'rank-silver', '3': 'rank-bronze', '4': 'rank-4' };
+
+    let lastPlace = null;
+    let rows = '';
+    for (const r of generalRanking) {
+      // separator row when group changes (5-8, 9-12)
+      if (r.place !== lastPlace && !['1','2','3','4'].includes(r.place)) {
+        rows += `
+          <tr style="background:var(--card)">
+            <td colspan="3" style="padding:.4rem .85rem;font-size:.72rem;
+              text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
+              font-weight:700;">
+              Miejsca ${esc(r.place)}
+            </td>
+          </tr>`;
+      }
+      lastPlace = r.place;
+
+      const isGroup = !['1','2','3','4'].includes(r.place);
+      rows += `
+        <tr class="${clsMap[r.place] || ''}">
+          <td class="place-num" style="${isGroup ? 'color:var(--muted);font-size:.8rem' : ''}">${isGroup ? '' : esc(r.place)}</td>
+          <td class="place-medal">${medalMap[r.place] || ''}</td>
+          <td class="place-team">${esc(r.team)}</td>
+        </tr>`;
+    }
+
+    return `
+      <section id="klasyfikacja">
+        <div class="section-title">📋 Klasyfikacja Generalna</div>
+        <div class="card" style="max-width:500px; margin-left:auto; margin-right:auto">
+          <div class="card-header">🏆 Klasyfikacja Generalna</div>
+          <table class="final-rank-table"><tbody>${rows}</tbody></table>
+        </div>
+      </section>`;
+  }
+
+  function render({ groupA, groupB, standingsA, standingsB, qf, sf, medal3, final, generalRanking }) {
+    const ranking = computeFinalRanking({ qf, sf, medal3, final });
+    renderPodium(ranking);
+
+    document.getElementById('main').innerHTML = `
+      <!-- TERMINARZ -->
+      <section id="terminarz">
+        <div class="section-title">📅 Terminarz</div>
+        <div class="two-col">
+          <div id="terminarz-a" class="card">
+            <div class="card-header">⚽ Grupa A</div>
+            ${renderScheduleHeader('Kolejka')}
+            ${groupA.map(renderMatchRow).join('')}
+          </div>
+          <div id="terminarz-b" class="card">
+            <div class="card-header">⚽ Grupa B</div>
+            ${renderScheduleHeader('Kolejka')}
+            ${groupB.map(renderMatchRow).join('')}
+          </div>
+        </div>
+      </section>
+
+      <!-- TABELE -->
+      <section id="tabele">
+        <div class="section-title">📊 Tabele Grup</div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">🏆 Tabela Grupy A</div>
+            ${renderStandingsTable(standingsA)}
+          </div>
+          <div class="card">
+            <div class="card-header">🏆 Tabela Grupy B</div>
+            ${renderStandingsTable(standingsB)}
+          </div>
+        </div>
+      </section>
+
+      <!-- FAZA PUCHAROWA -->
+      <section id="faza-pucharowa">
+        <div class="section-title">🥊 Faza Pucharowa</div>
+
+        <div class="ko-round">
+          <div class="round-title">⚔️ 1/4 Finału</div>
+          <div class="ko-grid">${qf.map(renderKOCard).join('')}</div>
+        </div>
+
+        <div class="ko-round">
+          <div class="round-title">🔥 1/2 Finału (Półfinały)</div>
+          <div class="ko-grid">${sf.map(renderKOCard).join('')}</div>
+        </div>
+
+        <div class="ko-round">
+          <div class="round-title">🥉 Mecz o 3. Miejsce</div>
+          <div class="ko-grid">${medal3.map(renderKOCard).join('')}</div>
+        </div>
+
+        <div class="ko-round">
+          <div class="round-title">🥇 Finał</div>
+          <div class="ko-grid">${final.map(renderKOCard).join('')}</div>
+        </div>
+      </section>
+
+      ${renderGeneralRanking(generalRanking)}`;
+
+    // przelicz scroll-margin-top po wyrenderowaniu sekcji
+    updateNavTop();
+  }
+
+  /* ── Dźwięk "ding" przy zmianie wyniku na żywo ──── */
+  const prevScores = {}; // id -> "g1:g2"
+  let audioUnlocked = false;
+  let sharedAudioCtx = null;
+
+  function unlockAudio() {
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    try {
+      sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    } catch (e) { /* ignore */ }
+  }
+  document.addEventListener('click',      unlockAudio, { once: true });
+  document.addEventListener('touchstart', unlockAudio, { once: true });
+
+  function playDing() {
+    try {
+      const ctx = sharedAudioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.5);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.5);
+    } catch (e) { /* audio niedostępne */ }
+  }
+
+  // sprawdza zmiany wyników w meczach live i odtwarza dźwięk + animację
+  function detectScoreChanges(matches) {
+    matches.forEach(m => {
+      const key = matchKey(m);
+      if (!key) return;
+      const score = `${m.goals1}:${m.goals2}`;
+      const prev = prevScores[key];
+      if (prev !== undefined && prev !== score && isPlayed(m)) {
+        playDing();
+        // dodaj klasę flash na chwilę po wyrenderowaniu
+        requestAnimationFrame(() => {
+          try {
+            const safeKey = (window.CSS && CSS.escape) ? CSS.escape(key) : key.replace(/[^a-zA-Z0-9_-]/g, '\\$&');
+            const el = document.querySelector(`[data-match-id="${safeKey}"]`);
+            if (el) {
+              el.classList.add('score-flash');
+              setTimeout(() => el.classList.remove('score-flash'), 1500);
+            }
+          } catch (e) { /* ignore */ }
+        });
+      }
+      prevScores[key] = score;
+    });
+  }
+
+
+  // ETag cache — przechowuje ostatni ETag dla każdego CSV
+  const _csvEtags = {};
+
+  function fetchTimeout(url, ms = 7000) {
+    const ctrl = new AbortController();
+    const tid = setTimeout(() => ctrl.abort(), ms);
+    const headers = {};
+    if (_csvEtags[url]) headers['If-None-Match'] = _csvEtags[url];
+    return fetch(url, { signal: ctrl.signal, headers }).finally(() => clearTimeout(tid));
+  }
+
+  async function loadData() {
+    try {
+      const res = await fetchTimeout(CSV_URL);
+      // 304 = nic się nie zmieniło — zachowaj poprzednie dane, tylko odśwież zegar
+      if (res.status === 304) {
+        document.getElementById('last-update').textContent =
+          'Aktualizacja: ' + new Date().toLocaleTimeString('pl-PL');
+        updateLiveBadge();
+        return;
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      // Zapamiętaj ETag do następnego zapytania
+      const etag = res.headers.get('ETag');
+      if (etag) _csvEtags[CSV_URL] = etag;
+      const text = await res.text();
+      const rows = parseCSV(text);
+      const data = extractAll(rows);
+
+      // Zachowaj poprzedni wynik tylko dla tego samego zakończonego meczu.
+      // Pusty wynik w meczu trwającym ma zostać źródłowo pokazany jako 0:0.
+      applyStableResults(data, lastData);
+
+      lastData = data;
+      render(data);
+      updateLiveBadge();
+      renderRecentUpcoming(data);
+      try {
+        detectScoreChanges([...data.groupA, ...data.groupB, ...data.qf, ...data.sf, ...data.medal3, ...data.final]);
+      } catch (e) { /* nie przerywaj odświeżania z powodu dźwięku/animacji */ }
+      document.getElementById('last-update').textContent =
+        'Aktualizacja: ' + new Date().toLocaleTimeString('pl-PL');
+    } catch (err) {
+      // Jeśli to pierwsze ładowanie — wyczyść spinner i pokaż błąd
+      if (!lastData) {
+        const main = document.getElementById('main');
+        if (main) main.innerHTML = '<div style="text-align:center;color:var(--muted);padding:2rem">⚠️ Błąd ładowania danych. Sprawdź połączenie z internetem.</div>';
+      }
+      const upd = document.getElementById('last-update');
+      if (upd) upd.textContent = '⚠️ Błąd pobierania – ' + new Date().toLocaleTimeString('pl-PL');
+      console.error('loadData:', err);
+    }
+  }
+
+  function archiveMatch(match, isGroupMatch = false) {
+    const mapped = {
+      id: match.id || '',
+      time: match.time || '',
+      label: match.label || '',
+      team1: match.team1 || '',
+      goals1: match.goals1 ?? '',
+      goals2: match.goals2 ?? '',
+      team2: match.team2 || '',
+      winner: match.winner || '',
+      karne: match.penalties || '',
+      karne1: match.penalties1 || '',
+      karne2: match.penalties2 || '',
+    };
+    if (isGroupMatch) {
+      mapped.pts1 = match.points1 ?? '';
+      mapped.pts2 = match.points2 ?? '';
+    }
+    return mapped;
+  }
+
+  function archiveStanding(row) {
+    return {
+      pos: row.position || '',
+      team: row.team || '',
+      matches: row.matches || '',
+      points: row.points || '',
+      balance: row.balance || '',
+      goals: row.goalsFor || '',
+    };
+  }
+
+  function renderArchiveTeamCount(teams) {
+    const section = document.getElementById('team-count-section');
+    if (!section) return;
+    section.innerHTML = `
+      <div class="team-count-inner">
+        <div class="team-count-title">🏟️ Drużyny edycji 2026</div>
+        <div class="team-count-num">${teams.length} drużyn uczestniczących</div>
+        <div class="team-count-names">
+          <div class="team-count-names-title">📋 Lista drużyn:</div>
+          <div class="team-count-names-grid">
+            ${teams.map((team, index) => `
+              <div class="team-count-name-item">
+                <span class="team-count-name-lp">${index + 1}.</span>
+                <span class="team-count-name-text">${esc(team.name)}</span>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  async function loadArchive2026() {
+    try {
+      const response = await fetch(ARCHIVE_2026_DATA_URL, { cache: 'force-cache' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const archive = await response.json();
+      const parsed = archive.parsed || {};
+      const results = parsed.results || {};
+
+      const data = {
+        groupA: (results.groupA || []).map(match => archiveMatch(match, true)),
+        groupB: (results.groupB || []).map(match => archiveMatch(match, true)),
+        standingsA: (results.standingsA || []).map(archiveStanding),
+        standingsB: (results.standingsB || []).map(archiveStanding),
+        qf: (results.quarterFinals || []).map(match => archiveMatch(match)),
+        sf: (results.semiFinals || []).map(match => archiveMatch(match)),
+        medal3: (results.thirdPlaceMatch || []).map(match => archiveMatch(match)),
+        final: (results.final || []).map(match => archiveMatch(match)),
+        generalRanking: results.generalRanking || [],
+      };
+
+      scorersData = (parsed.scorers || []).map(scorer => ({
+        pos: scorer.position || '',
+        name: scorer.firstName || '',
+        surname: scorer.lastName || '',
+        team: scorer.team || '',
+        g1: scorer.groupMatches?.[0] || '',
+        g2: scorer.groupMatches?.[1] || '',
+        g3: scorer.groupMatches?.[2] || '',
+        g4: scorer.groupMatches?.[3] || '',
+        g5: scorer.groupMatches?.[4] || '',
+        groupSum: scorer.groupGoals || '',
+        gQF: scorer.quarterFinalGoals || '',
+        gSF: scorer.semiFinalGoals || '',
+        gFinal: scorer.finalOrThirdPlaceGoals || '',
+        goals: scorer.totalGoals || '',
+      }));
+
+      lineupsData = (parsed.lineups || []).map(team => ({
+        name: team.name || '',
+        players: (team.players || []).map(player => ({
+          lp: player.lp || '',
+          firstName: player.firstName || '',
+          lastName: player.lastName || '',
+        })),
+      }));
+      lineupsLoadedAt = Date.now();
+
+      lastData = data;
+      buildScorerGoalsByPlayer(scorersData);
+      render(data);
+      renderRecentUpcoming(data);
+      renderScorerTop3(scorersData);
+      renderScorerModalTable(scorersData);
+      renderArchiveTeamCount(parsed.teams || []);
+
+      const liveLabel = document.getElementById('live-label');
+      const lastUpdate = document.getElementById('last-update');
+      if (liveLabel) liveLabel.textContent = 'ARCHIWUM 2026';
+      if (lastUpdate) lastUpdate.textContent = '· Dane końcowe';
+    } catch (error) {
+      const main = document.getElementById('main');
+      if (main) main.innerHTML = '<div style="text-align:center;color:var(--muted);padding:2rem">⚠️ Nie udało się wczytać archiwum edycji 2026.</div>';
+      console.error('loadArchive2026:', error);
+    }
+  }
+
+  // pokaż placeholdery TBA od razu, zanim dane się załadują
+  renderPodium([{team:''},{team:''},{team:''}]);
+  renderScorerTop3([]);
+
+  // ── SSE — serwer pushuje dane zamiast polling ────────────────────────
+  const SSE_URL = '/push-api/stream';
+  let _sseActive = false;
+
+  function applySSEPayload(msg) {
+    const ts = msg.ts || new Date().toLocaleTimeString('pl-PL');
+    document.getElementById('last-update').textContent = 'Aktualizacja: ' + ts;
+
+    // Odśwież licznik subskrybentów jeśli serwer przysłał
+    if (typeof msg.subscribersCount === 'number' && window._updateSubCountDisplay) {
+      const testSubs = new URLSearchParams(window.location.search).get('testsubs');
+      if (testSubs === null) window._updateSubCountDisplay(msg.subscribersCount);
+    }
+
+    if (msg.type === 'heartbeat') {
+      updateLiveBadge();
+      return;
+    }
+
+    // init lub update — przetwórz wszystkie 3 CSV
+    if (msg.results) {
+      try {
+        const rows = parseCSV(msg.results);
+        const data = extractAll(rows);
+        applyStableResults(data, lastData);
+        const allMatches = allMatchesFromData(data);
+        lastData = data;
+        render(data);
+        updateLiveBadge();
+        renderRecentUpcoming(data);
+        if (msg.type === 'update') {
+          try { detectScoreChanges(allMatches); } catch(e) {}
+        }
+      } catch(e) { console.error('SSE results parse:', e); }
+    }
+
+    // scorers i teams — ponowne załadowanie przez istniejące funkcje
+    if (msg.scorers) {
+      try {
+        // Nadpisz cache żeby loadScorers() użył nowego tekstu bez fetch
+        _sseScorersText = msg.scorers;
+        loadScorers();
+      } catch(e) {}
+    }
+
+    if (msg.teams) {
+      try {
+        _sseTeamsText = msg.teams;
+        loadTeamCount();
+      } catch(e) {}
+    }
+
+    if (msg.lineups) {
+      try {
+        _sseLineupsText = msg.lineups;
+        invalidateLineupsCache();
+        const modal = document.getElementById('lineups-modal');
+        if (modal && modal.classList.contains('open')) {
+          lineupsModalShowList();
+        }
+      } catch(e) {}
+    }
+  }
+
+  function startSSE() {
+    if (!window.EventSource) { startPolling(); return; }
+    const es = new EventSource(SSE_URL);
+
+    es.onopen = () => {
+      _sseActive = true;
+      console.log('[sse] Połączono');
+    };
+
+    es.onmessage = (e) => {
+      try { applySSEPayload(JSON.parse(e.data)); } catch(err) { console.error('[sse] parse:', err); }
+    };
+
+    es.onerror = () => {
+      if (!_sseActive) {
+        // SSE nie działa (np. stara przeglądarka, błąd sieci) — fallback na polling
+        console.warn('[sse] Niedostępne — fallback polling');
+        es.close();
+        startPolling();
+      }
+      // EventSource auto-reconnect po błędzie jeśli już był połączony
+    };
+  }
+
+  function startPolling() {
+    loadData();
+    loadTeamCount();
+    loadScorers();
+    setInterval(() => {
+      invalidateLineupsCache();
+      loadData();
+      loadTeamCount();
+      loadScorers();
+    }, REFRESH_MS);
+  }
+
+  if (IS_ARCHIVE_2026) {
+    loadArchive2026();
+  } else {
+    // Pierwsze ładowanie zawsze przez polling (SSE daje init od razu, ale dla pewności)
+    loadData();
+    loadTeamCount();
+    loadScorers();
+    startSSE();
+
+    updateLiveBadge();
+    setInterval(updateLiveBadge, 60_000);
+  }
+
+  /* ── Skracanie nagłówka po przewinięciu (mobile) - po zmniejszeniu zostaje ─── */
+  let headerShrunk = false;
+
+  function applyHeaderShrink() {
+    if (headerShrunk) return;
+    if (window.innerWidth > 700) return;
+    headerShrunk = true;
+    const header = document.getElementById('site-header');
+    header.classList.add('shrink');
+    header.addEventListener('transitionend', () => updateNavTop(), { once: true });
+    setTimeout(updateNavTop, 300);
+  }
+
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 60) applyHeaderShrink();
+  }, { passive: true });
+
+  /* ── Hamburger nav ──────────────────────────────── */
+  function updateNavTop() {
+    const headerH = document.querySelector('header').offsetHeight;
+    const nav     = document.getElementById('main-nav');
+    nav.style.top = headerH + 'px';
+    document.documentElement.style.setProperty('--sticky-offset', (headerH + nav.offsetHeight) + 'px');
+    document.documentElement.style.setProperty('--history-sidebar-top', (headerH + nav.offsetHeight + 12) + 'px');
+
+    // scroll-margin-top = header + nav, żeby tytuł sekcji był widoczny
+    const offset = headerH + nav.offsetHeight + 8;
+    document.querySelectorAll('section, .map-section, #podium-section, #krol-strzelcow-section, #terminarz-a, #terminarz-b').forEach(el => {
+      el.style.scrollMarginTop = offset + 'px';
+    });
+  }
+
+  updateNavTop();
+  // Przewiń do sekcji z URL hash (np. po nawigacji z innej strony)
+  if (window.location.hash) {
+    setTimeout(() => {
+      try {
+        const el = document.querySelector(window.location.hash);
+        if (el) {
+          const nav    = document.getElementById('main-nav');
+          const header = document.querySelector('header');
+          const offset = (header?.offsetHeight || 0) + (nav?.offsetHeight || 60) + 8;
+          const top = el.getBoundingClientRect().top + window.pageYOffset - offset;
+          window.scrollTo({ top, behavior: 'smooth' });
+        }
+      } catch(e) { /* nieprawidłowy hash — ignoruj */ }
+    }, 350);
+  }
+  // Wykonaj pending action przekazaną z nawigacji na innej stronie
+  const pendingAction = sessionStorage.getItem('pending-nav-action');
+  if (pendingAction) {
+    sessionStorage.removeItem('pending-nav-action');
+    setTimeout(() => {
+      if (typeof window[pendingAction] === 'function') window[pendingAction]();
+    }, 500);
+  }
+  window.addEventListener('resize', updateNavTop);
+
+  // ── Service Worker + Web Push ─────────────────────────────────────
+  (function() {
+    if (IS_ARCHIVE_2026) return;
+    const PUSH_API = '/push-api';
+    const isIos    = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const isPwa    = window.matchMedia('(display-mode: standalone)').matches
+                  || window.navigator.standalone === true;
+
+    // ── Wykrywanie pierwszego uruchomienia PWA (iOS + inne) ──────────
+    if (isPwa && !localStorage.getItem('pwa-launched')) {
+      localStorage.setItem('pwa-launched', '1');
+      fetch(PUSH_API + '/log-install', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ua: navigator.userAgent })
+      }).catch(() => {});
+    }
+
+    // iOS Safari (przeglądarka) - push niedostępny, pokaż zachętę do instalacji PWA
+    if (isIos && !isPwa) {
+      // Po załadowaniu dodaj specjalny wpis w menu
+      const li = document.getElementById('notif-btn-li');
+      if (li) {
+        li.style.display = '';
+        const btn = document.getElementById('notif-btn');
+        if (btn) {
+          btn.style.display = '';
+          btn.textContent = '🔔 Powiadomienia (zainstaluj PWA)';
+          btn.onclick = function(e) {
+            e.preventDefault();
+            showToast('📲 Dodaj stronę do ekranu głównego, aby włączyć powiadomienia push.');
+            if (window.installPWA) installPWA();
+            closeNav();
+          };
+        }
+      }
+      return;
+    }
+
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+      renderPushSection('unsupported');
+      return;
+    }
+
+    navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(async reg => {
+      window._swReg = reg;
+
+      if (Notification.permission === 'denied') {
+        renderPushSection('denied');
+        return;
+      }
+
+      // Sprawdź, czy już mamy aktywną subskrypcję
+      const existing = await reg.pushManager.getSubscription();
+      if (existing) {
+        // Zweryfikuj czy serwer nadal zna tę subskrypcję (reset serwera = nieaktywna)
+        let serverKnows = false;
+        try {
+          const chk = await fetchTimeout(PUSH_API + '/check-subscription?endpoint=' + encodeURIComponent(existing.endpoint), 4000);
+          const chkData = await chk.json();
+          serverKnows = !!chkData.exists;
+        } catch(e) {
+          serverKnows = true; // przy błędzie sieci zakładamy OK
+        }
+        if (serverKnows) {
+          updateNotifBtn(true);
+          updateAnnounceCard(true);
+          renderPushSection('subscribed');
+        } else {
+          // Serwer nie zna subskrypcji (reset) — pokaż stan "wyłączone"
+          updateNotifBtn(false);
+          updateAnnounceCard(false);
+          renderPushSection('idle');
+          if (window.showToast) showToast('⚠️ Powiadomienia wymagają ponownej aktywacji');
+        }
+        return;
+      }
+
+      // Pobierz klucz VAPID i zainicjalizuj przycisk
+      try {
+        const r = await fetch(PUSH_API + '/vapid-public-key');
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const { key } = await r.json();
+        window._vapidKey = key;
+        updateNotifBtn(false);
+        renderPushSection('idle');
+      } catch(e) {
+        renderPushSection('unsupported');
+      }
+    }).catch(e => {
+      console.warn('[SW] rejestracja nieudana:', e);
+      renderPushSection('unsupported');
+    });
+
+    function renderPushSection(state) {
+      const sec = document.getElementById('push-section');
+      if (!sec) return;
+
+      const isPwa    = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const isMobile = window.innerWidth < 768 || ('ontouchstart' in window);
+      const isIos    = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+      // Wariant A - PC (desktop)
+      if (!isMobile && !isPwa) {
+        sec.className = 'push-section-wrap push-section--info';
+        sec.innerHTML = `
+          <div class="push-section-inner">
+            <span class="push-section-icon">📱</span>
+            <div class="push-section-text">
+              <div class="push-section-title">Aplikacja mobilna turnieju</div>
+              <div class="push-section-msg">Otwórz stronę na telefonie i zainstaluj aplikację - otrzymasz powiadomienia push o wynikach meczów na żywo.</div>
+            </div>
+            <button class="push-section-btn push-section-btn--close" onclick="this.closest('.push-section-wrap').style.display='none';sessionStorage.setItem('push-section-closed','1')">✕</button>
+          </div>`;
+        if (!sessionStorage.getItem('push-section-closed')) sec.style.display = 'block';
+        return;
+      }
+
+      // Wariant B - telefon (przeglądarka, nie PWA)
+      if (isMobile && !isPwa) {
+        if (sessionStorage.getItem('push-section-closed')) return;
+        if (localStorage.getItem('push-section') === 'never') return;
+        sec.className = 'push-section-wrap push-section--install';
+        sec.innerHTML = `
+          <div class="push-section-inner">
+            <span class="push-section-icon">📲</span>
+            <div class="push-section-text">
+              <div class="push-section-title">Włącz powiadomienia push</div>
+              <div class="push-section-msg">Zainstaluj aplikację na ekranie głównym, aby otrzymywać wyniki meczów na żywo.</div>
+            </div>
+            <div class="push-section-btns">
+              <button class="push-section-btn" onclick="if(window.installPWA)window.installPWA();closeNav&&closeNav()">📲 Zainstaluj</button>
+              <button class="push-section-btn push-section-btn--close" onclick="localStorage.setItem('push-section','never');this.closest('.push-section-wrap').style.display='none'">✕</button>
+            </div>
+          </div>`;
+        sec.style.display = 'block';
+        return;
+      }
+
+      // Wariant C - PWA (zainstalowana aplikacja)
+      if (isPwa) {
+        if (state === 'subscribed' || state === 'denied' || state === 'unsupported') {
+          sec.style.display = 'none';
+          return;
+        }
+        if (sessionStorage.getItem('push-section-closed')) return;
+        if (localStorage.getItem('push-section') === 'never') return;
+        sec.className = 'push-section-wrap push-section--push';
+        sec.innerHTML = `
+          <div class="push-section-inner">
+            <span class="push-section-icon">🔔</span>
+            <div class="push-section-text">
+              <div class="push-section-title">Włącz powiadomienia push</div>
+              <div class="push-section-msg">Dowiedz się o każdym wyniku meczu natychmiast - nawet gdy aplikacja jest zamknięta.</div>
+            </div>
+            <div class="push-section-btns">
+              <button class="push-section-btn" onclick="window._subscribeNotifications&&window._subscribeNotifications()">🔔 Włącz</button>
+              <button class="push-section-btn push-section-btn--close" onclick="localStorage.setItem('push-section','never');this.closest('.push-section-wrap').style.display='none'">✕</button>
+            </div>
+          </div>`;
+        sec.style.display = 'block';
+      }
+    }
+
+    window.renderPushSection_update = async function() {
+      if (!window._swReg) return;
+      const sub = await window._swReg.pushManager.getSubscription();
+      renderPushSection(sub ? 'subscribed' : (Notification.permission === 'denied' ? 'denied' : 'idle'));
+    };
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - base64String.length % 4) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const raw = atob(base64);
+      return Uint8Array.from([...raw].map(c => c.charCodeAt(0)));
+    }
+
+    window.updateNotifBtn = function updateNotifBtn(subscribed) {
+      const btn = document.getElementById('notif-btn');
+      if (!btn) return;
+      if (subscribed) {
+        btn.textContent = '⚙️ Ustawienia powiadomień';
+        btn.dataset.subscribed = '1';
+        btn.style.color = '#22c55e';
+        btn.style.borderLeftColor = '#22c55e';
+      } else {
+        btn.textContent = '🔔 Powiadomienia';
+        btn.dataset.subscribed = '0';
+        btn.style.color = '';
+        btn.style.borderLeftColor = '';
+      }
+    }
+
+    window.updateAnnounceCard = function updateAnnounceCard(subscribed) {
+      const card = document.getElementById('notif-announce-card');
+      if (!card) return;
+      if (subscribed) {
+        card.innerHTML = '✅ <strong>Powiadomienia włączone</strong>';
+        card.className = 'fb-post-card fb-post-card--notif-on';
+        card.onclick = function(e) { e.preventDefault(); };
+        card.style.cursor = 'default';
+      } else {
+        const subLabel = window._lastSubLabel || '';
+        card.innerHTML = '🔔 <strong>Powiadomienia push</strong> - włącz i bądź na bieżąco' + (subLabel ? `<br><small style="font-weight:normal;opacity:.75">${subLabel}</small>` : '');
+        card.className = 'fb-post-card fb-post-card--notif';
+        card.onclick = function(e) { e.preventDefault(); if(window._subscribeNotifications) window._subscribeNotifications(); };
+        card.style.cursor = 'pointer';
+      }
+    }
+
+    // Tylko subskrypcja (dla sekcji push i ogłoszenia)
+    window._subscribeNotifications = async function() {
+      const reg = window._swReg;
+      if (!reg) { showToast('Powiadomienia nieobsługiwane przez tę przeglądarkę.'); return; }
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') { showToast('Brak zgody na powiadomienia.'); return; }
+      try {
+        // Najpierw sprawdź czy subskrypcja już istnieje (unika InvalidStateError)
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(window._vapidKey)
+          });
+        }
+        await fetch(PUSH_API + '/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(sub)
+        }).then(r => { if (!r.ok) throw new Error(`Subscribe HTTP ${r.status}`); });
+        updateNotifBtn(true);
+        updateAnnounceCard(true);
+        document.getElementById('push-section') && (document.getElementById('push-section').style.display = 'none');
+        showToast('✅ Powiadomienia włączone!');
+      } catch(e) {
+        console.error('[push] subscribe error:', e);
+        showToast('❌ Nie udało się włączyć. Sprawdź czy AdBlock jest wyłączony.');
+      }
+    };
+
+    window._toggleNotifications = async function() {
+      const reg = window._swReg;
+
+      // Brak Service Workera → pokaż instrukcję instalacji
+      if (!reg) {
+        if (window.installPWA) window.installPWA();
+        return;
+      }
+
+      const existing = await reg.pushManager.getSubscription();
+
+      if (existing) {
+        // Sprawdź czy są aktywne subskrypcje drużyn
+        let hasTeamSubs = false;
+        try {
+          const r = await fetch(PUSH_API + '/team-subs?endpoint=' + encodeURIComponent(existing.endpoint));
+          const d = await r.json();
+          hasTeamSubs = (d.teams || []).length > 0;
+        } catch(e) {}
+
+        // Usuń z globalnej listy na serwerze
+        try {
+          await fetch(PUSH_API + '/unsubscribe', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ endpoint: existing.endpoint })
+          });
+        } catch(e) {}
+
+        // Unsubscribuj przeglądarkę tylko jeśli nie ma aktywnych drużyn
+        if (!hasTeamSubs) {
+          await existing.unsubscribe();
+        }
+        updateNotifBtn(false);
+        updateAnnounceCard(false);
+        showToast(hasTeamSubs
+          ? '🔕 Powiadomienia globalne wyłączone. Powiadomienia drużyn nadal aktywne.'
+          : 'Powiadomienia wyłączone.');
+        return;
+      }
+
+      // Nie mamy subskrypcji → włącz
+      await window._subscribeNotifications();
+    };
+  })();
+
+  // back-to-top: pokaż po przewinięciu 300px
+  window.addEventListener('scroll', () => {
+    document.getElementById('back-to-top')
+      .classList.toggle('visible', window.scrollY > 300);
+  });
+
+  // tooltip z pełną nazwą drużyny po kliknięciu
+  const tooltip = document.getElementById('team-tooltip');
+  let tooltipTimer;
+
+  document.addEventListener('click', e => {
+    const el = e.target.closest('.team');
+    if (!el) { try { tooltip.hidePopover(); } catch(e) {} return; }
+    if (el.scrollWidth > el.clientWidth) {
+      const rect = el.getBoundingClientRect();
+      tooltip.textContent = el.textContent.trim();
+      tooltip.showPopover();
+      tooltip.style.left = Math.min(rect.left, window.innerWidth - tooltip.offsetWidth - 12) + 'px';
+      tooltip.style.top  = (rect.bottom + 6) + 'px';
+      clearTimeout(tooltipTimer);
+      tooltipTimer = setTimeout(() => tooltip.hidePopover(), 2500);
+    } else {
+      try { tooltip.hidePopover(); } catch(e) {}
+    }
+  }, true);
+</script>
+
+</body>
+</html>

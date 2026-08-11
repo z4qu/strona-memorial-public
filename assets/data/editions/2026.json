@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "edition": {
+    "year": 2026,
+    "name": "Anonymized tournament example",
+    "date": "2026-06-28",
+    "location": "Example sports ground"
+  },
+  "summary": {
+    "teamCount": 4,
+    "matchCount": 4,
+    "goalCount": 6,
+    "champion": "Team Alpha",
+    "runnerUp": "Team Beta",
+    "thirdPlace": "Team Gamma",
+    "topScorer": {
+      "name": "Player 1",
+      "team": "Team Alpha",
+      "goals": 2
+    }
+  },
+  "sources": {},
+  "parsed": {
+    "results": {
+      "groupA": [
+        {
+          "time": "09:00-09:08",
+          "id": "A1",
+          "team1": "Team Alpha",
+          "goals1": "1",
+          "goals2": "0",
+          "team2": "Team Beta",
+          "points1": "3",
+          "points2": "0"
+        }
+      ],
+      "groupB": [
+        {
+          "time": "09:00-09:08",
+          "id": "B1",
+          "team1": "Team Gamma",
+          "goals1": "2",
+          "goals2": "2",
+          "team2": "Team Delta",
+          "points1": "1",
+          "points2": "1"
+        }
+      ],
+      "standingsA": [
+        { "position": 1, "team": "Team Alpha", "matches": 1, "points": 3, "balance": "+1", "goalsFor": 1 },
+        { "position": 2, "team": "Team Beta", "matches": 1, "points": 0, "balance": "-1", "goalsFor": 0 }
+      ],
+      "standingsB": [
+        { "position": 1, "team": "Team Gamma", "matches": 1, "points": 1, "balance": "0", "goalsFor": 2 },
+        { "position": 2, "team": "Team Delta", "matches": 1, "points": 1, "balance": "0", "goalsFor": 2 }
+      ],
+      "quarterFinals": [
+        {
+          "label": "Quarter-final",
+          "time": "10:00-10:08",
+          "team1": "Team Alpha",
+          "goals1": "1",
+          "goals2": "0",
+          "team2": "Team Delta",
+          "winner": "Team Alpha"
+        }
+      ],
+      "semiFinals": [],
+      "thirdPlaceMatch": [],
+      "final": [
+        {
+          "label": "Final",
+          "time": "10:30-10:38",
+          "team1": "Team Alpha",
+          "goals1": "2",
+          "goals2": "1",
+          "team2": "Team Beta",
+          "winner": "Team Alpha"
+        }
+      ],
+      "generalRanking": [
+        { "place": 1, "team": "Team Alpha" },
+        { "place": 2, "team": "Team Beta" },
+        { "place": 3, "team": "Team Gamma" },
+        { "place": 4, "team": "Team Delta" }
+      ]
+    },
+    "scorers": [
+      {
+        "position": 1,
+        "name": "Player 1",
+        "team": "Team Alpha",
+        "groupGoals": "1",
+        "quarterFinalGoals": "0",
+        "semiFinalGoals": "0",
+        "finalOrThirdPlaceGoals": "1",
+        "totalGoals": "2"
+      }
+    ],
+    "teams": [
+      { "position": 1, "name": "Team Alpha" },
+      { "position": 2, "name": "Team Beta" },
+      { "position": 3, "name": "Team Gamma" },
+      { "position": 4, "name": "Team Delta" }
+    ],
+    "lineups": []
+  }
+}

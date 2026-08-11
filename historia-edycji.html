@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/webp" href="/assets/logos/logo-solectwo-gwizdziny.webp" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://memorial.z4quuu.com/historia-edycji" />
+  <meta property="og:title" content="🏆 Historia edycji - I Memoriał im. Bolesława Groszkowskiego" />
+  <meta property="og:description" content="Archiwum wyników, podium, tabel, strzelców i składów Memoriału." />
+  <meta property="og:image" content="https://memorial.z4quuu.com/assets/logos/logo-og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <title>Historia edycji - I Memoriał im. Bolesława Groszkowskiego</title>
+  <link rel="stylesheet" href="/styles.css?v=16.27.07.26" />
+</head>
+<body>
+
+<header>
+  <h1>⚽🏆 I MEMORIAŁ IM. BOLESŁAWA GROSZKOWSKIEGO 🏆⚽</h1>
+  <div class="live-badge">
+    <span style="color:var(--muted);font-size:.82rem">🏆 Historia edycji i archiwum wyników</span>
+  </div>
+</header>
+
+<nav id="main-nav">
+  <div class="nav-inner"></div>
+</nav>
+
+<main class="history-page">
+  <div class="om-back-mobile">
+    <a href="/" class="team-count-btn">← Strona główna turnieju</a>
+  </div>
+
+  <div class="history-layout">
+    <aside class="history-sidebar" aria-label="Menu historii edycji">
+      <div class="history-sidebar-title">🏆 Historia edycji</div>
+      <div class="history-sidebar-label">Edycja</div>
+      <div class="history-edition-picker" id="history-edition-picker"></div>
+      <div class="history-edition-meta" id="history-edition-meta">Ładowanie archiwum...</div>
+      <div class="history-sidebar-label">Menu</div>
+      <div class="history-section-nav" id="history-section-nav" aria-label="Menu edycji"></div>
+    </aside>
+
+    <div class="history-main">
+      <div id="history-content" class="history-content">
+        <div class="loading">⏳ Ładowanie danych edycji...</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer id="site-footer">
+  <span>© 2026 Jan Gawiński</span>
+  <span class="footer-sep">·</span>
+  <span class="footer-nick">z4quuu</span>
+</footer>
+
+<button id="back-to-top" aria-label="Do góry" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+<div id="team-tooltip" popover="auto"></div>
+
+<script src="/nav.js?v=16.27.07.26"></script>
+<script src="historia-edycji.js?v=13.10.16.07.26"></script>
+<script>
+  window.addEventListener('scroll', () => {
+    document.getElementById('back-to-top')
+      .classList.toggle('visible', window.scrollY > 300);
+  });
+
+  const historyTooltip = document.getElementById('team-tooltip');
+  let historyTooltipTimer;
+  document.addEventListener('click', event => {
+    const el = event.target.closest('.team, .history-match-team, .ko-team, .history-team-item summary strong');
+    if (!el) {
+      try { historyTooltip.hidePopover(); } catch(e) {}
+      return;
+    }
+    if (el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight) {
+      const rect = el.getBoundingClientRect();
+      historyTooltip.textContent = el.textContent.trim();
+      historyTooltip.showPopover();
+      historyTooltip.style.left = Math.min(rect.left, window.innerWidth - historyTooltip.offsetWidth - 12) + 'px';
+      historyTooltip.style.top = Math.min(rect.bottom + 6, window.innerHeight - historyTooltip.offsetHeight - 48) + 'px';
+      clearTimeout(historyTooltipTimer);
+      historyTooltipTimer = setTimeout(() => historyTooltip.hidePopover(), 2500);
+    } else {
+      try { historyTooltip.hidePopover(); } catch(e) {}
+    }
+  }, true);
+</script>
+
+</body>
+</html>
