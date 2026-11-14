@@ -5,6 +5,14 @@
 #  - nowe pliki są w .gitignore (assets/pdf/, assets/editions/*/),
 #  - nadpisane pliki śledzone (np. przykładowe assets/data/editions/2026.json)
 #    dostają --skip-worktree, więc `git status` pozostaje czysty.
+#
+# Układ repozytorium danych:
+#   editions/ROK.json  -> assets/data/editions/ROK.json   dane zakończonej edycji
+#   editions/ROK/      -> assets/editions/ROK/            raport i pliki edycji
+#   pdf/               -> assets/pdf/                     dokumenty; lista linków w pdf/index.json
+#   overlay/           -> ./ (korzeń aplikacji)           dowolne pliki nadpisujące przykładowe
+#                                                         (np. overlay/assets/raport-memorial-2026.html)
+#
 # Powrót do danych przykładowych: docs/scripts/sync-private-data.sh --reset
 set -Eeuo pipefail
 
@@ -47,4 +55,14 @@ for d in "$SRC"/editions/*/; do
 done
 # Dokumenty (PDF): pdf/ -> assets/pdf/
 copy_tree "$SRC/pdf" "assets/pdf"
+# Nakładka: pliki z overlay/ trafiają na te same ścieżki w drzewie aplikacji
+if [[ -d "$SRC/overlay" ]]; then
+  while IFS= read -r -d '' f; do
+    rel="${f#"$SRC"/overlay/}"
+    mkdir -p "$(dirname "$rel")"
+    cp "$f" "$rel"
+    git ls-files --error-unmatch -- "$rel" >/dev/null 2>&1 && git update-index --skip-worktree -- "$rel"
+    echo "  overlay: $rel"
+  done < <(find "$SRC/overlay" -type f ! -name .DS_Store -print0)
+fi
 echo "Gotowe."

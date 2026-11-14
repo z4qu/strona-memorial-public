@@ -23,7 +23,6 @@ Dokumentacja systemu Web Push i strony turnieju.
 | [09-testowanie.md](09-testowanie.md) | Testowanie — API, push, subskrypcje |
 | [10-debugowanie.md](10-debugowanie.md) | Debugowanie — logi, błędy, diagnostyka |
 | [11-aktualizacja.md](11-aktualizacja.md) | Aktualizacja strony i serwera push |
-| [12-raport-turnieju.md](12-raport-turnieju.md) | Generowanie raportu PDF/HTML turnieju |
 | [13-skrypty.md](13-skrypty.md) | Wszystkie skrypty — opis i użycie |
 | [14-docker.md](14-docker.md) | Docker, GitHub deploy i uruchomienie przez Compose |
 | [15-archiwum-edycji.md](15-archiwum-edycji.md) | Archiwum edycji i trasy |
@@ -68,13 +67,11 @@ curl -X POST https://memorial.z4quuu.com/push-api/test-push \
 
 ## 🛠️ Skrypty
 
-Pełna dokumentacja wszystkich skryptów: [13-skrypty.md](13-skrypty.md)
+Opis: [13-skrypty.md](13-skrypty.md)
 
 | Skrypt | Użycie |
 |--------|--------|
-| `generate-report.sh` | `bash ... generate-report.sh [--deploy]` |
-| `test.sh` | `bash /opt/memorial/docs/scripts/test.sh` |
-| `check-stats.sh` | `bash /opt/memorial/docs/scripts/check-stats.sh` |
-| `send-groups-ready.sh` | `bash /opt/memorial/docs/scripts/send-groups-ready.sh` |
-| `send-signup-closed.sh` | `bash /opt/memorial/docs/scripts/send-signup-closed.sh` |
-| `reset-state.sh` | ⚠️ Przed turniejem: `bash /opt/memorial/docs/scripts/reset-state.sh` |
+| `deploy.sh` | `./deploy.sh` |
+| `push-admin.sh` | `docs/scripts/push-admin.sh stats` |
+| `export-edition-json.mjs` | `node docs/scripts/export-edition-json.mjs --year ROK ...` |
+| `sync-private-data.sh` | `docs/scripts/sync-private-data.sh /sciezka/do/repo-danych` |

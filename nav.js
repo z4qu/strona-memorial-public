@@ -57,7 +57,7 @@
           📁 Dokumenty 2026 <span class="nav-folder-arrow">▶</span>
         </a>
         <ul class="nav-folder-sub">
-          <li><span class="nav-muted">Dokumenty organizacyjne są przechowywane poza publicznym repozytorium.</span></li>
+          <li id="nav-docs-placeholder"><span class="nav-muted">Dokumenty organizacyjne są przechowywane poza publicznym repozytorium.</span></li>
           <li><a href="/assets/raport-memorial-2026.html" target="_blank" rel="noopener" onclick="closeNav();">📊 Raport turnieju</a></li>
         </ul>
       </li>`;
@@ -230,6 +230,7 @@
     // Wstrzyknij HTML nawigacji
     const navInner = document.querySelector('#main-nav .nav-inner');
     if (navInner) navInner.innerHTML = buildNavHTML();
+    loadDocLinks();
     syncStickyLayout();
 
     // Wstrzyknij modalne okna (tylko raz)
@@ -526,6 +527,33 @@
     if (v && v.startsWith('snooze:') && Date.now() < parseInt(v.slice(7))) return false;
     if (sessionStorage.getItem(key + '-shown') === '1') return false;
     return true;
+  }
+
+  // Lista dokumentów (PDF) pochodzi z prywatnego repozytorium danych: /assets/pdf/index.json
+  // Format: [{ "title": "📜 Regulamin", "file": "Regulamin.pdf" }]. Brak pliku = zostaje komunikat.
+  function loadDocLinks() {
+    const slot = document.getElementById('nav-docs-placeholder');
+    if (!slot) return;
+    fetch('/assets/pdf/index.json', { cache: 'no-cache' })
+      .then(r => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+      .then(list => {
+        if (!Array.isArray(list) || !list.length) return;
+        const frag = document.createDocumentFragment();
+        list.forEach(item => {
+          const file = String(item && item.file || '');
+          const title = String(item && item.title || '').slice(0, 80);
+          if (!title || !/^[\w.\-]+\.pdf$/i.test(file)) return;
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = '#';
+          a.textContent = title;
+          a.addEventListener('click', e => { e.preventDefault(); openPdf('/assets/pdf/' + encodeURIComponent(file)); });
+          li.appendChild(a);
+          frag.appendChild(li);
+        });
+        if (frag.childNodes.length) slot.replaceWith(frag);
+      })
+      .catch(() => { /* brak manifestu — publiczna wersja bez dokumentów */ });
   }
 
   function _createModal(id, icon, title, desc, primaryLabel, storageKey, onPrimary) {

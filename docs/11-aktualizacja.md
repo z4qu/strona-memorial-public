@@ -119,7 +119,7 @@ bash /opt/memorial/docs/scripts/send-signup-closed.sh        # wyślij
 
 ```bash
 # Szybki podgląd statystyk (instalacje, subskrybenci, platformy)
-bash /opt/memorial/docs/scripts/check-stats.sh
+docs/scripts/push-admin.sh stats
 ```
 
 ---
@@ -129,11 +129,8 @@ bash /opt/memorial/docs/scripts/check-stats.sh
 Użyj przed turniejem, gdy chcesz wyzerować zapisane stany wyników (state.json):
 
 ```bash
-# Z potwierdzeniem
-bash /opt/memorial/docs/scripts/reset-state.sh
-
-# Bez potwierdzenia (np. w skrypcie)
-bash /opt/memorial/docs/scripts/reset-state.sh --force
+docker compose exec push-server rm -f /app/data/state.json
+docker compose restart push-server
 ```
 
 > ⚠️ Uruchamiaj tylko gdy arkusz jest pusty lub przed pierwszym wpisem wyników!

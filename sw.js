@@ -9,7 +9,7 @@
  *  - Reszta (CSV, API, wersjonowane JS/CSS)  → brak przechwytu (sieć)
  */
 
-const CACHE_NAME = 'memorial-v15.27.07.26';
+const CACHE_NAME = 'memorial-v15.14.11.26';
 
 // Tylko pliki rzadko się zmieniające — ikony PWA
 const CACHE_FIRST_ASSETS = [

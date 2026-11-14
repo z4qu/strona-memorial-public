@@ -1,119 +1,53 @@
-# 🛠️ Skrypty — dokumentacja
+# 🛠️ Skrypty
 
-Wszystkie skrypty znajdują się w `/opt/memorial/docs/scripts/`.
+Skrypty w repozytorium są uniwersalne — nie zakładają konkretnego serwera ani domeny.
+Skrypty operacyjne konkretnego wdrożenia (wdrożenie na serwer, powiadomienia turniejowe,
+raport końcowy) trzymaj we własnym, prywatnym repozytorium.
 
----
+| Skrypt | Opis |
+|--------|------|
+| `deploy.sh` (korzeń repo) | Aktualizacja z GitHuba (`--ff-only`), build obrazów, `docker compose up`, test zdrowia strony i API |
+| `docs/scripts/push-admin.sh` | Statystyki i testowe powiadomienia push przez kontener `push-server` |
+| `docs/scripts/export-edition-json.mjs` | Eksport zakończonej edycji z arkuszy CSV do `ROK.json` (archiwum edycji) |
+| `docs/scripts/sync-private-data.sh` | Podpięcie prywatnego repozytorium danych do drzewa aplikacji |
 
-## 📋 Przegląd skryptów
-
-| Skrypt | Opis | Kiedy uruchamiać |
-|--------|------|------------------|
-| `generate-report.sh` | Generowanie raportu turnieju HTML | Przed/w trakcie/po turnieju |
-| `test.sh` | Pełny test systemu | Po wdrożeniu |
-| `check-stats.sh` | Podgląd statystyk push-serwera | Diagnostyka |
-| `test-push.sh` | Testowe powiadomienie push (globalne) | Test push |
-| `test-push-team.sh` | Testowe powiadomienie push dla drużyny | Test push drużynowy |
-| `send-groups-ready.sh` | Powiadomienie: grupy rozlosowane | Dzień turnieju — po losowaniu |
-| `send-signup-closed.sh` | Powiadomienie: zapisy zamknięte | Po zamknięciu zapisów |
-| `reset-state.sh` | Reset state.json (wyzerowanie wykrytych zmian) | ⚠️ Przed turniejem |
-| `hardening.sh` | Utwardzenie bezpieczeństwa serwera | ⚠️ Jednorazowe |
-| `migrate-paths.sh` | Migracja katalogów do /opt/memorial/ | ⚠️ Jednorazowe |
-
-## 📊 generate-report.sh
-
-Generuje pełny raport HTML turnieju. Szczegóły w [12-raport-turnieju.md](12-raport-turnieju.md).
+## deploy.sh
 
 ```bash
-bash /opt/memorial/docs/scripts/generate-report.sh            # podgląd → /tmp/
-bash /opt/memorial/docs/scripts/generate-report.sh --deploy   # publikacja na stronie
+./deploy.sh                          # standardowy deploy
+BUILD_CACHE_MAX_AGE=72h ./deploy.sh  # dłuższe trzymanie cache buildów
+COMPOSE_PROJECT_NAME=moj-projekt ./deploy.sh
 ```
 
-Przy publikacji skrypt aktualizuje bieżący raport `assets/raport-memorial-2026.html`, ale archiwalnego raportu edycji `assets/editions/2026/raport-i-memorial-2026-final.html` nie nadpisuje, jeśli już istnieje.
+Skrypt przerywa pracę, gdy repozytorium ma lokalne zmiany lub rozbieżną historię, a nie
+wykonuje `docker compose down` ani nie usuwa wolumenów.
 
----
+## push-admin.sh
 
-## 🧪 test.sh
-
-Pełny test systemu — sprawdza API, nginx, serwer push i subskrypcje.
+Wywołuj z katalogu z `docker-compose.yml`. Klucz `STATS_API_KEY` jest czytany z kontenera
+(`push-server/.env`), a port 3001 nie musi być publikowany.
 
 ```bash
-bash /opt/memorial/docs/scripts/test.sh
+docs/scripts/push-admin.sh stats
+docs/scripts/push-admin.sh test "Tytuł" "Treść"
+docs/scripts/push-admin.sh test-team "Nazwa drużyny" "Tytuł" "Treść"
 ```
 
----
-
-## 📈 check-stats.sh
-
-Podgląd statystyk push-serwera: liczba subskrybentów, wysłane powiadomienia, logi.
+## export-edition-json.mjs
 
 ```bash
-bash /opt/memorial/docs/scripts/check-stats.sh
+node docs/scripts/export-edition-json.mjs --year 2027 \
+     --env push-server/.env --meta meta-2027.json --out ../repo-danych/editions/2027.json
 ```
 
----
+Szczegóły i format: [16-dane-historyczne.md](16-dane-historyczne.md).
 
-## 🔔 test-push.sh
-
-Wysyła testowe powiadomienie push do wszystkich subskrybentów.
+## sync-private-data.sh
 
 ```bash
-bash /opt/memorial/docs/scripts/test-push.sh
+docs/scripts/sync-private-data.sh /sciezka/do/repo-danych   # podłącz dane
+docs/scripts/sync-private-data.sh --reset                   # wróć do danych przykładowych
 ```
 
----
-
-## 🔔 test-push-team.sh
-
-Wysyła testowe powiadomienie push skierowane do konkretnej drużyny.
-
-```bash
-bash /opt/memorial/docs/scripts/test-push-team.sh
-```
-
----
-
-## 📣 send-groups-ready.sh
-
-Wysyła powiadomienie push że grupy zostały rozlosowane. Uruchamiaj ręcznie w dniu turnieju po losowaniu.
-
-```bash
-bash /opt/memorial/docs/scripts/send-groups-ready.sh
-```
-
----
-
-## 📣 send-signup-closed.sh
-
-Wysyła powiadomienie push że zapisy zostały zamknięte.
-
-```bash
-bash /opt/memorial/docs/scripts/send-signup-closed.sh
-```
-
----
-
-## ⚠️ reset-state.sh
-
-Resetuje `state.json` — zeruje pamięć push-workera o wykrytych zmianach w CSV.
-
-> **UWAGA:** Uruchamiaj tylko gdy arkusz jest pusty lub tuż przed turniejem, gdy chcesz żeby system świeżo wykrył wszystkie wyniki.
-
-```bash
-bash /opt/memorial/docs/scripts/reset-state.sh
-```
-
----
-
-## 🔒 hardening.sh
-
-Jednorazowe utwardzenie bezpieczeństwa serwera (firewall, fail2ban, itp.).
-
-> **UWAGA:** Jednorazowe — nie uruchamiać ponownie.
-
----
-
-## 🔄 migrate-paths.sh
-
-Jednorazowa migracja katalogów serwera do struktury `/opt/memorial/`.
-
-> **UWAGA:** Jednorazowe — już wykonane.
+Układ repozytorium danych (`editions/`, `pdf/`, `overlay/`) opisuje
+[16-dane-historyczne.md](16-dane-historyczne.md).
