@@ -24,3 +24,7 @@ desktop.ini
 .vscode/
 *.swp
 *.swo
+
+# Dane prywatne synchronizowane z repo danych (docs/scripts/sync-private-data.sh)
+assets/pdf/
+assets/editions/*/

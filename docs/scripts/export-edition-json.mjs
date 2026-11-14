@@ -4,8 +4,20 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
-const ENV_PATH = path.join(ROOT, 'push-server/.env');
-const OUT_PATH = path.join(ROOT, 'assets/data/editions/2026.json');
+
+// Użycie: node export-edition-json.mjs [--year 2026] [--env plik.env] [--meta meta.json] [--out wynik.json]
+// --env  : plik z CSV_URL, SCORERS_CSV_URL, TEAMS_CSV_URL, LINEUPS_CSV_URL (domyślnie push-server/.env)
+// --meta : JSON z polami { edition: {...}, summary: {...} } nadpisującymi metadane edycji
+// --out  : plik wynikowy (domyślnie assets/data/editions/ROK.json). Dla danych prawdziwych
+//          wskazuj katalog prywatnego repo danych, nie to repozytorium.
+const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, arr) => {
+  if (a.startsWith('--')) acc.push([a.slice(2), arr[i + 1]]);
+  return acc;
+}, []));
+const YEAR = Number(args.year || 2026);
+const ENV_PATH = path.resolve(args.env || path.join(ROOT, 'push-server/.env'));
+const OUT_PATH = path.resolve(args.out || path.join(ROOT, `assets/data/editions/${YEAR}.json`));
+const META = args.meta ? JSON.parse(fs.readFileSync(path.resolve(args.meta), 'utf8')) : {};
 
 function readEnv(filePath) {
   const env = {};
@@ -291,10 +303,11 @@ const output = {
   schemaVersion: 1,
   generatedAt: new Date().toISOString(),
   edition: {
-    year: 2026,
+    year: YEAR,
     name: 'I Memoriał im. Bolesława Groszkowskiego',
     date: '2026-06-28',
     location: 'Boisko KS Wicher Gwiździny',
+    ...META.edition,
   },
   summary: {
     teamCount: 12,
@@ -308,6 +321,7 @@ const output = {
       team: 'REDACTED',
       goals: 0,
     },
+    ...META.summary,
   },
   sources: Object.fromEntries(Object.entries(sources).map(([name, source]) => [name, {
     url: source.url,

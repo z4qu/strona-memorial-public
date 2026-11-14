@@ -26,6 +26,9 @@ Dokumentacja systemu Web Push i strony turnieju.
 | [12-raport-turnieju.md](12-raport-turnieju.md) | Generowanie raportu PDF/HTML turnieju |
 | [13-skrypty.md](13-skrypty.md) | Wszystkie skrypty — opis i użycie |
 | [14-docker.md](14-docker.md) | Docker, GitHub deploy i uruchomienie przez Compose |
+| [15-archiwum-edycji.md](15-archiwum-edycji.md) | Archiwum edycji i trasy |
+| [16-dane-historyczne.md](16-dane-historyczne.md) | Dodawanie danych historycznych, repo danych |
+| [NASTEPNY-TURNIEJ-ARCHITEKTURA.md](NASTEPNY-TURNIEJ-ARCHITEKTURA.md) | Architektura następnego turnieju |
 | [CHANGELOG.md](CHANGELOG.md) | Historia zmian |
 | [AI-CONTEXT.md](AI-CONTEXT.md) | 🤖 Kontekst dla AI — przeczytaj jako pierwszy |
 

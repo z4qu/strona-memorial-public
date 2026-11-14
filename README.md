@@ -32,6 +32,10 @@ The website will be available at `http://localhost:8082`.
 
 Do not commit `push-server/.env`, runtime JSON files, spreadsheets or exports containing personal data.
 
+## Data repository
+
+Real tournament data lives in a separate private repository. See [docs/16-dane-historyczne.md](docs/16-dane-historyczne.md) for the layout, how to add historical editions and `docs/scripts/sync-private-data.sh` to attach the data locally.
+
 ## Production project
 
 The original production website is separate from this sanitized source copy. Production credentials, registrations, feedback and operational data must remain outside the public repository.
