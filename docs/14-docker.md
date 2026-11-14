@@ -48,7 +48,7 @@ Na produkcji ustaw w `push-server/.env`:
 SITE_URL=https://twoja-domena.pl
 ```
 
-Jeśli kontener nginx stoi bezpośrednio za Cloudflare albo innym reverse proxy, wystaw port `80` kontenera `web` na port oczekiwany przez proxy. Domyślnie lokalnie Compose mapuje go na `8082`.
+Jeśli kontener nginx stoi bezpośrednio za Cloudflare albo innym reverse proxy, wystaw port `8080` kontenera `web` (nginx działa jako użytkownik nginx, bez roota, dlatego nie używa portu 80) na port oczekiwany przez proxy. Domyślnie lokalnie Compose mapuje go na `8082`.
 
 ## Deploy przez GitHub
 

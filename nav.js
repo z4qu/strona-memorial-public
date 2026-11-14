@@ -1238,10 +1238,10 @@
       var data = new Uint8Array(await response.arrayBuffer());
       var pdf;
       try {
-        pdf = await pdfjs.getDocument({ data: data }).promise;
+        pdf = await pdfjs.getDocument({ data: data, isEvalSupported: false }).promise;
       } catch (workerErr) {
         console.warn('[openPdf] PDF.js worker failed, retrying without worker:', workerErr);
-        pdf = await pdfjs.getDocument({ data: data, disableWorker: true }).promise;
+        pdf = await pdfjs.getDocument({ data: data, disableWorker: true, isEvalSupported: false }).promise;
       }
       if (!document.body.contains(container)) return;
       container.innerHTML = '';

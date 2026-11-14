@@ -677,12 +677,12 @@
 
     function matchCard(m, showScore) {
       const score = showScore
-        ? `<span class="rmw-score">${m.goals1} : ${m.goals2}</span>`
-        : `<span class="rmw-time">${(m.time||'').split(/[–-]/)[0].trim()}</span>`;
+        ? `<span class="rmw-score">${esc(m.goals1)} : ${esc(m.goals2)}</span>`
+        : `<span class="rmw-time">${esc((m.time||'').split(/[–-]/)[0].trim())}</span>`;
       return `<div class="rmw-card">
-        <span class="rmw-team">${m.team1}</span>
+        <span class="rmw-team">${esc(m.team1)}</span>
         ${score}
-        <span class="rmw-team rmw-team-right">${m.team2}</span>
+        <span class="rmw-team rmw-team-right">${esc(m.team2)}</span>
       </div>`;
     }
 

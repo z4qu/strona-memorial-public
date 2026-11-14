@@ -359,27 +359,58 @@ app.get('/vapid-public-key', (req, res) => {
 });
 
 // ── Walidacja push endpoint URL ───────────────────────────────────────
+// Serwer wysyła żądania POST pod adres endpoint z subskrypcji, więc dopuszczamy tylko
+// znane usługi push (ochrona przed SSRF). Dodatkowe hosty: PUSH_ENDPOINT_HOSTS="host1,.domena2"
+const PUSH_HOST_SUFFIXES = [
+  'fcm.googleapis.com', 'android.googleapis.com',          // Chrome, Edge, Opera, Samsung, Android
+  'updates.push.services.mozilla.com', '.push.services.mozilla.com', // Firefox
+  '.push.apple.com',                                       // Safari / iOS
+  '.notify.windows.com',                                   // Edge (WNS)
+  ...String(process.env.PUSH_ENDPOINT_HOSTS || '').split(',').map(h => h.trim().toLowerCase()).filter(Boolean),
+];
+const MAX_ENDPOINT_LEN = 2048;
+const MAX_KEY_LEN = 256;
+const MAX_SUBSCRIPTIONS = Number(process.env.MAX_SUBSCRIPTIONS) || 20000;
+const MAX_TEAMS_PER_SUB = 20;
+
 function isValidPushEndpoint(endpoint) {
   try {
+    if (typeof endpoint !== 'string' || endpoint.length > MAX_ENDPOINT_LEN) return false;
     const u = new URL(endpoint);
-    return u.protocol === 'https:';
+    if (u.protocol !== 'https:' || u.username || u.password || (u.port && u.port !== '443')) return false;
+    const host = u.hostname.toLowerCase();
+    return PUSH_HOST_SUFFIXES.some(s => s.startsWith('.') ? host.endsWith(s) : host === s || host.endsWith('.' + s));
   } catch { return false; }
 }
+
+function validKey(k) {
+  return typeof k === 'string' && k.length > 0 && k.length <= MAX_KEY_LEN && /^[A-Za-z0-9_\-+/=]+$/.test(k);
+}
+
+// Porównanie kluczy API w stałym czasie
+function safeEqual(a, b) {
+  const x = Buffer.from(String(a || '')), y = Buffer.from(String(b || ''));
+  return x.length === y.length && x.length > 0 && crypto.timingSafeEqual(x, y);
+}
+
+// Bez znaków sterujących w logach (log forging)
+const logSafe = v => String(v).replace(/[\x00-\x1f\x7f]/g, ' ').slice(0, 120);
 
 // ── POST /subscribe — zapisuje nową subskrypcję ───────────────────────
 app.post('/subscribe', limiterSubscribe, (req, res) => {
   const { endpoint, expirationTime, keys } = req.body || {};
-  if (!endpoint || !keys?.auth || !keys?.p256dh) {
+  if (!endpoint || !validKey(keys?.auth) || !validKey(keys?.p256dh)) {
     return res.status(400).json({ error: 'Nieprawidłowa subskrypcja' });
   }
   if (!isValidPushEndpoint(endpoint)) {
     return res.status(400).json({ error: 'Nieprawidłowy endpoint' });
   }
-  const sub = { endpoint, expirationTime: expirationTime || null, keys: { auth: keys.auth, p256dh: keys.p256dh } };
+  const sub = { endpoint, expirationTime: Number.isFinite(expirationTime) ? expirationTime : null, keys: { auth: keys.auth, p256dh: keys.p256dh } };
 
   const subs = loadSubs();
   const exists = subs.some(s => s.endpoint === sub.endpoint);
   if (!exists) {
+    if (subs.length >= MAX_SUBSCRIPTIONS) return res.status(503).json({ error: 'Limit subskrypcji osiągnięty' });
     subs.push(sub);
     saveSubs(subs);
     console.log(`[sub] Nowa subskrypcja. Łącznie: ${subs.length}`);
@@ -389,8 +420,8 @@ app.post('/subscribe', limiterSubscribe, (req, res) => {
 
 // ── DELETE /unsubscribe — usuwa subskrypcję ───────────────────────────
 app.delete('/unsubscribe', limiterSubscribe, (req, res) => {
-  const { endpoint } = req.body;
-  if (!endpoint) return res.status(400).json({ error: 'Brak endpoint' });
+  const { endpoint } = req.body || {};
+  if (!endpoint || typeof endpoint !== 'string') return res.status(400).json({ error: 'Brak endpoint' });
 
   const subs = loadSubs();
   const filtered = subs.filter(s => s.endpoint !== endpoint);
@@ -400,7 +431,7 @@ app.delete('/unsubscribe', limiterSubscribe, (req, res) => {
 });
 
 // ── GET /subscribers-count — liczba aktywnych subskrybentów ──────────
-app.get('/subscribers-count', (req, res) => {
+app.get('/subscribers-count', limiterPublic, (req, res) => {
   res.json({ count: loadSubs().length });
 });
 
@@ -414,7 +445,7 @@ app.get('/check-subscription', limiterPublic, (req, res) => {
 });
 
 // ── GET /csv — proxy Google Sheets CSV z cachowaniem ─────────────────
-app.get('/csv', async (req, res) => {
+app.get('/csv', limiterPublic, async (req, res) => {
   const type = req.query.type;
   if (!['results', 'scorers', 'teams', 'lineups'].includes(type)) {
     return res.status(400).json({ error: 'Nieznany typ CSV' });
@@ -448,7 +479,9 @@ app.get('/weather', limiterPublic, async (req, res) => {
 const sseClients = new Set();
 let _lastEtags = { results: null, scorers: null, teams: null, lineups: null };
 
+const MAX_SSE_CLIENTS = Number(process.env.MAX_SSE_CLIENTS) || 1000;
 app.get('/stream', (req, res) => {
+  if (sseClients.size >= MAX_SSE_CLIENTS) return res.status(503).end();
   res.set({
     'Content-Type':  'text/event-stream',
     'Cache-Control': 'no-cache',
@@ -519,24 +552,24 @@ setTimeout(() => {
 
 // ── POST /test-push — ręczne powiadomienie testowe (wymaga STATS_API_KEY) ─
 app.post('/test-push', limiterAdminPush, async (req, res) => {
-  const key = req.headers['x-api-key'];
-  if (!key || key !== process.env.STATS_API_KEY) {
+  if (!safeEqual(req.headers['x-api-key'], process.env.STATS_API_KEY)) {
     return res.status(401).json({ error: 'Brak dostępu' });
   }
   const { title = '🔔 Test', body = 'Powiadomienie działa!' } = req.body;
-  await sendPush(title, body, '/');
+  try { await sendPush(String(title).slice(0, 100), String(body).slice(0, 300), '/'); }
+  catch (e) { console.error('[test-push]', e.message); return res.status(500).json({ error: 'Błąd wysyłki' }); }
   res.json({ ok: true });
 });
 
 // ── POST /test-push-team — testowe push do subskrybentów drużyny ──────────
 app.post('/test-push-team', limiterAdminPush, async (req, res) => {
-  const key = req.headers['x-api-key'];
-  if (!key || key !== process.env.STATS_API_KEY) {
+  if (!safeEqual(req.headers['x-api-key'], process.env.STATS_API_KEY)) {
     return res.status(401).json({ error: 'Brak dostępu' });
   }
   const { team, title = '⚽ Test drużyny', body = 'Testowy wynik meczu' } = req.body;
-  if (!team) return res.status(400).json({ error: 'Brak pola team' });
-  await sendPushToTeams([team], title, body, '/', true);  // test: wyślij też do global subów
+  if (!team || typeof team !== 'string') return res.status(400).json({ error: 'Brak pola team' });
+  try { await sendPushToTeams([team], String(title).slice(0, 100), String(body).slice(0, 300), '/', true); }  // test: wyślij też do global subów
+  catch (e) { console.error('[test-push-team]', e.message); return res.status(500).json({ error: 'Błąd wysyłki' }); }
   res.json({ ok: true, team });
 });
 
@@ -557,8 +590,17 @@ app.post('/feedback', limiterFeedback, async (req, res) => {
   const SCRIPT_URL = process.env.FEEDBACK_SCRIPT_URL;
   if (!SCRIPT_URL) return res.status(503).json({ error: 'Feedback nie skonfigurowany' });
 
-  const { type, desc, url, ua, ts } = req.body;
-  if (!desc || !type) return res.status(400).json({ error: 'Brak wymaganych pól' });
+  const raw = req.body || {};
+  if (typeof raw.desc !== 'string' || typeof raw.type !== 'string' || !raw.desc.trim() || !raw.type.trim()) {
+    return res.status(400).json({ error: 'Brak wymaganych pól' });
+  }
+  // Limity długości + neutralizacja formuł arkusza (=, +, -, @ na początku komórki)
+  const cell = (v, max) => {
+    const t = String(v ?? '').slice(0, max);
+    return /^[=+\-@\t\r]/.test(t) ? "'" + t : t;
+  };
+  const type = cell(raw.type, 40), desc = cell(raw.desc, 2000);
+  const url = cell(raw.url, 300), ua = cell(raw.ua, 300), ts = cell(raw.ts, 40);
 
   // Weryfikacja Cloudflare Turnstile (pomijana dla localhost)
   const CF_SECRET  = process.env.CF_TURNSTILE_SECRET;
@@ -603,8 +645,8 @@ app.post('/feedback', limiterFeedback, async (req, res) => {
 
 // POST /subscribe-team — subskrybuj drużynę
 app.post('/subscribe-team', limiterSubscribe, (req, res) => {
-  const { subscription, team } = req.body;
-  if (!subscription?.endpoint || !subscription?.keys?.auth || !subscription?.keys?.p256dh) {
+  const { subscription, team } = req.body || {};
+  if (!subscription?.endpoint || !validKey(subscription?.keys?.auth) || !validKey(subscription?.keys?.p256dh)) {
     return res.status(400).json({ error: 'Nieprawidłowa subskrypcja' });
   }
   if (!isValidPushEndpoint(subscription.endpoint)) {
@@ -614,25 +656,29 @@ app.post('/subscribe-team', limiterSubscribe, (req, res) => {
     return res.status(400).json({ error: 'Nieprawidłowa nazwa drużyny' });
   }
   // Whitelist pól subskrypcji
-  const sub = { endpoint: subscription.endpoint, expirationTime: subscription.expirationTime || null,
+  const sub = { endpoint: subscription.endpoint, expirationTime: Number.isFinite(subscription.expirationTime) ? subscription.expirationTime : null,
                 keys: { auth: subscription.keys.auth, p256dh: subscription.keys.p256dh } };
 
   const subs = loadTeamSubs();
   const idx  = subs.findIndex(s => s.endpoint === sub.endpoint);
   if (idx === -1) {
+    if (subs.length >= MAX_SUBSCRIPTIONS) return res.status(503).json({ error: 'Limit subskrypcji osiągnięty' });
     subs.push({ ...sub, teams: [team] });
   } else {
-    if (!subs[idx].teams.includes(team)) subs[idx].teams.push(team);
+    if (!subs[idx].teams.includes(team)) {
+      if (subs[idx].teams.length >= MAX_TEAMS_PER_SUB) return res.status(400).json({ error: 'Za dużo drużyn' });
+      subs[idx].teams.push(team);
+    }
     subs[idx].keys = sub.keys; // odśwież klucze (już whitelisted)
   }
   saveTeamSubs(subs);
-  console.log(`[team-sub] +${team}`);
+  console.log(`[team-sub] +${logSafe(team)}`);
   res.json({ ok: true });
 });
 
 // DELETE /unsubscribe-team — odsubskrybuj drużynę
 app.delete('/unsubscribe-team', limiterSubscribe, (req, res) => {
-  const { endpoint, team } = req.body;
+  const { endpoint, team } = req.body || {};
   if (!endpoint || !team) return res.status(400).json({ error: 'Brak wymaganych pól' });
 
   const subs = loadTeamSubs();
@@ -642,12 +688,12 @@ app.delete('/unsubscribe-team', limiterSubscribe, (req, res) => {
     if (subs[idx].teams.length === 0) subs.splice(idx, 1);
     saveTeamSubs(subs);
   }
-  console.log(`[team-sub] -${team}`);
+  console.log(`[team-sub] -${logSafe(team)}`);
   res.json({ ok: true });
 });
 
 // GET /team-subs?endpoint=... — pobierz subskrybowane drużyny i status globalny
-app.get('/team-subs', (req, res) => {
+app.get('/team-subs', limiterPublic, (req, res) => {
   const { endpoint } = req.query;
   if (!endpoint) return res.status(400).json({ error: 'Brak endpoint' });
   const entry      = loadTeamSubs().find(s => s.endpoint === endpoint);
@@ -703,9 +749,9 @@ app.post('/log-install', limiterPublic, (req, res) => {
 });
 
 // GET /stats — podsumowanie (tylko z kluczem API w nagłówku)
-app.get('/stats', (req, res) => {
-  const key = req.headers['x-api-key'];  // wyłącznie header — nie query param (logi)
-  if (!key || key !== process.env.STATS_API_KEY) {
+app.get('/stats', limiterAdminPush, (req, res) => {
+  // klucz wyłącznie w headerze (nie w query — logi), porównanie w stałym czasie
+  if (!safeEqual(req.headers['x-api-key'], process.env.STATS_API_KEY)) {
     return res.status(401).json({ error: 'Brak dostępu' });
   }
   const stats = loadStats();
