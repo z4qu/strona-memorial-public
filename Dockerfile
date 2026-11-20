@@ -2,9 +2,20 @@
 # nasłuchuje na porcie 8080 (porty <1024 wymagają roota).
 FROM nginxinc/nginx-unprivileged:1.30-alpine
 
-# Łatki bezpieczeństwa pakietów Alpine nowsze niż obraz bazowy (wymaga roota tylko na czas buildu)
+# Łatki bezpieczeństwa nowsze niż obraz bazowy (root tylko na czas buildu):
+#  - pakiety Alpine z repozytoriów dystrybucji,
+#  - nginx z oficjalnego, stabilnego repo nginx.org (klucz podpisu jest już w obrazie). Obraz bazowy
+#    nginx-unprivileged bywa kilka dni za wydaniem nginx, więc tu doprowadzamy go do najnowszej wersji stable.
+#  - dynamiczne moduły nginx (geoip, image-filter, njs, xslt) są nieużywane (brak load_module) — usuwamy je,
+#    co zmniejsza powierzchnię ataku i pozwala podnieść sam nginx bez wersji modułów.
 USER root
-RUN apk upgrade --no-cache
+RUN set -eux; \
+    R="https://nginx.org/packages/alpine/v$(grep -oE '^[0-9]+\.[0-9]+' /etc/alpine-release)/main"; \
+    apk upgrade --no-cache; \
+    apk del --no-cache nginx-module-geoip nginx-module-image-filter nginx-module-njs nginx-module-xslt; \
+    apk add --no-cache --upgrade -X "$R" nginx; \
+    rm -f /etc/nginx/nginx.conf.apk-new /etc/nginx/conf.d/default.conf.apk-new; \
+    nginx -v
 USER nginx
 
 COPY --chown=nginx:nginx docker/nginx.conf /etc/nginx/conf.d/default.conf
