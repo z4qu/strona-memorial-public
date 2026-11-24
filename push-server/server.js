@@ -768,6 +768,23 @@ app.get('/stats', limiterAdminPush, (req, res) => {
   });
 });
 
+// ── Turniej 2027: panel admina (/admin/*) i publiczne API (/t/*) ─────────
+// Baza SQLite w DATA_DIR (wolumen). Origin panelu = SITE_URL (+ opcjonalnie ADMIN_ORIGINS, po przecinku).
+{
+  const { openDb } = require('./db/db');
+  const { createTournamentApp } = require('./app/tournament-app');
+  const tournamentDb = openDb(path.join(DATA_DIR, 'tournament.db'));
+  const allowedOrigins = [process.env.SITE_URL, ...String(process.env.ADMIN_ORIGINS || '').split(',')]
+    .map(o => o.trim()).filter(Boolean);
+  const tournament = createTournamentApp({
+    db: tournamentDb,
+    allowedOrigins,
+    cookieSecure: process.env.COOKIE_SECURE !== '0',          // lokalnie po HTTP: COOKIE_SECURE=0
+    cookiePath: process.env.COOKIE_PATH || '/push-api',       // nginx proxy'uje /push-api/ → ten serwer
+  });
+  app.use('/', tournament.router);
+}
+
 // ── Start ─────────────────────────────────────────────────────────────
 app.listen(PORT, HOST, () => {
   console.log(`Push server nasłuchuje na ${HOST}:${PORT}`);

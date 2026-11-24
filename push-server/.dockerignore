@@ -1,4 +1,5 @@
 .env
+.env.*
 node_modules
 subscriptions*.json
 state.json
@@ -6,3 +7,9 @@ stats.json
 teams_cache.json
 weather_*.json
 *.tmp
+tournament.db*
+# testy i dokumentacja nie trafiają do obrazu
+**/*.test.js
+test
+*.md
+**/contract.md

@@ -14,6 +14,15 @@ COPY package*.json ./
 RUN npm ci --omit=dev && npm cache clean --force && rm -rf /root/.npm
 
 COPY server.js worker.js ./
+# Moduły turnieju 2027 (testy *.test.js są wykluczone przez .dockerignore)
+COPY app ./app
+COPY auth ./auth
+COPY db ./db
+COPY print ./print
+COPY routes ./routes
+COPY scripts ./scripts
+COPY service ./service
+COPY tournament ./tournament
 
 RUN mkdir -p /app/data && chown -R node:node /app
 
