@@ -200,11 +200,15 @@
         box.appendChild(Admin.el('p', { class: 'error' },
           `Brak kombinacji dla ${draft.groupsCount} grup przy ${draft.teamsCount} drużynach. Wybierz inną z listy albo wróć do kroku 2.`));
       }
+      // liczba grup jest już wybrana w kroku 2 – tu tylko faza, od której zaczyna się drabinka
+      if (matching) box.appendChild(Admin.el('p', { class: 'muted' },
+        `Wybrane: ${draft.groupsCount} ${draft.groupsCount === 1 ? 'grupa' : 'grupy'}, ${draft.teamsCount} drużyn. Od której fazy ma się zaczynać faza pucharowa?`));
       combos.forEach((c, i) => {
+        if (Number(c.groupsCount) !== draft.groupsCount) return;
         const radio = Admin.el('input', { type: 'radio', name: 'tour-combo', value: String(i), checked: draft.comboIndex === i });
         radio.addEventListener('change', () => { draft.comboIndex = i; });
         const koLabel = KO_LABEL[Number(c.koSize)] || `koSize ${c.koSize}`;
-        const text = `${sizesText(c)} · awans ${c.advancePerGroup} z grupy · ${draft.teamsCount} drużyn · faza pucharowa: ${koLabel}`;
+        const text = `${koLabel} — awansuje ${c.advancePerGroup} z grupy (${c.koSize} drużyn)`;
         box.appendChild(Admin.el('label', { class: 'row' }, radio, Admin.el('span', null, text)));
       });
       const third = Admin.el('input', { type: 'checkbox', checked: draft.thirdPlaceMatch });
@@ -313,14 +317,15 @@
       }
       draft.combinations = Array.isArray(res.combinations) ? res.combinations : [];
       draft.validationErrors = res.validation && Array.isArray(res.validation.errors) ? res.validation.errors : [];
-      const idx = draft.combinations.findIndex((c) => Number(c.groupsCount) === draft.groupsCount);
-      draft.comboIndex = idx >= 0 ? idx : null;
+      const own = draft.combinations.map((c, i) => [c, i]).filter(([c]) => Number(c.groupsCount) === draft.groupsCount);
+      const pick = own.filter(([c]) => Number(c.koSize) <= 8).pop() || own[0];
+      draft.comboIndex = pick ? pick[1] : null;
       showStep(3);
       return false;
     }
 
     async function createTournament() {
-      if (!draft.combinations[draft.comboIndex]) return showError('Wybierz kombinację grup w kroku 3.');
+      if (!draft.combinations[draft.comboIndex]) return showError('Wybierz fazę pucharową w kroku 3.');
       const body = {
         year: draft.year,
         name: draft.name,
@@ -368,7 +373,7 @@
       }
       if (step === 3) {
         const c = draft.combinations[draft.comboIndex];
-        if (!c) return showError('Brak wybranej kombinacji. Wybierz z listy albo wróć do kroku 2 i zmień liczbę grup.');
+        if (!c) return showError('Wybierz fazę pucharową albo wróć do kroku 2 i zmień liczbę grup.');
         draft.groupsCount = Number(c.groupsCount);
         draft.advancePerGroup = Number(c.advancePerGroup);
         draft.koSize = Number(c.koSize);
