@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Panel turnieju</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="admin.css?v=3">
+</head>
+<body>
+  <div id="app" hidden></div>
+  <div id="shell" hidden>
+    <header class="topbar">
+      <strong class="brand">⚽ Panel turnieju</strong>
+      <select id="tournament-select" aria-label="Turniej"></select>
+      <span class="spacer"></span>
+      <span id="whoami" class="muted"></span>
+      <button id="logout" type="button" class="btn ghost">Wyloguj</button>
+    </header>
+    <nav id="nav" aria-label="Menu panelu"></nav>
+    <main id="main"></main>
+  </div>
+  <script src="lib.js?v=1" defer></script>
+  <script src="bracket-ascii.js?v=1" defer></script>
+  <script src="views/result-modal.js?v=1" defer></script>
+  <script src="views/home.js?v=1" defer></script>
+  <script src="views/teams.js?v=1" defer></script>
+  <script src="views/groups.js?v=1" defer></script>
+  <script src="views/schedule.js?v=1" defer></script>
+  <script src="views/knockout.js?v=1" defer></script>
+  <script src="views/tables.js?v=1" defer></script>
+  <script src="views/tournaments.js?v=1" defer></script>
+  <script src="views/settings.js?v=1" defer></script>
+  <script src="views/users.js?v=1" defer></script>
+</body>
+</html>

@@ -23,6 +23,7 @@ COPY --chown=nginx:nginx docker/security-headers.conf /etc/nginx/security-header
 
 COPY --chown=nginx:nginx index.html home.html memorial-2026.html memorial-2027.html historia-edycji.html historia-edycji.js styles.css nav.js sw.js manifest.json /usr/share/nginx/html/
 COPY --chown=nginx:nginx assets /usr/share/nginx/html/assets
+COPY --chown=nginx:nginx admin /usr/share/nginx/html/admin
 
 EXPOSE 8080
 

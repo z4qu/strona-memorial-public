@@ -7,3 +7,5 @@ sheets
 push-server
 node_modules
 *.log
+admin/*.md
+admin/*.test.js
