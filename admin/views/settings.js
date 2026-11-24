@@ -7,16 +7,14 @@
   'use strict';
 
   const LOCK_HINT = 'Terminarz jest już wygenerowany — struktury nie można zmienić';
-  const STRUCT_KEYS = ['teamsCount', 'groupsCount', 'advancePerGroup', 'koSize'];
-  const KO_SIZES = [2, 4, 8, 16];
+  const STRUCT_KEYS = ['teamsCount', 'groupsCount'];
+  const KO_LABEL = { 2: 'Finał', 4: 'Półfinały', 8: 'Ćwierćfinały', 16: '1/8 finału' };
   const READONLY_NOTE = 'Turniej zarchiwizowany — ustawienia są tylko do odczytu.';
 
   // pola liczbowe: etykieta i minimalna wartość (zgodnie z push-server/db/settings.js)
   const INT_FIELDS = {
     teamsCount: ['Liczba drużyn', 1],
     groupsCount: ['Liczba grup', 1],
-    advancePerGroup: ['Awans z grupy (drużyn)', 1],
-    koSize: ['Drużyn w fazie pucharowej', 2],
     pitchCount: ['Liczba boisk', 1],
     matchMinutes: ['Czas meczu grupowego (min)', 1],
     koMatchMinutes: ['Czas meczu pucharowego (min)', 1],
@@ -64,7 +62,7 @@
       // wyłączone: wszystko przy archiwum; pola struktury (i boiska) dodatkowo po wygenerowaniu terminarza
       const offAll = readOnly;
       const offStruct = readOnly || structLocked;
-      const isStructKey = (key) => STRUCT_KEYS.includes(key) || key === 'pitchCount';
+      const isStructKey = (key) => STRUCT_KEYS.includes(key) || key === 'pitchCount' || key === 'phase';
       const disabledFor = (key) => (isStructKey(key) ? offStruct : offAll);
 
       const valBox = Admin.el('div', { 'aria-live': 'polite' });
@@ -85,12 +83,10 @@
         return input;
       };
 
-      // select koSize: standardowe wartości + bieżąca wartość, gdyby była spoza listy
-      const koOptions = [...new Set([...KO_SIZES, Number(s.koSize)].filter(Number.isInteger))].sort((a, b) => a - b);
-      const koSelect = Admin.el('select', { name: 'koSize', disabled: disabledFor('koSize'), onchange: () => checkStructure() },
-        koOptions.map((n) => Admin.el('option', { value: String(n) }, String(n))));
-      koSelect.value = String(s.koSize);
-      inputs.koSize = koSelect;
+      // faza pucharowa: jedna lista dopasowana do liczby drużyn i grup (wypełnia ją loadPhases)
+      const phaseSelect = Admin.el('select', { name: 'phase', disabled: offStruct });
+      inputs.phase = phaseSelect;
+      let combos = [];
 
       const third = Admin.el('input', { type: 'checkbox', name: 'thirdPlaceMatch', disabled: offAll });
       third.checked = !!s.thirdPlaceMatch;
@@ -98,57 +94,32 @@
 
       const startTime = named('startTime', { type: 'time' }, s.startTime, offAll);
 
-      // ── walidacja struktury (POST /admin/setup/validate) ──────────────
+      // ── fazy pucharowe dla bieżącej liczby drużyn i grup (POST /admin/setup/validate) ──
       let seq = 0;
 
-      function readStructure() {
-        const body = {};
-        for (const key of STRUCT_KEYS) {
-          const txt = inputs[key].value.trim();
-          const n = Number(txt);
-          if (txt === '' || !Number.isInteger(n)) return null;
-          body[key] = n;
-        }
-        return body;
-      }
-
-      function applyCombo(c) {
-        inputs.groupsCount.value = String(c.groupsCount);
-        inputs.advancePerGroup.value = String(c.advancePerGroup);
-        inputs.koSize.value = String(c.koSize);
-        checkStructure();
-      }
-
-      function showValidation(res, body) {
-        Admin.clear(valBox);
-        const v = res.validation || {};
-        if (v.ok) {
-          valBox.appendChild(Admin.el('p', { class: 'badge ok' },
-            `✓ Struktura poprawna: grupy po ${sizesLabel(v.groupSizes)}, awansuje ${body.advancePerGroup} z grupy, faza pucharowa od ${teamsWord(v.koSize ?? body.koSize)}`));
-          return;
-        }
-        const errors = Array.isArray(v.errors) && v.errors.length ? v.errors : ['Nieprawidłowa struktura'];
-        valBox.appendChild(Admin.el('ul', { class: 'error' }, errors.map((m) => Admin.el('li', null, m))));
-        const combos = Array.isArray(res.combinations) ? res.combinations : [];
-        if (combos.length) {
-          valBox.appendChild(Admin.el('p', { class: 'muted' }, 'Propozycje poprawnych struktur:'));
-          for (const c of combos) {
-            const text = `${groupWord(c.groupsCount)} po ${sizesLabel(c.groupSizes)} · awans ${c.advancePerGroup} · ${teamsWord(c.koSize)}`;
-            valBox.appendChild(Admin.el('div', { class: 'row' },
-              Admin.el('span', null, text),
-              Admin.el('button', { type: 'button', class: 'btn small', disabled: offStruct, onclick: () => applyCombo(c) }, 'Użyj')));
-          }
-        }
-      }
-
       async function checkStructure() {
-        const body = readStructure();
+        const teams = Number(inputs.teamsCount.value);
+        const groups = Number(inputs.groupsCount.value);
         const mine = ++seq;
         Admin.clear(valBox);
-        if (!body) return;
+        Admin.clear(phaseSelect);
+        combos = [];
+        if (!Number.isInteger(teams) || !Number.isInteger(groups) || teams < 1 || groups < 1) return;
         try {
-          const res = await Admin.api('POST', '/admin/setup/validate', body);
-          if (mine === seq) showValidation(res, body);
+          const res = await Admin.api('POST', '/admin/setup/validate', { teamsCount: teams, groupsCount: groups, advancePerGroup: 1, koSize: 2 });
+          if (mine !== seq) return;
+          combos = (res.combinations || []).filter((c) => Number(c.groupsCount) === groups);
+          if (!combos.length) {
+            const errs = (res.validation && res.validation.errors) || [];
+            valBox.appendChild(Admin.el('p', { class: 'error' },
+              errs.length ? errs.join('; ') : `Dla ${teamsWord(teams)} w ${groupWord(groups)} nie da się ułożyć fazy pucharowej — zmień liczbę grup.`));
+            return;
+          }
+          combos.forEach((c, i) => phaseSelect.appendChild(Admin.el('option', { value: String(i) },
+            `${KO_LABEL[Number(c.koSize)] || c.koSize} — awansuje ${c.advancePerGroup} z grupy (${c.koSize} drużyn)`)));
+          let idx = combos.findIndex((c) => Number(c.koSize) === Number(s.koSize) && Number(c.advancePerGroup) === Number(s.advancePerGroup));
+          if (idx < 0) idx = Math.max(0, combos.map((c) => Number(c.koSize)).lastIndexOf(Math.max(...combos.map((c) => Number(c.koSize)).filter((n) => n <= 8))));
+          phaseSelect.value = String(idx);
         } catch (e) {
           if (mine === seq) valBox.appendChild(Admin.el('p', { class: 'error' }, Admin.errorText(e)));
         }
@@ -164,7 +135,7 @@
           const name = inputs.name.value.trim();
           if (!name) throw new Error('Nazwa turnieju nie może być pusta');
           const eventDate = inputs.eventDate.value;
-          if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(eventDate)) throw new Error('Podaj datę i godzinę turnieju');
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) throw new Error('Podaj datę turnieju');
           info = { name, year: readInt('Rok', inputs.year.value, 2000), eventDate };
 
           for (const key of Object.keys(INT_FIELDS)) {
@@ -176,6 +147,12 @@
           const st = inputs.startTime.value;
           if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(st)) throw new Error('Podaj godzinę startu w formacie GG:MM');
           if (st !== s.startTime) patch.startTime = st;
+          const combo = combos[Number(phaseSelect.value)];
+          if (!structLocked && !readOnly) {
+            if (!combo) throw new Error('Wybierz fazę pucharową (zmień liczbę grup, jeśli lista jest pusta)');
+            if (Number(combo.advancePerGroup) !== Number(s.advancePerGroup)) patch.advancePerGroup = Number(combo.advancePerGroup);
+            if (Number(combo.koSize) !== Number(s.koSize)) patch.koSize = Number(combo.koSize);
+          }
           const tp = inputs.thirdPlaceMatch.checked;
           if (tp !== !!s.thirdPlaceMatch) patch.thirdPlaceMatch = tp;
         } catch (e) {
@@ -216,8 +193,7 @@
         grid(
           intField('teamsCount'),
           intField('groupsCount'),
-          intField('advancePerGroup'),
-          field('Drużyn w fazie pucharowej', koSelect),
+          field('Faza pucharowa od', phaseSelect),
           intField('pitchCount'),
           Admin.el('label', { class: 'inline' }, third, Admin.el('span', null, 'Mecz o 3. miejsce')),
         ),
@@ -242,6 +218,7 @@
       Admin.clear(container);
       if (readOnly) container.appendChild(Admin.el('p', { class: 'muted' }, READONLY_NOTE));
       container.appendChild(form);
+      checkStructure();
     },
   });
 })();
