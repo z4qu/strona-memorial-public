@@ -16,6 +16,7 @@ const crypto       = require('crypto');
 const { startWorker } = require('./worker');
 
 const app  = express();
+let tournamentApp = null;   // ustawiane niżej (moduł turnieju 2027); używane też przez /teams-list
 app.set('trust proxy', 1); // nginx reverse proxy — używa X-Forwarded-For do rate limiting per-IP
 app.disable('x-powered-by');
 const PORT = process.env.PORT || 3001;
@@ -575,6 +576,15 @@ app.post('/test-push-team', limiterAdminPush, async (req, res) => {
 
 // ── GET /teams-list — lista drużyn z CSV cache (publiczny) ───────────
 app.get('/teams-list', (req, res) => {
+  // Turniej 2027: lista główna aktywnego turnieju z bazy (subskrypcje drużynowe działają po nazwach drużyn)
+  if (tournamentApp) {
+    const active = tournamentApp.repos.tournaments.getActive();
+    if (active) {
+      const list = tournamentApp.repos.teams.listTeams(active.id, active.settings.teamLimit)
+        .filter(t => !t.isReserve).map(t => ({ lp: t.listNo, name: t.name }));
+      return res.json({ teams: list });
+    }
+  }
   const { loadTeamsCache } = require('./worker');
   // Używaj wyłącznie danych z CSV (teams_cache.json) — nie mieszaj ze starymi subskrypcjami
   const cached = loadTeamsCache();
@@ -776,19 +786,26 @@ app.get('/stats', limiterAdminPush, (req, res) => {
   const tournamentDb = openDb(path.join(DATA_DIR, 'tournament.db'));
   const allowedOrigins = [process.env.SITE_URL, ...String(process.env.ADMIN_ORIGINS || '').split(',')]
     .map(o => o.trim()).filter(Boolean);
-  const tournament = createTournamentApp({
+  const { createNotifier } = require('./notify/events');
+  let notifier = null;   // powiadomienia push (jak w 2026, ale ze źródłem w bazie)
+  const tournament = tournamentApp = createTournamentApp({
     db: tournamentDb,
     allowedOrigins,
+    hooks: { onApproved: (info) => { if (notifier) notifier.onApproved(info); } },
     cookieSecure: process.env.COOKIE_SECURE !== '0',          // lokalnie po HTTP: COOKIE_SECURE=0
     cookiePath: process.env.COOKIE_PATH || '/push-api',       // nginx proxy'uje /push-api/ → ten serwer
   });
   app.use('/', tournament.router);
+  notifier = createNotifier({ repos: tournament.repos, sendPush, sendPushToTeams });
+  notifier.start(60_000);   // zdarzenia czasowe: godzina przed startem, start, finał za 30 min, zdjęcia…
 }
 
 // ── Start ─────────────────────────────────────────────────────────────
 app.listen(PORT, HOST, () => {
   console.log(`Push server nasłuchuje na ${HOST}:${PORT}`);
-  startWorker(); // uruchom worker odpytujący Sheets
+  // Worker arkuszy Google (edycja 2026) — tylko gdy skonfigurowano adresy CSV; turniej 2027 działa z bazy
+  if (process.env.CSV_URL) startWorker();
+  else console.log('[worker] CSV_URL nie ustawiony — worker arkuszy wyłączony (turniej z bazy)');
   weatherTick();
   weatherTimer = setInterval(weatherTick, WEATHER_TICK_MS);
 });

@@ -18,6 +18,7 @@
   <meta property="og:image:height" content="630" />
   <title>II Memoriał 2027 — edycja w przygotowaniu</title>
   <link rel="stylesheet" href="/styles.css?v=16.14.11.26" />
+  <link rel="stylesheet" href="/assets/tournament/t27.css?v=2" />
 </head>
 <body class="edition-placeholder-page">
 
@@ -35,7 +36,7 @@
   <div class="nav-inner"></div>
 </nav>
 
-<main class="edition-placeholder">
+<main class="edition-placeholder" id="t27-placeholder">
   <section class="edition-placeholder-hero" aria-labelledby="edition-placeholder-title">
     <div class="edition-placeholder-year">2027</div>
     <div class="memorial-eyebrow">II Memoriał im. Bolesława Groszkowskiego</div>
@@ -103,6 +104,16 @@
   </section>
 </main>
 
+<!-- Edycja 2027 na żywo: wypełniane danymi z /push-api/t/state (odświeżanie co ~30 s); ukryte, dopóki nie ma aktywnego turnieju -->
+<main id="t27-live" class="t27-live" hidden>
+  <section id="t27-status" class="t27-section" aria-label="Status turnieju"></section>
+  <section id="t27-matches" class="t27-section" aria-label="Terminarz i wyniki"></section>
+  <section id="t27-knockout" class="t27-section" aria-label="Faza pucharowa"></section>
+  <section id="t27-tables" class="t27-section" aria-label="Tabele grup"></section>
+  <section id="t27-scorers" class="t27-section" aria-label="Król strzelców"></section>
+  <section id="t27-teams" class="t27-section" aria-label="Drużyny"></section>
+</main>
+
 <footer id="site-footer">
   <span>© 2026 Jan Gawiński</span>
   <span class="footer-sep">·</span>
@@ -112,6 +123,12 @@
 <button id="back-to-top" aria-label="Do góry" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
 
 <script src="/nav.js?v=16.14.11.26"></script>
+<script src="/assets/tournament/t27-core.js?v=2" defer></script>
+<script src="/assets/tournament/t27-status.js?v=2" defer></script>
+<script src="/assets/tournament/t27-matches.js?v=2" defer></script>
+<script src="/assets/tournament/t27-knockout.js?v=2" defer></script>
+<script src="/assets/tournament/t27-tables.js?v=2" defer></script>
+<script src="/assets/tournament/t27-teams.js?v=2" defer></script>
 <script>
   window.addEventListener('scroll', function () {
     document.getElementById('back-to-top')

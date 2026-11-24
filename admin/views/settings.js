@@ -174,6 +174,8 @@
             const v = readInt(INT_FIELDS[key][0], inputs[key].value, INT_FIELDS[key][1]);
             if (v !== s[key]) patch[key] = v;
           }
+          const loc = inputs.location.value.trim();
+          if (loc !== (s.location || '')) patch.location = loc;
           const st = inputs.startTime.value;
           if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(st)) throw new Error('Podaj godzinę startu w formacie GG:MM');
           if (st !== s.startTime) patch.startTime = st;
@@ -207,7 +209,8 @@
         grid(
           field('Nazwa turnieju', named('name', { type: 'text', maxlength: 120 }, t.name, offAll)),
           field('Rok', named('year', { type: 'number', step: 1, min: 2000, inputmode: 'numeric' }, t.year, offAll)),
-          field('Data turnieju', named('eventDate', { type: 'datetime-local' }, t.eventDate, offAll)),
+          field('Data turnieju', named('eventDate', { type: 'date' }, t.eventDate, offAll)),
+          field('Miejsce turnieju', named('location', { type: 'text', maxlength: 120 }, s.location, offAll)),
         ));
 
       const punktacja = card('Punktacja',

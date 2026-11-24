@@ -1,0 +1,9 @@
+/* t27.css — wspólne style sekcji edycji 2027 (moduły dodają własne klasy w t27-*.css niżej, jeśli trzeba) */
+.t27-live { max-width: 1000px; margin: 0 auto; padding: 1rem; }
+.t27-section { margin: 0 0 1.5rem; }
+.t27-section:empty { display: none; }
+.t27-title { font-size: 1.15rem; margin: 0 0 .7rem; }
+.t27-empty { color: var(--muted, #8a97ab); padding: .5rem 0; }
+.t27-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.t27-card { background: var(--surface, rgba(255,255,255,.04)); border: 1px solid var(--border, rgba(255,255,255,.1)); border-radius: 12px; padding: .9rem; }
+.t27-scroll { overflow-x: auto; }

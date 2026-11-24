@@ -18,6 +18,7 @@ const DEFAULTS = Object.freeze({
   maxPlayers: 12,
   teamLimit: 12,
   pitchCount: 2,
+  location: 'Boisko KS Wicher Gwiździny',   // miejsce turnieju (archiwum, strona)
 });
 
 const INT_KEYS = ['pointsWin', 'pointsDraw', 'pointsLoss', 'teamsCount', 'groupsCount', 'advancePerGroup', 'koSize',
@@ -39,6 +40,8 @@ function mergeSettings(current, patch) {
     if (INT_KEYS.includes(k)) {
       if (!Number.isInteger(v) || v < 0 || v > 1000) errors.push(`Ustawienie ${k} musi być liczbą całkowitą od 0 do 1000`);
       else next[k] = v;
+    } else if (k === 'location') {
+      if (typeof v !== 'string' || v.length > 120) errors.push('location musi być tekstem do 120 znaków'); else next[k] = v.trim();
     } else if (k === 'thirdPlaceMatch') {
       if (typeof v !== 'boolean') errors.push('thirdPlaceMatch musi być true lub false'); else next[k] = v;
     } else if (k === 'startTime') {
