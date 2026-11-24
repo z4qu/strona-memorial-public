@@ -41,6 +41,7 @@ function createTournamentApp({ db, allowedOrigins, cookieSecure = true, cookiePa
     ['../routes/admin-groups', 'createAdminGroupsRouter'],
     ['../routes/admin-schedule', 'createAdminScheduleRouter'],
     ['../routes/admin-results', 'createAdminResultsRouter'],
+    ['../routes/admin-archive', 'createAdminArchiveRouter'],
   ]) {
     const create = optional(file, factory);
     if (create) admin.use(create(ctx));

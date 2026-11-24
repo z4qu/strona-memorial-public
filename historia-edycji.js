@@ -1,14 +1,18 @@
 (function () {
   'use strict';
 
+  // Edycje statyczne (repozytorium) + dynamiczne z /push-api/t/archive (dopisywane przy starcie).
   const EDITIONS = [
     {
       year: 2026,
       label: '2026 · I Memoriał',
       url: '/assets/data/editions/2026.json',
+      dynamic: false,
     },
   ];
 
+  const ARCHIVE_LIST_URL = '/push-api/t/archive';
+  const REPORT_YEAR = 2026;
   const REPORT_URL = '/assets/raport-memorial-2026.html';
 
   const sections = [
@@ -22,8 +26,36 @@
     ['report', 'Raport'],
   ];
 
+  // Etapy pucharowe v1 (zawsze wszystkie cztery, jak dotąd).
+  const V1_KNOCKOUT_STAGES = [
+    ['QF', '1/4 finału'],
+    ['SF', 'Półfinały'],
+    ['THIRD', 'Mecz o 3. miejsce'],
+    ['FINAL', 'Finał'],
+  ];
+
+  // Kolumny strzelców v1 (zachowane nagłówki).
+  const V1_SCORER_COLUMNS = [
+    ['GROUP', 'Grupa'],
+    ['QF', '1/4'],
+    ['SF', '1/2'],
+    ['FINAL', 'F/o3'],
+  ];
+
+  // Kolumny strzelców v2: pokazywane tylko etapy, w których któryś z wyświetlanych zawodników strzelił.
+  const V2_SCORER_STAGES = [
+    ['GROUP', 'Grupa'],
+    ['R16', '1/8'],
+    ['QF', '1/4'],
+    ['SF', '1/2'],
+    ['THIRD', 'M o 3.'],
+    ['FINAL', 'Finał'],
+  ];
+
   const $ = id => document.getElementById(id);
   let scrollSpyAttached = false;
+  let currentYear = 2026;
+  let loadSeq = 0;
 
   function esc(value) {
     return String(value ?? '').replace(/[&<>"']/g, ch => ({
@@ -35,9 +67,17 @@
     }[ch]));
   }
 
+  function hasValue(value) {
+    return value !== undefined && value !== null && String(value).trim() !== '';
+  }
+
   function valueOrDash(value) {
     const text = String(value ?? '').trim();
     return text ? text : '—';
+  }
+
+  function joinParts(parts) {
+    return parts.map(part => String(part ?? '').trim()).filter(Boolean).join(' · ');
   }
 
   function score(match) {
@@ -49,8 +89,9 @@
   }
 
   function fullDate(date) {
-    const d = new Date(`${date}T12:00:00`);
-    if (!Number.isFinite(d.getTime())) return date;
+    const text = String(date ?? '');
+    const d = new Date(`${text}T12:00:00`);
+    if (!Number.isFinite(d.getTime())) return text;
     return new Intl.DateTimeFormat('pl-PL', {
       day: 'numeric',
       month: 'long',
@@ -58,15 +99,21 @@
     }).format(d);
   }
 
-  function allMatches(results) {
-    return [
-      ...(results.groupA || []),
-      ...(results.groupB || []),
-      ...(results.quarterFinals || []),
-      ...(results.semiFinals || []),
-      ...(results.thirdPlaceMatch || []),
-      ...(results.final || []),
-    ];
+  function groupTitle(name) {
+    const text = String(name ?? '');
+    return /^grupa/i.test(text) ? text : `Grupa ${text}`;
+  }
+
+  function sectionsFor(year) {
+    return sections.filter(([id]) => id !== 'report' || Number(year) === REPORT_YEAR);
+  }
+
+  // Pusty stan: w v2 komunikat „Brak danych”; w v1 zostaje dotychczasowy markup.
+  function orEmpty(ed, isEmpty, html) {
+    if (isEmpty && ed.version === 2) {
+      return '<div class="history-empty-lineup">Brak danych</div>';
+    }
+    return html;
   }
 
   function sectionTitle(icon, title, subtitle = '') {
@@ -107,7 +154,7 @@
     const threshold = (header?.offsetHeight || 0) + (nav?.offsetHeight || 0) + 44;
     let active = 'history-summary';
 
-    sections.forEach(([id]) => {
+    sectionsFor(currentYear).forEach(([id]) => {
       const section = $(`history-${id}`);
       if (section && section.getBoundingClientRect().top <= threshold) {
         active = `history-${id}`;
@@ -124,7 +171,7 @@
     window.addEventListener('resize', updateActiveHistorySection);
   }
 
-  function renderEditionPicker(activeYear) {
+  function renderEditionButtons(activeYear) {
     $('history-edition-picker').innerHTML = EDITIONS.map(edition => `
       <button class="history-edition-btn${edition.year === activeYear ? ' active' : ''}"
               type="button"
@@ -132,14 +179,160 @@
         ${esc(edition.label)}
       </button>
     `).join('');
+  }
 
-    $('history-section-nav').innerHTML = sections.map(([id, label]) => `
+  function renderEditionPicker(activeYear) {
+    renderEditionButtons(activeYear);
+
+    $('history-section-nav').innerHTML = sectionsFor(activeYear).map(([id, label]) => `
       <button class="history-section-btn" type="button" data-target="history-${id}" onclick="scrollToHistorySection('history-${id}')">
         <span>${esc(label)}</span>
       </button>
     `).join('');
     setActiveHistorySection('history-summary');
   }
+
+  // ---------- Normalizacja danych (v1 i v2) do jednego modelu ----------
+
+  function normalizeMatch(match, version) {
+    const copy = { ...match };
+    if (version === 2) {
+      copy.penalties = match.penalties === 'TAK' || (hasValue(match.penalties1) && hasValue(match.penalties2))
+        ? 'TAK'
+        : '';
+    }
+    return copy;
+  }
+
+  function stageFirstMatch(knockout, stage) {
+    const found = knockout.find(item => item.stage === stage);
+    return found?.matches[0] || null;
+  }
+
+  function normalize(data) {
+    const rawVersion = data?.schemaVersion ?? 1;
+    const version = Number(rawVersion);
+    if (version !== 1 && version !== 2) {
+      throw new Error(`Nieobsługiwana wersja danych: ${rawVersion}`);
+    }
+
+    const parsed = data?.parsed || {};
+    const results = parsed.results || {};
+    const summaryIn = data?.summary || {};
+    const edition = data?.edition || {};
+    const toList = value => (Array.isArray(value) ? value : []);
+    const matches = list => toList(list).map(match => normalizeMatch(match, version));
+
+    let groups;
+    let knockout;
+    let ranking;
+    let scorers;
+    let lineups;
+    let podium;
+
+    if (version === 1) {
+      groups = [
+        { name: 'Grupa A', matches: matches(results.groupA), standings: toList(results.standingsA) },
+        { name: 'Grupa B', matches: matches(results.groupB), standings: toList(results.standingsB) },
+      ];
+      knockout = [
+        { stage: 'QF', label: V1_KNOCKOUT_STAGES[0][1], matches: matches(results.quarterFinals) },
+        { stage: 'SF', label: V1_KNOCKOUT_STAGES[1][1], matches: matches(results.semiFinals) },
+        { stage: 'THIRD', label: V1_KNOCKOUT_STAGES[2][1], matches: matches(results.thirdPlaceMatch) },
+        { stage: 'FINAL', label: V1_KNOCKOUT_STAGES[3][1], matches: matches(results.final) },
+      ];
+      ranking = toList(results.generalRanking).map(item => ({
+        place: item?.place,
+        team: item?.team,
+        label: '',
+      }));
+      scorers = toList(parsed.scorers).map(player => ({
+        position: player?.position,
+        name: player?.name,
+        team: player?.team,
+        total: player?.totalGoals,
+        byStage: {
+          GROUP: player?.groupGoals,
+          QF: player?.quarterFinalGoals,
+          SF: player?.semiFinalGoals,
+          FINAL: player?.finalOrThirdPlaceGoals,
+        },
+      }));
+      lineups = toList(parsed.lineups).map(team => ({
+        name: team?.name,
+        players: toList(team?.players).map(player => ({
+          lp: player?.lp,
+          name: player?.name || `${player?.firstName} ${player?.lastName}`,
+          goals: player?.goals,
+        })),
+      }));
+      podium = [ranking[0]?.team, ranking[1]?.team, ranking[2]?.team];
+    } else {
+      groups = toList(parsed.groups).map(group => ({
+        name: String(group?.name ?? ''),
+        matches: matches(group?.matches),
+        standings: toList(group?.standings),
+      }));
+      knockout = toList(parsed.knockout).map(stage => ({
+        stage: String(stage?.stage ?? ''),
+        label: String(stage?.label ?? stage?.stage ?? ''),
+        matches: matches(stage?.matches),
+      }));
+      ranking = toList(parsed.generalRanking).map(item => ({
+        place: item?.place,
+        team: item?.team,
+        label: item?.label,
+      }));
+      scorers = toList(parsed.scorers).map(player => ({
+        position: player?.position,
+        name: player?.name,
+        team: player?.team,
+        total: player?.total,
+        byStage: player?.byStage || {},
+      }));
+      lineups = toList(parsed.lineups).map(team => ({
+        name: team?.name,
+        players: toList(team?.players).map((player, index) => ({
+          lp: index + 1,
+          name: player?.name,
+          goals: player?.goals,
+        })),
+      }));
+      podium = [summaryIn.champion, summaryIn.runnerUp, summaryIn.thirdPlace];
+    }
+
+    return {
+      version,
+      edition: {
+        year: Number(edition.year),
+        name: edition.name,
+        date: edition.date,
+        location: edition.location,
+      },
+      summary: {
+        teamCount: summaryIn.teamCount,
+        matchCount: summaryIn.matchCount,
+        goalCount: summaryIn.goalCount,
+        champion: summaryIn.champion,
+        runnerUp: summaryIn.runnerUp,
+        thirdPlace: summaryIn.thirdPlace,
+        topScorer: summaryIn.topScorer || null,
+      },
+      podium,
+      ranking,
+      groups,
+      knockout,
+      placements: {
+        final: stageFirstMatch(knockout, 'FINAL'),
+        third: stageFirstMatch(knockout, 'THIRD'),
+      },
+      scorers,
+      teams: toList(parsed.teams).map(team => ({ position: team?.position, name: team?.name })),
+      lineups,
+    };
+  }
+
+  // ---------- Renderery ----------
 
   function podiumItem(place, team) {
     const medals = ['🥇', '🥈', '🥉'];
@@ -151,20 +344,18 @@
       </div>`;
   }
 
-  function renderSummary(data) {
-    const ranking = data.parsed.results.generalRanking || [];
-    const podium = [ranking[1], ranking[0], ranking[2]];
-    const final = data.parsed.results.final?.[0];
-    const third = data.parsed.results.thirdPlaceMatch?.[0];
-    const topScorer = data.summary.topScorer || {};
+  function renderSummary(ed) {
+    const topScorer = ed.summary.topScorer || {};
+    const podium = [ed.podium[1], ed.podium[0], ed.podium[2]];
+    const { final, third } = ed.placements;
 
     return `
       <section class="history-section" id="history-summary">
-        ${sectionTitle('🏆', 'Podsumowanie', `${fullDate(data.edition.date)} · ${data.edition.location}`)}
+        ${sectionTitle('🏆', 'Podsumowanie', joinParts([fullDate(ed.edition.date), ed.edition.location]))}
         <div class="history-stat-grid">
-          <div class="history-stat"><strong>${esc(data.summary.teamCount)}</strong><span>drużyn</span></div>
-          <div class="history-stat"><strong>${esc(data.summary.matchCount)}</strong><span>meczów</span></div>
-          <div class="history-stat"><strong>${esc(data.summary.goalCount)}</strong><span>bramki</span></div>
+          <div class="history-stat"><strong>${esc(ed.summary.teamCount)}</strong><span>drużyn</span></div>
+          <div class="history-stat"><strong>${esc(ed.summary.matchCount)}</strong><span>meczów</span></div>
+          <div class="history-stat"><strong>${esc(ed.summary.goalCount)}</strong><span>bramki</span></div>
           <div class="history-stat"><strong>${esc(topScorer.goals || '—')}</strong><span>goli króla strzelców</span></div>
         </div>
 
@@ -172,7 +363,7 @@
           <div>
             <div class="round-title">Podium</div>
             <div class="podium history-podium">
-              ${podium.map((item, index) => podiumItem(index === 0 ? 2 : index === 1 ? 1 : 3, item?.team)).join('')}
+              ${podium.map((team, index) => podiumItem(index === 0 ? 2 : index === 1 ? 1 : 3, team)).join('')}
             </div>
           </div>
 
@@ -208,28 +399,28 @@
       </div>`;
   }
 
-  function renderRanking(data) {
-    const results = data.parsed.results;
-    const rows = (results.generalRanking || []).map(item => `
+  function renderRanking(ed) {
+    const rows = ed.ranking.map(item => `
       <tr>
         <td class="rank">${esc(item.place)}</td>
-        <td>${esc(item.team)}</td>
+        <td>${esc(item.team)}${item.label ? ` <small>${esc(item.label)}</small>` : ''}</td>
       </tr>`).join('');
     const placementMatches = [
-      renderPlacementMatch('Finał', results.final?.[0]),
-      renderPlacementMatch('Mecz o 3. miejsce', results.thirdPlaceMatch?.[0]),
+      renderPlacementMatch('Finał', ed.placements.final),
+      renderPlacementMatch('Mecz o 3. miejsce', ed.placements.third),
     ].join('');
 
     return `
       <section class="history-section" id="history-ranking">
         ${sectionTitle('📋', 'Klasyfikacja generalna')}
         <div class="history-ranking-layout">
+          ${orEmpty(ed, !ed.ranking.length, `
           <div class="history-table-wrap history-rank-card">
             <table class="standings final-rank-table">
               <thead><tr><th>LP</th><th>Drużyna</th></tr></thead>
               <tbody>${rows}</tbody>
             </table>
-          </div>
+          </div>`)}
           <div class="history-details-card history-medal-matches">
             <div class="history-card-title">Mecze medalowe</div>
             <div class="history-placement-grid">${placementMatches}</div>
@@ -267,36 +458,28 @@
       </div>`;
   }
 
-  function renderKnockout(data) {
-    const results = data.parsed.results;
-    const rounds = [
-      ['1/4 finału', results.quarterFinals || []],
-      ['Półfinały', results.semiFinals || []],
-      ['Mecz o 3. miejsce', results.thirdPlaceMatch || []],
-      ['Finał', results.final || []],
-    ];
-
+  function renderKnockout(ed) {
     return `
       <section class="history-section" id="history-knockout">
         ${sectionTitle('🥊', 'Faza pucharowa')}
-        ${rounds.map(([title, matches]) => `
+        ${orEmpty(ed, !ed.knockout.length, ed.knockout.map(stage => `
           <div class="ko-round">
-            <div class="round-title">${esc(title)}</div>
-            <div class="ko-grid history-ko-grid history-ko-grid-${matches.length}">${matches.map(renderKOCard).join('')}</div>
+            <div class="round-title">${esc(stage.label)}</div>
+            ${orEmpty(ed, !stage.matches.length, `<div class="ko-grid history-ko-grid history-ko-grid-${stage.matches.length}">${stage.matches.map(match => renderKOCard(match)).join('')}</div>`)}
           </div>
-        `).join('')}
+        `).join(''))}
       </section>`;
   }
 
-  function renderStandingsTable(standings) {
-    return `
+  function renderStandingsTable(ed, standings) {
+    return orEmpty(ed, !standings.length, `
       <div class="history-table-wrap">
         <table class="standings">
           <thead>
             <tr><th>LP</th><th>Drużyna</th><th>M</th><th>PKT</th><th>Bilans</th><th>G+</th></tr>
           </thead>
           <tbody>
-            ${(standings || []).map(row => `
+            ${standings.map(row => `
               <tr>
                 <td class="rank">${esc(row.position)}</td>
                 <td>${esc(row.team)}</td>
@@ -307,13 +490,13 @@
               </tr>`).join('')}
           </tbody>
         </table>
-      </div>`;
+      </div>`);
   }
 
-  function renderMatchRows(matches) {
-    return `
+  function renderMatchRows(ed, matches) {
+    return orEmpty(ed, !matches.length, `
       <div class="history-match-list">
-        ${(matches || []).map(match => `
+        ${matches.map(match => `
           <div class="history-match-card${isPlayed(match) ? ' played' : ''}">
             <div class="history-match-meta">
               <span>${esc(match.time || '')}${match.label ? ` · ${esc(match.label)}` : ''}</span>
@@ -330,57 +513,59 @@
             </div>
             <div class="history-match-points">Punkty: ${esc(valueOrDash(match.points1))} / ${esc(valueOrDash(match.points2))}</div>
           </div>`).join('')}
-      </div>`;
+      </div>`);
   }
 
-  function renderGroups(data) {
-    const results = data.parsed.results;
+  function renderGroups(ed) {
     return `
       <section class="history-section" id="history-groups">
         ${sectionTitle('📊', 'Tabele grup')}
+        ${orEmpty(ed, !ed.groups.length, `
         <div class="history-group-grid">
+          ${ed.groups.map(group => `
           <div class="history-group">
-            <div class="round-title">Grupa A</div>
-            ${renderStandingsTable(results.standingsA)}
-          </div>
-          <div class="history-group">
-            <div class="round-title">Grupa B</div>
-            ${renderStandingsTable(results.standingsB)}
-          </div>
-        </div>
+            <div class="round-title">${esc(groupTitle(group.name))}</div>
+            ${renderStandingsTable(ed, group.standings)}
+          </div>`).join('')}
+        </div>`)}
       </section>`;
   }
 
-  function renderGroupSchedule(data) {
-    const results = data.parsed.results;
+  function renderGroupSchedule(ed) {
     return `
       <section class="history-section" id="history-schedule">
         ${sectionTitle('📅', 'Terminarz grupowy', 'Wyniki meczów fazy grupowej')}
+        ${orEmpty(ed, !ed.groups.length, `
         <div class="history-group-grid history-schedule-grid">
+          ${ed.groups.map(group => `
           <div class="history-group history-schedule-card">
-            <div class="round-title">Grupa A</div>
-            ${renderMatchRows(results.groupA)}
-          </div>
-          <div class="history-group history-schedule-card">
-            <div class="round-title">Grupa B</div>
-            ${renderMatchRows(results.groupB)}
-          </div>
-        </div>
+            <div class="round-title">${esc(groupTitle(group.name))}</div>
+            ${renderMatchRows(ed, group.matches)}
+          </div>`).join('')}
+        </div>`)}
       </section>`;
   }
 
-  function renderScorers(data) {
-    const scorers = data.parsed.scorers || [];
-    const rows = scorers.slice(0, 10).map(player => `
+  function hasGoals(value) {
+    return hasValue(value) && Number(value) > 0;
+  }
+
+  // v1: stałe kolumny jak dotąd. v2: tylko etapy, w których wyświetlani zawodnicy mają bramki.
+  function scorerColumns(ed, rows) {
+    if (ed.version === 1) return V1_SCORER_COLUMNS;
+    return V2_SCORER_STAGES.filter(([key]) => rows.some(row => hasGoals(row.byStage?.[key])));
+  }
+
+  function renderScorers(ed) {
+    const rows = ed.scorers.slice(0, 10);
+    const columns = scorerColumns(ed, rows);
+    const tableRows = rows.map(player => `
       <tr>
         <td class="rank">${esc(player.position)}</td>
         <td class="scorer-name-cell"><div class="team">${esc(player.name)}</div></td>
         <td class="scorer-team-cell"><div class="team">${esc(player.team)}</div></td>
-        <td>${esc(valueOrDash(player.groupGoals))}</td>
-        <td>${esc(valueOrDash(player.quarterFinalGoals))}</td>
-        <td>${esc(valueOrDash(player.semiFinalGoals))}</td>
-        <td>${esc(valueOrDash(player.finalOrThirdPlaceGoals))}</td>
-        <td class="pts-val">${esc(valueOrDash(player.totalGoals))}</td>
+        ${columns.map(([key]) => `<td>${esc(valueOrDash(player.byStage?.[key]))}</td>`).join('')}
+        <td class="pts-val">${esc(valueOrDash(player.total))}</td>
       </tr>`).join('');
 
     return `
@@ -388,26 +573,27 @@
         ${sectionTitle('👑', 'Klasyfikacja strzelców', 'Top 10 zawodników turnieju')}
         <div class="history-scorer-card">
           <div class="card-header">👑 Top 10 strzelców</div>
+          ${orEmpty(ed, !rows.length, `
           <div class="scorer-table-wrap expanded">
             <table class="standings scorer-table">
               <thead>
                 <tr>
-                  <th>LP</th><th>Zawodnik</th><th>Drużyna</th><th>Grupa</th><th>1/4</th><th>1/2</th><th>F/o3</th><th>Razem</th>
+                  <th>LP</th><th>Zawodnik</th><th>Drużyna</th>${columns.map(([, label]) => `<th>${esc(label)}</th>`).join('')}<th>Razem</th>
                 </tr>
               </thead>
-              <tbody>${rows}</tbody>
+              <tbody>${tableRows}</tbody>
             </table>
-          </div>
+          </div>`)}
         </div>
       </section>`;
   }
 
-  function renderLineupTable(lineup) {
+  function renderLineupTable(ed, lineup) {
     if (!lineup) {
       return '<div class="history-empty-lineup">Brak zapisanego składu.</div>';
     }
 
-    return `
+    return orEmpty(ed, !lineup.players.length, `
       <div class="lineup-table-wrap">
         <table class="lineup-table">
           <thead><tr><th>LP</th><th>Zawodnik</th><th>Gole</th></tr></thead>
@@ -415,22 +601,22 @@
             ${lineup.players.map(player => `
               <tr>
                 <td>${esc(player.lp)}</td>
-                <td>${esc(player.name || `${player.firstName} ${player.lastName}`)}</td>
+                <td>${esc(player.name)}</td>
                 <td>${esc(valueOrDash(player.goals))}</td>
               </tr>`).join('')}
           </tbody>
         </table>
-      </div>`;
+      </div>`);
   }
 
-  function renderTeams(data) {
-    const teams = data.parsed.teams || [];
-    const lineupsByTeam = new Map((data.parsed.lineups || []).map(team => [team.name, team]));
+  function renderTeams(ed) {
+    const lineupsByTeam = new Map(ed.lineups.map(team => [team.name, team]));
     return `
       <section class="history-section" id="history-teams">
         ${sectionTitle('📋', 'Drużyny', 'Kliknij drużynę, żeby zobaczyć skład meczowy')}
+        ${orEmpty(ed, !ed.teams.length, `
         <div class="history-team-grid">
-          ${teams.map(team => {
+          ${ed.teams.map(team => {
             const pos = Number.parseInt(team.position, 10);
             const reserve = Number.isFinite(pos) && pos > 12;
             const lineup = lineupsByTeam.get(team.name);
@@ -441,10 +627,10 @@
                   <strong>${esc(team.name)}</strong>
                   <small>${lineup ? `${lineup.players.length} zawodników · pokaż skład` : 'pokaż skład'}</small>
                 </summary>
-                ${renderLineupTable(lineup)}
+                ${renderLineupTable(ed, lineup)}
               </details>`;
           }).join('')}
-        </div>
+        </div>`)}
       </section>`;
   }
 
@@ -462,25 +648,26 @@
       </section>`;
   }
 
-  function renderEdition(data) {
+  function renderEdition(ed) {
     const content = $('history-content');
-    const all = allMatches(data.parsed.results);
+    const matchCount = ed.groups.reduce((sum, group) => sum + group.matches.length, 0)
+      + ed.knockout.reduce((sum, stage) => sum + stage.matches.length, 0);
 
     $('history-edition-meta').innerHTML = `
-      <strong>${esc(data.edition.name)}</strong>
-      <span>${fullDate(data.edition.date)} · ${esc(data.edition.location)}</span>
-      <span>${all.length} meczów · ${esc(data.summary.goalCount)} bramki · zwycięzca: ${esc(data.summary.champion)}</span>
+      <strong>${esc(ed.edition.name)}</strong>
+      <span>${esc(joinParts([fullDate(ed.edition.date), ed.edition.location]))}</span>
+      <span>${matchCount} meczów · ${esc(ed.summary.goalCount)} bramki · zwycięzca: ${esc(ed.summary.champion)}</span>
     `;
 
     content.innerHTML = [
-      renderSummary(data),
-      renderRanking(data),
-      renderKnockout(data),
-      renderGroups(data),
-      renderGroupSchedule(data),
-      renderScorers(data),
-      renderTeams(data),
-      renderReport(),
+      renderSummary(ed),
+      renderRanking(ed),
+      renderKnockout(ed),
+      renderGroups(ed),
+      renderGroupSchedule(ed),
+      renderScorers(ed),
+      renderTeams(ed),
+      ed.edition.year === REPORT_YEAR ? renderReport() : '',
     ].join('');
 
     attachScrollSpy();
@@ -501,7 +688,9 @@
   }
 
   async function loadHistoryEdition(year) {
-    const edition = EDITIONS.find(item => item.year === Number(year)) || EDITIONS[0];
+    const seq = ++loadSeq;
+    const edition = EDITIONS.find(item => item.year === Number(year)) || EDITIONS.find(item => !item.dynamic);
+    currentYear = edition.year;
     renderEditionPicker(edition.year);
     $('history-content').innerHTML = '<div class="loading">⏳ Ładowanie danych edycji...</div>';
     $('history-edition-meta').textContent = 'Ładowanie archiwum...';
@@ -510,8 +699,10 @@
       const res = await fetch(edition.url, { cache: 'no-store' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      renderEdition(data);
+      if (seq !== loadSeq) return;
+      renderEdition(normalize(data));
     } catch (err) {
+      if (seq !== loadSeq) return;
       $('history-content').innerHTML = `
         <div class="history-error">
           Nie udało się wczytać danych edycji. Spróbuj odświeżyć stronę.
@@ -521,7 +712,39 @@
     }
   }
 
+  // Lista edycji z archiwum turnieju; błąd lub brak listy = zostaje tylko edycja statyczna.
+  async function loadArchiveEditions() {
+    try {
+      const res = await fetch(ARCHIVE_LIST_URL, { cache: 'no-store' });
+      if (!res.ok) return;
+      const body = await res.json();
+      const list = Array.isArray(body?.editions) ? body.editions : [];
+      let added = false;
+
+      list.forEach(item => {
+        const year = Number(item?.year);
+        if (!Number.isInteger(year) || year <= 0) return;
+        if (EDITIONS.some(edition => edition.year === year)) return;
+        const name = String(item?.name ?? '').trim();
+        EDITIONS.push({
+          year,
+          label: name ? `${year} · ${name}` : String(year),
+          url: `/push-api/t/archive/${year}`,
+          dynamic: true,
+        });
+        added = true;
+      });
+
+      if (!added) return;
+      EDITIONS.sort((a, b) => a.year - b.year);
+      renderEditionButtons(currentYear);
+    } catch {
+      // Brak archiwum dynamicznego: ignorujemy.
+    }
+  }
+
   window.loadHistoryEdition = loadHistoryEdition;
   if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
   loadHistoryEdition(2026);
+  loadArchiveEditions();
 })();

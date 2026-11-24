@@ -18,6 +18,7 @@ COPY server.js worker.js ./
 COPY app ./app
 COPY auth ./auth
 COPY db ./db
+COPY export ./export
 COPY notify ./notify
 COPY print ./print
 COPY routes ./routes

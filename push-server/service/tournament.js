@@ -367,10 +367,45 @@ function createTournamentService({ db, repos, now = () => nowLocal(), hooks = {}
     return { state, etag };
   }
 
+  // ── archiwizacja ──────────────────────────────────────────────────────
+  /** Archiwizuje aktywny turniej po zatwierdzeniu finału: buduje archiwum (bez danych osobowych) i blokuje edycję. */
+  function archiveTournament(tournamentId, userId) {
+    const t = mustTournament(tournamentId);
+    if (t.status !== 'ACTIVE') throw new DomainError('CONFLICT', 'Archiwizować można tylko aktywny turniej');
+    const all = matches.listMatches(tournamentId);
+    const fin = all.find((m) => m.stage === 'FINAL');
+    if (!fin || !fin.approved) throw invalid('Najpierw zatwierdź wynik finału');
+    const { buildArchive } = require('../export/archive');
+    const nameOf = teamNameMap(tournamentId);
+    const mainTeams = teams.listTeams(tournamentId, t.settings.teamLimit).filter((x) => !x.isReserve);
+    const results = {};
+    for (const m of all.filter((x) => x.approved)) results[m.code] = { players: matches.getResult(m.id).players.map((p) => ({ playerId: p.playerId, goals: p.goals })) };
+    const input = {
+      generatedAt: new Date().toISOString(),
+      tournament: { year: t.year, name: t.name, eventDate: t.eventDate, location: t.settings.location || '' },
+      groups: groups.getGroups(tournamentId).map((g) => {
+        const st = groupStandings(tournamentId, g, nameOf, t.settings);
+        return { name: g.name, standings: st.rows.map((r) => ({ position: r.position, teamId: r.teamId, teamName: r.teamName, played: r.played,
+          wins: r.wins, draws: r.draws, losses: r.losses, gf: r.gf, ga: r.ga, gd: r.gd, points: r.points })) };
+      }),
+      teams: mainTeams.map((x) => ({ id: x.id, name: x.name })),
+      players: mainTeams.flatMap((x) => teams.listPlayers(x.id).map((p) => ({ id: p.id, teamId: x.id, name: p.name }))),
+      matches: all.map((m) => ({ code: m.code, stage: m.stage, groupName: m.groupName, start: m.start, durationMin: m.durationMin,
+        team1Id: m.team1Id, team2Id: m.team2Id, team1Name: m.team1Name, team2Name: m.team2Name, goals1: m.goals1, goals2: m.goals2,
+        pen1: m.pen1, pen2: m.pen2, winnerId: m.winnerId, approved: m.approved })),
+      results,
+      scorers: matches.topScorers(tournamentId),
+    };
+    const archive = buildArchive(input);
+    tournaments.archive(tournamentId, archive);
+    audit(db, { userId, action: 'TOURNAMENT_ARCHIVE', entity: 'tournament', entityId: tournamentId, newValue: archive.summary });
+    return archive;
+  }
+
   return {
     createFromWizard, updateSettings, checklist, generateSchedule, shiftSchedule,
     qualified, knockoutPairs, knockoutPreview, confirmKnockout, refreshKnockout,
-    standings, setStandingsOverride, approveResult, publicState, matchState, nowLocal,
+    standings, setStandingsOverride, approveResult, archiveTournament, publicState, matchState, nowLocal,
   };
 }
 
