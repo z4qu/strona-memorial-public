@@ -1,6 +1,6 @@
 /**
  * admin/views/settings.js — widok „Ustawienia” turnieju.
- * Karty: Turniej, Punktacja, Struktura, Czas, Zapisy i składy.
+ * Karty: Turniej, Struktura, Czas, Zapisy i składy.
  * Zapis: PUT /admin/tournaments/:tid/settings (tylko zmienione pola) i/lub PUT …/info.
  */
 (function () {
