@@ -114,7 +114,7 @@
   function openWizard() {
     const draft = {
       name: '', year: THIS_YEAR + 1, eventDate: '', startTime: '09:00',
-      teamsCount: 8, groupsCount: 2, pointsWin: 3, pointsDraw: 1, pointsLoss: 0, maxPlayers: 12, teamLimit: 8,
+      teamsCount: 8, groupsCount: 2, maxPlayers: 12, teamLimit: 8,
       teamLimitTouched: false, thirdPlaceMatch: true,
       combinations: [], validationErrors: [], comboIndex: null,
       advancePerGroup: 0, koSize: 0,
@@ -184,9 +184,6 @@
       return Admin.el('div', { class: 'form-grid' },
         field('Liczba drużyn', teams),
         field('Liczba grup', numInput('groupsCount', 1, 16)),
-        field('Punkty za wygraną', numInput('pointsWin', 0, 10)),
-        field('Punkty za remis', numInput('pointsDraw', 0, 10)),
-        field('Punkty za porażkę', numInput('pointsLoss', 0, 10)),
         field('Limit zawodników na drużynę', numInput('maxPlayers', 1, 50)),
         field('Limit miejsc (drużyny na liście głównej)', teamLimit));
     }
@@ -234,7 +231,6 @@
         ['Godzina startu', draft.startTime],
         ['Drużyny', draft.teamsCount],
         ['Grupy', c ? sizesText(c) : '—'],
-        ['Punkty za W / R / P', `${draft.pointsWin} / ${draft.pointsDraw} / ${draft.pointsLoss}`],
         ['Limit zawodników na drużynę', draft.maxPlayers],
         ['Limit miejsc', draft.teamLimit],
         ['Awans z grupy', draft.advancePerGroup],
@@ -285,15 +281,11 @@
       const groups = isInt(draft.groupsCount, 1, 16);
       if (groups == null) return 'Liczba grup: liczba całkowita 1–16.';
       if (groups > teams) return 'Grup nie może być więcej niż drużyn.';
-      const win = isInt(draft.pointsWin, 0, 10);
-      const draw = isInt(draft.pointsDraw, 0, 10);
-      const loss = isInt(draft.pointsLoss, 0, 10);
-      if (win == null || draw == null || loss == null) return 'Punkty: liczby całkowite 0–10.';
       const maxPlayers = isInt(draft.maxPlayers, 1, 50);
       if (maxPlayers == null) return 'Limit zawodników: liczba całkowita 1–50.';
       const teamLimit = isInt(draft.teamLimit, 1, 999);
       if (teamLimit == null) return 'Limit miejsc: liczba całkowita 1–999.';
-      Object.assign(draft, { teamsCount: teams, groupsCount: groups, pointsWin: win, pointsDraw: draw, pointsLoss: loss, maxPlayers, teamLimit });
+      Object.assign(draft, { teamsCount: teams, groupsCount: groups, maxPlayers, teamLimit });
       return null;
     }
 
@@ -334,9 +326,6 @@
         name: draft.name,
         eventDate: draft.eventDate,
         settings: {
-          pointsWin: draft.pointsWin,
-          pointsDraw: draft.pointsDraw,
-          pointsLoss: draft.pointsLoss,
           teamsCount: draft.teamsCount,
           groupsCount: draft.groupsCount,
           advancePerGroup: draft.advancePerGroup,

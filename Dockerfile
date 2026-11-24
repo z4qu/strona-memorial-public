@@ -21,7 +21,7 @@ USER nginx
 COPY --chown=nginx:nginx docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --chown=nginx:nginx docker/security-headers.conf /etc/nginx/security-headers.conf
 
-COPY --chown=nginx:nginx index.html home.html memorial-2026.html memorial-2027.html historia-edycji.html historia-edycji.js styles.css nav.js sw.js manifest.json /usr/share/nginx/html/
+COPY --chown=nginx:nginx index.html home.html memorial-2026.html turniej.html historia-edycji.html historia-edycji.js styles.css nav.js sw.js manifest.json /usr/share/nginx/html/
 COPY --chown=nginx:nginx assets /usr/share/nginx/html/assets
 COPY --chown=nginx:nginx admin /usr/share/nginx/html/admin
 

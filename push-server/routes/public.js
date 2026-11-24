@@ -48,7 +48,7 @@ function createPublicRouter(ctx) {
       res.status(404).json({ error: 'Brak aktywnego turnieju' });
       return undefined;
     }
-    return { teams: repos.teams.listPublicTeams(active.id, active.settings.teamLimit) };
+    return { teamLimit: active.settings.teamLimit, teams: repos.teams.listPublicTeams(active.id, active.settings.teamLimit) };
   }));
 
   router.get('/archive', handle(() => ({ editions: repos.tournaments.listArchive() })));

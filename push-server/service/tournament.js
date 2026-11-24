@@ -347,6 +347,7 @@ function createTournamentService({ db, repos, now = () => nowLocal(), hooks = {}
     const all = matches.listMatches(tournamentId);
     const state = {
       tournament: { id: t.id, year: t.year, name: t.name, eventDate: t.eventDate, status: t.status },
+      location: t.settings.location || '',
       settings: { pointsWin: t.settings.pointsWin, pointsDraw: t.settings.pointsDraw, pointsLoss: t.settings.pointsLoss,
         thirdPlaceMatch: t.settings.thirdPlaceMatch, advancePerGroup: t.settings.advancePerGroup, koSize: t.settings.koSize },
       groups: groups.getGroups(tournamentId).map((g) => {

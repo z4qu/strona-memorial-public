@@ -13,9 +13,6 @@
 
   // pola liczbowe: etykieta i minimalna wartość (zgodnie z push-server/db/settings.js)
   const INT_FIELDS = {
-    pointsWin: ['Punkty za wygraną', 0],
-    pointsDraw: ['Punkty za remis', 0],
-    pointsLoss: ['Punkty za przegraną', 0],
     teamsCount: ['Liczba drużyn', 1],
     groupsCount: ['Liczba grup', 1],
     advancePerGroup: ['Awans z grupy (drużyn)', 1],
@@ -213,9 +210,6 @@
           field('Miejsce turnieju', named('location', { type: 'text', maxlength: 120 }, s.location, offAll)),
         ));
 
-      const punktacja = card('Punktacja',
-        grid(intField('pointsWin'), intField('pointsDraw'), intField('pointsLoss')));
-
       const structHint = structLocked ? Admin.el('p', { class: 'muted' }, LOCK_HINT) : null;
       const struktura = card('Struktura',
         structHint,
@@ -242,7 +236,7 @@
         grid(intField('teamLimit'), intField('maxPlayers')));
 
       const form = Admin.el('form', { novalidate: true, onsubmit: (e) => { e.preventDefault(); if (!readOnly) save(); } },
-        Admin.el('div', { class: 'grid two' }, turniej, punktacja, struktura, czas, zapisy),
+        Admin.el('div', { class: 'grid two' }, turniej, struktura, czas, zapisy),
         readOnly ? null : Admin.el('div', { class: 'row end' }, saveBtn));
 
       Admin.clear(container);
