@@ -12,6 +12,17 @@ function makeActive(t, settings = { teamLimit: 2 }) {
   return id;
 }
 
+test('/state: ogłoszenia w odpowiedzi, bez pól spoza {text,url}', async () => {
+  const t = await startTestApp();
+  try {
+    const tid = makeActive(t);
+    t.repos.tournaments.updateSettings(tid, { announcements: [{ text: 'Ogłoszenie', url: 'https://example.pl' }, { text: 'Bez linku' }] });
+    const r = await t.call('/t/state', { auth: false });
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.json.announcements, [{ text: 'Ogłoszenie', url: 'https://example.pl' }, { text: 'Bez linku', url: '' }]);
+  } finally { t.close(); }
+});
+
 test('/state: brak aktywnego turnieju → 404', async () => {
   const t = await startTestApp();
   try {

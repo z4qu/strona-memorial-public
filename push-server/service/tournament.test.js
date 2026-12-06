@@ -160,6 +160,13 @@ test('stan publiczny: bez danych osobowych, stany meczów z zegara, ETag stabiln
   assert.equal(service.publicState(tid).state.matches.find((m) => m.code === 'A-1').state, 'approved');
 });
 
+test('stan publiczny: ogłoszenia z ustawień trafiają do state.announcements', () => {
+  const { service, tid, repos } = setup();
+  assert.deepEqual(service.publicState(tid).state.announcements, []);
+  repos.tournaments.updateSettings(tid, { announcements: [{ text: 'Zapisy otwarte' }, { text: 'Wyniki', url: 'https://example.pl/w' }] });
+  assert.deepEqual(service.publicState(tid).state.announcements, [{ text: 'Zapisy otwarte', url: '' }, { text: 'Wyniki', url: 'https://example.pl/w' }]);
+});
+
 test('przesuwanie: tylko mecze grupy od wskazanego; zmiana struktury po terminarzu zablokowana', () => {
   const ctx = setup();
   const { service, repos, tid } = ctx;

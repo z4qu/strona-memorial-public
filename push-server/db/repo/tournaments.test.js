@@ -106,6 +106,42 @@ describe('updateSettings', () => {
     assert.equal(repo.get(t.id).settings.matchMinutes, DEFAULTS.matchMinutes);
   });
 
+  test('ogłoszenia: poprawna lista zapisuje się jako JSON i wraca z odczytu', () => {
+    const { repo } = setup();
+    const t = repo.create({ year: 2027, name: 'X' });
+    assert.deepEqual(t.settings.announcements, []);
+    const list = [{ text: '  Zapisy otwarte  ' }, { text: 'Wyniki na żywo', url: 'https://example.pl/wyniki' }, { text: 'Puste url', url: '' }];
+    const u = repo.updateSettings(t.id, { announcements: list });
+    assert.deepEqual(u.settings.announcements, [{ text: 'Zapisy otwarte' }, { text: 'Wyniki na żywo', url: 'https://example.pl/wyniki' }, { text: 'Puste url' }]);
+    assert.deepEqual(repo.get(t.id).settings.announcements, u.settings.announcements);
+    const raw = repo.get(t.id);
+    assert.deepEqual(JSON.parse(JSON.stringify(raw.settings)).announcements, u.settings.announcements);
+  });
+
+  test('ogłoszenia: błędy walidacji => INVALID', () => {
+    const { repo } = setup();
+    const t = repo.create({ year: 2027, name: 'X' });
+    const bad = (announcements) => assert.throws(() => repo.updateSettings(t.id, { announcements }), expectCode('INVALID'));
+    bad('nie-lista');
+    bad([{ text: '' }]);
+    bad([{ text: '   ' }]);
+    bad([{ text: 'a'.repeat(201) }]);
+    bad([{ text: 'Ok', url: 'http://example.pl' }]);
+    bad([{ text: 'Ok', url: 'javascript:alert(1)' }]);
+    bad([{ text: 'Ok', url: 'https://' + 'a'.repeat(300) }]);
+    bad([{ text: 'Ok', url: 42 }]);
+    bad([null]);
+    bad(Array.from({ length: 11 }, (_, i) => ({ text: 'p' + i })));
+    assert.deepEqual(repo.get(t.id).settings.announcements, []);
+  });
+
+  test('ogłoszenia: dokładnie 10 pozycji i 200 znaków przechodzi', () => {
+    const { repo } = setup();
+    const t = repo.create({ year: 2027, name: 'X' });
+    const list = Array.from({ length: 10 }, (_, i) => ({ text: i === 0 ? 'a'.repeat(200) : 'p' + i }));
+    assert.equal(repo.updateSettings(t.id, { announcements: list }).settings.announcements.length, 10);
+  });
+
   test('zarchiwizowany turniej => CONFLICT', () => {
     const { repo } = setup();
     const t = makeActiveAndArchived(repo, 2026, 'Stary');

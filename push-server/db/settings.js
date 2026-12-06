@@ -19,10 +19,36 @@ const DEFAULTS = Object.freeze({
   teamLimit: 12,
   pitchCount: 2,
   location: 'Boisko KS Wicher Gwiździny',   // miejsce turnieju (archiwum, strona)
+  announcements: [],                        // ogłoszenia na stronie: [{ text, url? }], maks. 10
 });
+
+const MAX_ANNOUNCEMENTS = 10;
 
 const INT_KEYS = ['pointsWin', 'pointsDraw', 'pointsLoss', 'teamsCount', 'groupsCount', 'advancePerGroup', 'koSize',
   'matchMinutes', 'koMatchMinutes', 'finalMinutes', 'breakMinutes', 'maxPlayers', 'teamLimit', 'pitchCount'];
+
+/** Sprawdza listę ogłoszeń; zwraca { error } albo { value } (oczyszczone pola text/url). */
+function validateAnnouncements(v) {
+  if (!Array.isArray(v)) return { error: 'announcements musi być listą' };
+  if (v.length > MAX_ANNOUNCEMENTS) return { error: `announcements: maksymalnie ${MAX_ANNOUNCEMENTS} ogłoszeń` };
+  const value = [];
+  for (let i = 0; i < v.length; i++) {
+    const a = v[i];
+    if (!a || typeof a !== 'object' || Array.isArray(a)) return { error: `Ogłoszenie ${i + 1}: nieprawidłowy format` };
+    const text = typeof a.text === 'string' ? a.text.trim() : '';
+    if (text.length < 1 || text.length > 200) return { error: `Ogłoszenie ${i + 1}: tekst musi mieć od 1 do 200 znaków` };
+    const url = a.url === undefined || a.url === null ? '' : a.url;
+    if (typeof url !== 'string') return { error: `Ogłoszenie ${i + 1}: link musi być tekstem` };
+    if (url !== '') {
+      if (url.length > 300) return { error: `Ogłoszenie ${i + 1}: link może mieć do 300 znaków` };
+      let ok = false;
+      if (url.startsWith('https://')) { try { ok = new URL(url).protocol === 'https:'; } catch (_) { ok = false; } }
+      if (!ok) return { error: `Ogłoszenie ${i + 1}: link musi zaczynać się od https://` };
+    }
+    value.push(url ? { text, url } : { text });
+  }
+  return { value };
+}
 
 /** Parsuje JSON z bazy i dopełnia domyślnymi wartościami. */
 function parseSettings(json) {
@@ -44,6 +70,9 @@ function mergeSettings(current, patch) {
       if (typeof v !== 'string' || v.length > 120) errors.push('location musi być tekstem do 120 znaków'); else next[k] = v.trim();
     } else if (k === 'thirdPlaceMatch') {
       if (typeof v !== 'boolean') errors.push('thirdPlaceMatch musi być true lub false'); else next[k] = v;
+    } else if (k === 'announcements') {
+      const r = validateAnnouncements(v);
+      if (r.error) errors.push(r.error); else next[k] = r.value;
     } else if (k === 'startTime') {
       if (typeof v !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) errors.push('startTime musi mieć format GG:MM'); else next[k] = v;
     }
@@ -55,4 +84,4 @@ function mergeSettings(current, patch) {
   return { ok: errors.length === 0, errors, value: next };
 }
 
-module.exports = { DEFAULTS, parseSettings, mergeSettings };
+module.exports = { DEFAULTS, MAX_ANNOUNCEMENTS, parseSettings, mergeSettings };

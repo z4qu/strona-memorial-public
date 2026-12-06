@@ -334,7 +334,7 @@
 <button id="help-fab" aria-label="Pomoc" onclick="openHelpModal()">❓</button>
 <div id="team-tooltip" popover="auto"></div>
 
-<script src="/nav.js?v=16.14.11.26"></script>
+<script src="/nav.js?v=16.06.12.26"></script>
 <script>
   const IS_ARCHIVE_2026 = false; // kompatybilność ze wzorcem (tryb archiwum 2026 jest osobną stroną)
   const YEAR = Number((location.pathname.match(/memorial-(\d{4})/) || [])[1]) || new Date().getFullYear();
@@ -501,6 +501,15 @@
     const label  = document.getElementById('live-label');
     const params = new URLSearchParams(window.location.search);
     const isTest = !!params.get('testtime');
+
+    if (IS_ARCHIVE) {
+      dot.style.background = '#64748b';
+      dot.style.animation  = 'none';
+      label.textContent    = 'ARCHIWUM ' + YEAR;
+      const upd = document.getElementById('last-update');
+      if (upd) upd.textContent = '· Dane końcowe';
+      return;
+    }
 
     function toMins(h, m) { return h * 60 + m; }
     const nowMins = toMins(now.getHours(), now.getMinutes());
@@ -2054,6 +2063,26 @@ function isEmptyRow(row) { return !row || row.every(cell => !normalizeCell(cell)
     }));
   }
 
+  /* Ogłoszenia z ustawień turnieju – wstawiane przed kartą PWA, odświeżane przy każdym ładowaniu. */
+  function renderAnnouncements(list) {
+    const holder = document.querySelector('#ogloszenia-section .fb-posts-inner');
+    if (!holder) return;
+    holder.querySelectorAll('[data-gen]').forEach(el => el.remove());
+    const anchor = holder.querySelector('.fb-post-card--pwa') || null;
+    (Array.isArray(list) ? list : []).forEach(item => {
+      const text = String((item && item.text) || '').trim();
+      const url  = String((item && item.url) || '');
+      if (!text) return;
+      const isLink = url.startsWith('https://');
+      const el = document.createElement(isLink ? 'a' : 'div');
+      el.className = 'fb-post-card';
+      el.dataset.gen = '1';
+      if (isLink) { el.href = url; el.target = '_blank'; el.rel = 'noopener noreferrer'; }
+      el.textContent = '📢 ' + text;
+      holder.insertBefore(el, anchor);
+    });
+  }
+
   function setHeader(info) {
     const d = info.eventDate ? new Date(info.eventDate + 'T12:00:00') : null;
     const when = d ? `${d.getDate()} ${MONTHS_PL[d.getMonth()]}` : '';
@@ -2109,6 +2138,7 @@ function isEmptyRow(row) { return !row || row.every(cell => !normalizeCell(cell)
           scorersData = scorersFrom(st.scorers);
           buildScorerGoalsByPlayer(scorersData); renderScorerTop3(scorersData); renderScorerModalTable(scorersData);
           await applyData(fromState(st), { eventDate: st.tournament.eventDate, name: st.tournament.name, location: st.location });
+          renderAnnouncements(st.announcements);
           document.getElementById('last-update').textContent = 'Aktualizacja: ' + new Date().toLocaleTimeString('pl-PL');
           return;
         }
@@ -2121,6 +2151,7 @@ function isEmptyRow(row) { return !row || row.every(cell => !normalizeCell(cell)
       scorersData = scorersFrom(a.parsed?.scorers);
       buildScorerGoalsByPlayer(scorersData); renderScorerTop3(scorersData); renderScorerModalTable(scorersData);
       await applyData(fromArchive(a), { eventDate: a.edition?.date, name: a.edition?.name, location: a.edition?.location });
+      renderAnnouncements(a.edition?.announcements);
       const lbl = document.getElementById('live-label'); if (lbl) lbl.textContent = 'ARCHIWUM ' + YEAR;
       const upd = document.getElementById('last-update'); if (upd) upd.textContent = '· Dane końcowe';
       window._archiveTeams = (a.parsed?.teams || []).map(t => t.name);
@@ -2260,6 +2291,19 @@ function isEmptyRow(row) { return !row || row.every(cell => !normalizeCell(cell)
     updateLiveBadge();
     setInterval(updateLiveBadge, 60_000);
   }
+
+  /* Składy meczowe nie są publikowane – ukryj pozycję w menu nav.js (menu powstaje asynchronicznie, więc z ponowieniem) */
+  function hideLineupsMenu() {
+    document.querySelectorAll('a[onclick*=openLineupsModal]').forEach(a => {
+      const li = a.closest('li');
+      (li || a).style.display = 'none';
+    });
+  }
+  hideLineupsMenu();
+  setTimeout(hideLineupsMenu, 0);
+  setTimeout(hideLineupsMenu, 300);
+  setTimeout(hideLineupsMenu, 1500);
+  window.addEventListener('load', hideLineupsMenu);
 
   /* ── Skracanie nagłówka po przewinięciu (mobile) - po zmniejszeniu zostaje ─── */
   let headerShrunk = false;
