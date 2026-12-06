@@ -6,7 +6,7 @@ Ten wariant uruchamia stronę statyczną w nginx oraz `push-server` jako osobny 
 
 ```bash
 cp push-server/.env.example push-server/.env
-docker compose run --rm push-server npm run generate-keys
+docker compose run --rm push-server node scripts/generate-keys.js
 ```
 
 Wklej wygenerowane wartości `VAPID_PUBLIC_KEY` i `VAPID_PRIVATE_KEY` do `push-server/.env`. Do lokalnego testu ustaw:

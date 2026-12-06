@@ -67,7 +67,7 @@ docker compose up -d --build push-server
 > ⚠️ Zmiana kluczy VAPID unieważnia wszystkie istniejące subskrypcje. Użytkownicy muszą się zapisać ponownie.
 
 ```bash
-docker compose run --rm push-server npm run generate-keys
+docker compose run --rm push-server node scripts/generate-keys.js
 nano push-server/.env
 docker compose down
 docker volume rm strona-memorial_push-data

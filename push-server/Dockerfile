@@ -11,7 +11,9 @@ ENV NODE_ENV=production \
     DATA_DIR=/app/data
 
 COPY package*.json ./
-RUN npm ci --omit=dev && npm cache clean --force && rm -rf /root/.npm
+# npm jest potrzebny tylko do instalacji zależności — z obrazu końcowego usuwamy go (mniejsza powierzchnia ataku)
+RUN npm ci --omit=dev && npm cache clean --force && rm -rf /root/.npm \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 COPY server.js worker.js ./
 # Moduły turnieju 2027 (testy *.test.js są wykluczone przez .dockerignore)
@@ -35,4 +37,4 @@ EXPOSE 3001
 HEALTHCHECK --interval=30s --timeout=3s --start-period=15s --retries=3 \
   CMD wget -q -O /dev/null http://127.0.0.1:3001/vapid-public-key || exit 1
 
-CMD ["npm", "start"]
+CMD ["node", "server.js"]
