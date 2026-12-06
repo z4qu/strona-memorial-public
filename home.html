@@ -18,7 +18,7 @@
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <title>Memoriał im. Bolesława Groszkowskiego</title>
-  <link rel="stylesheet" href="/styles.css?v=16.14.11.26" />
+  <link rel="stylesheet" href="/styles.css?v=16.06.12.28" />
 </head>
 <body class="memorial-home-page">
 
@@ -252,6 +252,40 @@
           art.append(y, st, h, a);
           grid.insertBefore(art, staticCard);
         });
+      }
+
+      // limit widoczności: 3 → po kliknięciu 10 → dalej +10 przy przewijaniu
+      if (grid) {
+        const cards = Array.prototype.slice.call(grid.querySelectorAll('.home-edition-card'))
+          .filter(function (c) { return c.style.display !== 'none'; });
+        let visible = 3;
+        function apply() {
+          cards.forEach(function (c, i) { c.style.display = i < visible ? '' : 'none'; });
+        }
+        apply();
+        if (cards.length > visible) {
+          const more = document.createElement('button');
+          more.type = 'button';
+          more.className = 'memorial-btn memorial-btn-secondary home-editions-more';
+          more.textContent = 'Pokaż więcej edycji (' + (cards.length - visible) + ')';
+          grid.insertAdjacentElement('afterend', more);
+          more.addEventListener('click', function () {
+            visible = 10; apply(); more.remove();
+            if (cards.length <= visible) return;
+            const sentinel = document.createElement('div');
+            sentinel.className = 'home-editions-sentinel';
+            grid.insertAdjacentElement('afterend', sentinel);
+            let armed = false;
+            window.addEventListener('scroll', function () { armed = true; }, { once: true, passive: true });
+            const io = new IntersectionObserver(function (entries) {
+              if (!armed || !entries.some(function (e) { return e.isIntersecting; })) return;
+              visible += 10; apply();
+              if (visible >= cards.length) { io.disconnect(); sentinel.remove(); }
+              else { armed = false; window.addEventListener('scroll', function () { armed = true; }, { once: true, passive: true }); }
+            }, { rootMargin: '0px 0px 120px 0px' });
+            io.observe(sentinel);
+          });
+        }
       }
     }).catch(function () { /* bez danych linki pozostają ukryte */ });
   })();
