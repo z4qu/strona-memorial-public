@@ -38,23 +38,26 @@ Strona: http://localhost:8082, panel: http://localhost:8082/admin/.
 
 ## Produkcja
 
-Wdrożenie robi `deploy.sh` z prywatnego repozytorium danych (leży obok repozytorium kodu):
+Dwa warianty `deploy.sh`:
+
+- **Samo repozytorium kodu** (`./deploy.sh` w katalogu repo): pobiera zmiany z GitHuba (`--ff-only`), buduje obrazy, uruchamia stos, sprawdza stronę i API, sprząta stare obrazy.
+- **Prywatne repozytorium danych** (leży obok repo kodu; używane na produkcji): to samo plus synchronizacja danych i sekretów oraz komenda `backup`.
 
 ```bash
 ./deploy.sh            # pobranie zmian, build, start, test zdrowia strony i API
 ./deploy.sh status     # stan kontenerów
 ./deploy.sh logs push-server
 ./deploy.sh restart
-./deploy.sh backup     # kopia bazy turnieju do ../backups
+./deploy.sh backup     # (wariant prywatny) kopia bazy turnieju do ../backups
 ```
 
-`deploy.sh` nie robi `docker compose down` i nie usuwa wolumenów. Nie uruchamiaj `docker system prune --volumes` na serwerze z innymi aplikacjami.
+Skrypty nie robią `docker compose down` i nie usuwają wolumenów. Nie uruchamiaj `docker system prune --volumes` na serwerze z innymi aplikacjami.
 
-Pierwsze uruchomienie po zmianie wersji: założenie konta admina poleceniem `docker compose exec -it push-server node scripts/create-admin.js` (z katalogu repozytorium kodu, projekt Compose `strona-memorial`).
+Pierwsze uruchomienie: konto admina — `docker compose exec -it push-server node scripts/create-admin.js` (z katalogu repozytorium kodu, projekt Compose `strona-memorial`).
 
 ## Kopie zapasowe
 
-`./deploy.sh backup` zapisuje spójną kopię bazy (SQLite `VACUUM INTO`), zachowuje 14 ostatnich. **Kopia zawiera dane osobowe i hashe haseł adminów** — trzymaj ją poza repozytoriami. Panel pozwala też pobrać kopię (`/admin/backup`) i archiwum edycji bez danych osobowych.
+`./deploy.sh backup` (wariant prywatny) lub `docker compose exec -T push-server node scripts/backup-db.js` zapisuje spójną kopię bazy (SQLite `VACUUM INTO`), zachowuje 14 ostatnich. **Kopia zawiera dane osobowe i hashe haseł adminów** — trzymaj ją poza repozytoriami. Panel pozwala też pobrać kopię (`/admin/backup`) i archiwum edycji bez danych osobowych.
 
 ## Próby i dane demo
 

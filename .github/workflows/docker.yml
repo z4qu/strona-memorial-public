@@ -1,0 +1,39 @@
+name: Obrazy Docker
+
+# Uruchamiany ręcznie: Actions → Obrazy Docker → Run workflow
+on:
+  workflow_dispatch:
+    inputs:
+      skan:
+        description: Skan podatności (trivy, HIGH/CRITICAL)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  obrazy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build obrazu web (bez cache)
+        run: docker build --no-cache --pull -t memorial-web -f Dockerfile .
+      - name: Build obrazu push-server (bez cache)
+        run: docker build --no-cache --pull -t memorial-push push-server
+      - name: Skan trivy — web
+        if: ${{ inputs.skan }}
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: memorial-web
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Skan trivy — push-server
+        if: ${{ inputs.skan }}
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: memorial-push
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"

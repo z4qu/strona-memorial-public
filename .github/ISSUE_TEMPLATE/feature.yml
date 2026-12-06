@@ -1,0 +1,20 @@
+name: Pomysł
+description: Propozycja nowej funkcji lub zmiany
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Jaki problem rozwiązuje
+    validations:
+      required: true
+  - type: textarea
+    id: propozycja
+    attributes:
+      label: Proponowane rozwiązanie
+    validations:
+      required: true
+  - type: textarea
+    id: alternatywy
+    attributes:
+      label: Rozważane alternatywy

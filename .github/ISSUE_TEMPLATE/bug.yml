@@ -1,0 +1,34 @@
+name: Błąd
+description: Coś nie działa tak, jak powinno
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Nie podawaj danych osobowych, haseł ani tokenów. Lukę bezpieczeństwa zgłoś prywatnie (zakładka Security).
+  - type: textarea
+    id: opis
+    attributes:
+      label: Co się dzieje
+      description: Opisz błąd i czego oczekiwałeś(-aś).
+    validations:
+      required: true
+  - type: textarea
+    id: kroki
+    attributes:
+      label: Jak odtworzyć
+      placeholder: "1. Wejdź w …\n2. Kliknij …\n3. Zobacz …"
+    validations:
+      required: true
+  - type: dropdown
+    id: miejsce
+    attributes:
+      label: Gdzie
+      options: [Panel admina, Strona turnieju, Powiadomienia push, Serwer/API, Docker/wdrożenie, Dokumentacja, Inne]
+    validations:
+      required: true
+  - type: input
+    id: srodowisko
+    attributes:
+      label: Przeglądarka / urządzenie / wersja
+      placeholder: "np. Chrome 130, Android 15, commit abc1234"

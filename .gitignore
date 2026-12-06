@@ -28,3 +28,15 @@ desktop.ini
 # Dane prywatne synchronizowane z repo danych (docs/scripts/sync-private-data.sh)
 assets/pdf/
 assets/editions/*/
+
+# Bazy turnieju i kopie zapasowe (zawierają dane osobowe)
+*.db
+*.db-shm
+*.db-wal
+backups/
+
+# Zależności i środowisko lokalne
+node_modules/
+.env
+.env.*
+!.env.example
