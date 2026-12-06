@@ -71,7 +71,7 @@
   }
 
   /** Pierwszy nieukończony krok przygotowań (kolejność jak w liście kontrolnej) albo null. */
-  function nextStep(cl) {
+  function nextStep(cl, tournament) {
     const teams = cl.teams || {};
     const groups = cl.groups || {};
     const pitches = cl.pitches || {};
@@ -85,6 +85,7 @@
       { done: !!groups.done, title: 'Przydziel drużyny do grup', hint: `Wypełnione grupy: ${groups.filled || 0} z ${groups.total || 0}`, to: 'groups', action: 'Przejdź do grup' },
       { done: !!pitches.done, title: 'Ustaw boiska', hint: 'Przypisz boiska do grup.', to: 'groups', action: 'Przejdź do boisk' },
       { done: !!schedule.done, title: 'Ułóż terminarz', hint: 'Wygeneruj mecze i ustaw godziny.', to: 'schedule', action: 'Przejdź do terminarza' },
+      { done: !tournament || tournament.status !== 'DRAFT', title: 'Aktywuj turniej', hint: 'Po aktywacji strona publiczna pokaże turniej, a kibice dostaną powiadomienia.', to: 'tournaments', action: 'Przejdź do turniejów' },
       { done: !!knockout.done || groupsUnfinished, title: 'Ustal fazę pucharową', hint: 'Wybierz pary do fazy pucharowej.', to: 'knockout', action: 'Przejdź do fazy pucharowej' },
     ];
     return steps.find((s) => !s.done) || null;
@@ -97,7 +98,7 @@
         Admin.el('p', { class: 'muted' }, 'Tylko podgląd: wyniki i tabele są zapisane.'),
         Admin.el('button', { type: 'button', class: 'btn', style: BIG_BTN_STYLE, onclick: () => Admin.navigate('tables') }, 'Przejdź do tabel i wyników'));
     }
-    const step = nextStep(cl);
+    const step = nextStep(cl, ctx.tournament);
     if (!step) {
       return card('Turniej trwa',
         Admin.el('p', null, 'Wszystko przygotowane. Wpisuj wyniki meczów w terminarzu.'),
