@@ -82,3 +82,10 @@ GET /archive          → { editions: repos.tournaments.listArchive() }
 GET /archive/:year    → obiekt archiwum (repos.tournaments.getArchive) najnowszego zarchiwizowanego turnieju z tego roku; brak → 404
 ```
 Limiter: `express-rate-limit` (60 żądań/min/IP, `standardHeaders:true, legacyHeaders:false`) na całym routerze publicznym. Wszystkie trasy publiczne nigdy nie zwracają telefonów, kontaktów, płatności ani protokołów drużyn — przetestuj to (przeszukaj odpowiedź tekstem telefonu wpisanym w drużynie).
+
+
+## Publiczne `/t/*` (uzupełnienie)
+- `GET /t/state` — zawiera także `location` i `announcements` (`[{text,url}]`).
+- `GET /t/teams` — `{ teamLimit, teams:[…] }`.
+- `GET /t/archive`, `GET /t/archive/:year` — zarchiwizowane edycje (schemaVersion 2).
+- Strona edycji `/memorial-<rok>` (poza 2026) to wspólny szablon `turniej.html`, który czyta powyższe trasy.

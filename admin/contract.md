@@ -1,4 +1,6 @@
-# Kontrakt widoków panelu admina (faza 3)
+# Kontrakt widoków panelu admina
+
+Wygląd: ciemny motyw jak strona 2026 (katalog klas na górze `admin.css`); menu boczne >= 900 px, na telefonie dolny pasek z „Więcej”. Punkty w tabelach są na stałe 3/1/0 (brak pól w panelu). Kreator: krok 3 to tylko faza startowa pucharów i mecz o 3. miejsce; Ustawienia: lista „Faza pucharowa od” zamiast osobnych pól awansu i liczby drużyn. Ustawienie `announcements` (lista `{text,url?}`, do 10) trafia na stronę edycji.
 
 Panel to statyczny HTML + czysty JS (bez bundlera, bez bibliotek zewnętrznych, bez frameworka). Powłoka i biblioteka: `admin/lib.js` (nie edytuj), style: `admin/admin.css` (nie edytuj; własne style widoku
 tylko przez klasy dodane w pliku `admin/views/<widok>.css` **jeśli naprawdę potrzebne** — plik trzeba by dopisać do `index.html`, więc **preferuj klasy z admin.css**: `card, grid two|three, row, row end, btn primary|danger|ghost|small, badge ok|warn|err|accent|muted, field, form-grid, inline, table-wrap + table.t, match-row, bracket, muted, error`).
@@ -39,7 +41,7 @@ Admin.openResultModal(matchId, onDone?)                    // definiuje views/re
 
 ```text
 GET  /admin/tournaments → [{ id, year, name, eventDate, status, createdAt, archivedAt }]
-GET  /admin/tournaments/:tid → { tournament:{ id, year, name, eventDate, status, settings:{ pointsWin, pointsDraw, pointsLoss, teamsCount, groupsCount, advancePerGroup, koSize, thirdPlaceMatch, startTime, matchMinutes, koMatchMinutes, finalMinutes, breakMinutes, maxPlayers, teamLimit, pitchCount } },
+GET  /admin/tournaments/:tid → { tournament:{ id, year, name, eventDate, status, settings:{ teamsCount, groupsCount, advancePerGroup, koSize, thirdPlaceMatch, startTime, matchMinutes, koMatchMinutes, finalMinutes, breakMinutes, maxPlayers, teamLimit, pitchCount } },
                                   checklist:{ teams:{done,have,need}, groups:{done,filled,total}, pitches:{done}, schedule:{done,matches}, knockout:{done,matches}, progress:{ groupApproved, groupTotal, koApproved, koTotal } } }
 POST /admin/tournaments { year, name, eventDate, settings } → 201 tournament        PUT /admin/tournaments/:tid/info { name, year, eventDate }        PUT /admin/tournaments/:tid/settings { łatka }
 POST /admin/tournaments/:tid/activate · DELETE /admin/tournaments/:tid (tylko szkic)
@@ -65,3 +67,11 @@ GET  /admin/users → { users:[{ id, login, active, createdAt, lastLogin }] }   
 ```
 
 Czas turnieju to tekst `'YYYY-MM-DDTHH:MM'` (lokalny); do pola `datetime-local` wstawiasz go bez zmian, a odczytaną wartość wysyłasz tak samo (długość 16 znaków).
+
+## Archiwum, kopia, ogłoszenia
+```text
+POST /admin/tournaments/:tid/archive → { ok, summary }      // wymaga zatwierdzonego finału; potem turniej tylko do odczytu
+GET  /admin/tournaments/:tid/archive.json → plik memorial-<rok>.json (bez danych osobowych)
+GET  /admin/backup → pełna kopia bazy SQLite (zawiera hashe haseł adminów — traktuj jak sekret)
+PUT  /admin/tournaments/:tid/settings { announcements:[{ text, url? }] }   // url pusty albo https://
+```
