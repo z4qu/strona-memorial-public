@@ -48,7 +48,7 @@ test('kreator: struktura turnieju, grupy i boiska; błędna konfiguracja nie zos
   assert.deepEqual(gs.map((g) => g.size), [6, 6]);
   assert.equal(repos.groups.getPitches(t.id).length, 2);
   assert.ok(gs.every((g) => g.pitchId != null));
-  assert.throws(() => service.createFromWizard({ year: 2027, name: 'Zły', settings: { teamsCount: 12, groupsCount: 3, advancePerGroup: 2, koSize: 8 } }, 1), /awansujących/);
+  assert.throws(() => service.createFromWizard({ year: 2028, name: 'Zły', settings: { teamsCount: 12, groupsCount: 3, advancePerGroup: 2, koSize: 8 } }, 1), /awansujących/);
   assert.equal(repos.tournaments.list().length, 1);
 });
 

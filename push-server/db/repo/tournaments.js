@@ -142,8 +142,15 @@ function createTournamentsRepo(db) {
     return row ? toTournament(row) : null;
   }
 
+  /** Rok identyfikuje edycję (adres /memorial-<rok>) — dwa turnieje nie mogą mieć tego samego roku. */
+  function assertYearFree(year, exceptId = 0) {
+    const row = db.prepare('SELECT id FROM tournaments WHERE year = ? AND id != ? LIMIT 1').get(year, exceptId);
+    if (row) throw new DomainError('CONFLICT', `Edycja z rokiem ${year} już istnieje (rok identyfikuje edycję i jej adres)`);
+  }
+
   function create({ year, name, eventDate = null, settings = {} } = {}) {
     const cleanYear = validateYear(year);
+    assertYearFree(cleanYear);
     const cleanName = validateName(name);
     const cleanDate = validateEventDate(eventDate);
     const fullSettings = applySettingsPatch(parseSettings('{}'), settings ?? {});
@@ -163,6 +170,7 @@ function createTournamentsRepo(db) {
       const row = requireRow(id);
       assertWritable(db, row.id);
       const year = patch.year !== undefined ? validateYear(patch.year) : row.year;
+      if (year !== row.year) assertYearFree(year, row.id);
       const name = patch.name !== undefined ? validateName(patch.name) : row.name;
       const eventDate = patch.eventDate !== undefined ? validateEventDate(patch.eventDate) : row.event_date;
       db.prepare('UPDATE tournaments SET year = ?, name = ?, event_date = ? WHERE id = ?')

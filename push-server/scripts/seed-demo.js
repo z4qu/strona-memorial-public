@@ -122,8 +122,12 @@ function seedDemo({ db, teams = 12, play = true, date = '2027-06-27' } = {}) {
     const admin = ensureUser(app, db);
     const userId = admin.id;
 
+    // rok identyfikuje edycję: z daty demo, a gdy zajęty — następny wolny
+    let year = Number(String(date).slice(0, 4)) || 2027;
+    while (db.prepare('SELECT 1 FROM tournaments WHERE year = ?').get(year)) year += 1;
+
     const t = service.createFromWizard({
-      year: 2027,
+      year,
       name: 'Turniej próbny (DEMO)',
       eventDate: date,
       settings: {

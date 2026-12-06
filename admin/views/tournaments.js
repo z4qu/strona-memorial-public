@@ -117,7 +117,7 @@
 
   function openWizard() {
     const draft = {
-      name: '', year: THIS_YEAR + 1, eventDate: '', startTime: '09:00',
+      name: '', year: Math.max(THIS_YEAR + 1, ...((Admin.state.tournaments || []).map((t) => Number(t.year) + 1))), eventDate: '', startTime: '09:00',
       teamsCount: 8, groupsCount: 2, maxPlayers: 12, teamLimit: 8,
       teamLimitTouched: false, thirdPlaceMatch: true,
       combinations: [], validationErrors: [], comboIndex: null,

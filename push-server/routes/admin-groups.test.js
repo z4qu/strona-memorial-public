@@ -6,8 +6,9 @@ const { startTestApp, ORIGIN, PASSWORD } = require('../test/helpers');
 const SETTINGS = { teamsCount: 4, groupsCount: 2, advancePerGroup: 1, koSize: 2, teamLimit: 4, pitchCount: 2 };
 const NEW_PASSWORD = 'nowe-dlugie-haslo-2027';
 
+let yearSeq = 2030; // rok identyfikuje edycję — każdy turniej w teście dostaje inny
 function setupTournament(repos, name = 'T') {
-  const t = repos.tournaments.create({ year: 2027, name, settings: SETTINGS });
+  const t = repos.tournaments.create({ year: yearSeq++, name, settings: SETTINGS });
   repos.groups.createGroups(t.id, [2, 2]);
   repos.groups.setPitches(t.id, ['Boisko 1', 'Boisko 2']);
   const teams = ['D1', 'D2', 'D3', 'D4'].map((n) => repos.teams.createTeam(t.id, { name: `${name} ${n}` }));

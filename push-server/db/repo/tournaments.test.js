@@ -323,3 +323,13 @@ describe('notifications', () => {
     assert.throws(() => repo.markSent(arch.id, 'k'), expectCode('CONFLICT'));
   });
 });
+
+test('rok identyfikuje edycję: drugi turniej z tym samym rokiem jest odrzucany (też przy zmianie roku)', () => {
+  const db = openDb(':memory:');
+  const repo = createTournamentsRepo(db);
+  const a = repo.create({ year: 2031, name: 'A' });
+  assert.throws(() => repo.create({ year: 2031, name: 'B' }), (e) => e.code === 'CONFLICT' && /2031/.test(e.message));
+  const b = repo.create({ year: 2032, name: 'B' });
+  assert.throws(() => repo.updateInfo(b.id, { year: 2031 }), (e) => e.code === 'CONFLICT');
+  assert.equal(repo.updateInfo(a.id, { year: 2031, name: 'A2' }).name, 'A2'); // ten sam rok własnego turnieju jest OK
+});

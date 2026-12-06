@@ -234,6 +234,25 @@
         if (n && active.name) n.textContent = active.name;
         if (up) up.href = '/memorial-' + active.year;
       }
+
+      // zarchiwizowane edycje (poza statyczną 2026) — karty od najnowszej
+      const grid = document.querySelector('.home-editions-grid');
+      const staticCard = grid && grid.querySelector('.home-edition-card:not(.home-edition-upcoming)');
+      if (grid && staticCard && data && Array.isArray(data.archive)) {
+        const seen = {};
+        data.archive.slice().sort(function (a, b) { return b.year - a.year; }).forEach(function (ed) {
+          if (ed.year === 2026 || seen[ed.year] || (active && active.year === ed.year)) return;
+          seen[ed.year] = true;
+          const art = document.createElement('article');
+          art.className = 'home-edition-card';
+          const y = document.createElement('div'); y.className = 'home-edition-year'; y.textContent = String(ed.year);
+          const st = document.createElement('div'); st.className = 'home-edition-status home-edition-status-finished'; st.textContent = 'Edycja zakończona';
+          const h = document.createElement('h3'); h.textContent = ed.name || 'Memoriał im. Bolesława Groszkowskiego';
+          const a = document.createElement('a'); a.className = 'memorial-btn memorial-btn-secondary'; a.href = '/memorial-' + ed.year; a.textContent = 'Zobacz archiwum ' + ed.year;
+          art.append(y, st, h, a);
+          grid.insertBefore(art, staticCard);
+        });
+      }
     }).catch(function () { /* bez danych linki pozostają ukryte */ });
   })();
 </script>
