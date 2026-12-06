@@ -9,21 +9,21 @@ permissions:
   contents: read
 
 jobs:
-  testy:
+  tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Zależności serwera
+      - name: Server dependencies
         working-directory: push-server
         run: npm ci
-      - name: Testy serwera
+      - name: Server tests
         working-directory: push-server
         run: node --test
-      - name: Testy panelu
+      - name: Panel tests
         run: node --test admin/bracket-ascii.test.js
-      - name: Składnia skryptów panelu i stron
+      - name: Syntax check of panel and page scripts
         run: |
           for f in admin/lib.js admin/views/*.js nav.js sw.js historia-edycji.js; do node --check "$f"; done

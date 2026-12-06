@@ -1,27 +1,27 @@
-# Polityka bezpieczeństwa
+# Security policy
 
-## Zgłaszanie luk
+## Reporting a vulnerability
 
-**Nie zgłaszaj luk w publicznych issue ani PR.** Użyj prywatnego zgłoszenia GitHub:
-**Security → Report a vulnerability** w tym repozytorium
+**Do not report vulnerabilities in public issues or pull requests.** Use GitHub's private reporting:
+**Security → Report a vulnerability** in this repository
 (<https://github.com/z4qu/strona-memorial-public/security/advisories/new>).
 
-Opisz: co jest podatne, kroki odtworzenia, wpływ i — jeśli możesz — propozycję poprawki. Nie podawaj prawdziwych danych osobowych.
+Please describe what is vulnerable, steps to reproduce, the impact and, if you can, a suggested fix. Do not include real personal data.
 
-Odpowiedź: staram się potwierdzić zgłoszenie w ciągu **7 dni**, a poprawkę krytycznych luk przygotować w ciągu **30 dni**. Autorów zgłoszeń wymienię w historii zmian, jeśli sobie tego życzą.
+I aim to acknowledge a report within **7 days** and to prepare a fix for critical issues within **30 days**. Reporters will be credited in the changelog if they wish.
 
-## Obsługiwane wersje
+## Supported versions
 
-Poprawki dotyczą tylko najnowszej wersji z gałęzi `main`.
+Fixes are made only for the latest version on the `main` branch.
 
-## W zakresie
+## In scope
 
-Serwer (`push-server/`), panel admina (`admin/`), strony publiczne, konfiguracja nginx i obrazy Docker: obejście logowania i sprawdzania `Origin`, wstrzyknięcia (SQL, XSS), wycieki danych, SSRF, błędy w limitach i nagłówkach.
+The server (`push-server/`), the admin panel (`admin/`), public pages, the nginx configuration and Docker images: login or `Origin` check bypass, injection (SQL, XSS), data leaks, SSRF, flaws in rate limits and headers.
 
-## Poza zakresem
+## Out of scope
 
-Ataki wymagające dostępu do serwera lub konta admina, ataki DoS wolumetryczne, brak nagłówków na stronach zewnętrznych (Cloudflare, Google), podatności w zależnościach bez wykazanego wpływu na projekt.
+Attacks that require access to the server or an admin account, volumetric DoS, missing headers on third-party sites (Cloudflare, Google), dependency vulnerabilities with no demonstrated impact on the project.
 
-## Zasady dla autorów zmian
+## Rules for contributors
 
-Nie commituj sekretów, plików `.env` ani danych osobowych. Opis zabezpieczeń: [docs/bezpieczenstwo.md](docs/bezpieczenstwo.md).
+Never commit secrets, `.env` files or personal data. Description of the safeguards: [docs/security.md](docs/security.md).

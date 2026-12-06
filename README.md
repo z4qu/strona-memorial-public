@@ -1,68 +1,68 @@
-# Memoriał im. Bolesława Groszkowskiego
+# Memorial of Bolesław Groszkowski
 
-Strona turnieju piłkarskiego i platforma do prowadzenia go na żywo: panel admina, tabele i drabinka, wyniki, powiadomienia push i archiwum edycji.
-
-*English: website and live tournament platform for the Bolesław Groszkowski Memorial football tournament — admin panel, standings and bracket, live results, web push notifications and an edition archive.*
+Website and live-tournament platform for the Bolesław Groszkowski Memorial football tournament (Gwiździny, Poland): admin panel, standings and bracket, live results, web push notifications and an edition archive.
 
 [![CI](https://github.com/z4qu/strona-memorial-public/actions/workflows/ci.yml/badge.svg)](https://github.com/z4qu/strona-memorial-public/actions/workflows/ci.yml)
-[![Licencja: MIT](https://img.shields.io/badge/licencja-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## Co potrafi
+> The site UI and tournament content are in Polish; the documentation is in English.
 
-- **Panel admina** (`/admin/`): kreator turnieju, drużyny i grupy, terminarz, wpisywanie wyników i strzelców, tabele, faza pucharowa, wydruk protokołów, archiwizacja.
-- **Strona turnieju** (`/memorial-<rok>`): wyniki, tabele, drabinka, król strzelców, odświeżanie co 30 s. Każda edycja korzysta z tego samego szablonu.
-- **Powiadomienia push** (PWA): start turnieju, mecze obserwowanych drużyn, finał, koniec turnieju.
-- **Archiwum edycji**: zamrożone dane zakończonych turniejów, bez danych osobowych.
+## Features
 
-## Szybki start
+- **Admin panel** (`/admin/`): tournament wizard, teams and groups, schedule, entering results and scorers, standings, knockout stage, printable protocols, archiving.
+- **Tournament page** (`/memorial-<year>`): results, tables, bracket, top scorers, refreshed every 30 s. Every edition uses the same template.
+- **Web push notifications** (PWA): tournament start, matches of followed teams, final, end of the tournament.
+- **Edition archive**: frozen data of finished tournaments, without personal data.
 
-Wymagane: Docker z Compose.
+## Quick start
+
+Requires Docker with Compose.
 
 ```bash
 cp push-server/.env.example push-server/.env
-docker compose run --rm push-server node scripts/generate-keys.js   # wpisz klucze VAPID do push-server/.env
-# do testu po HTTP w push-server/.env: SITE_URL=http://localhost:8082 i COOKIE_SECURE=0
+docker compose run --rm push-server node scripts/generate-keys.js   # put the VAPID keys into push-server/.env
+# for testing over HTTP set in push-server/.env: SITE_URL=http://localhost:8082 and COOKIE_SECURE=0
 docker compose up --build -d
-docker compose exec -it push-server node scripts/create-admin.js    # konto do panelu
+docker compose exec -it push-server node scripts/create-admin.js    # admin panel account
 ```
 
-Strona: <http://localhost:8082> · panel: <http://localhost:8082/admin/>
+Site: <http://localhost:8082> · admin panel: <http://localhost:8082/admin/>
 
-Dane próbne (osobna baza, nigdy produkcja): `docker compose exec -e ALLOW_SEED=1 push-server node scripts/seed-demo.js --no-play`.
+Demo data (separate database, never production): `docker compose exec -e ALLOW_SEED=1 push-server node scripts/seed-demo.js --no-play`.
 
-## Testy
+## Tests
 
 ```bash
-cd push-server && npm ci && node --test     # serwer, silnik turnieju, bezpieczeństwo tras
-node --test admin/bracket-ascii.test.js     # drabinka w panelu
+cd push-server && npm ci && node --test     # server, tournament engine, route security
+node --test admin/bracket-ascii.test.js     # bracket drawing in the panel
 ```
 
-## Struktura
+## Repository layout
 
 ```text
-admin/          panel admina (czysty JS, bez bibliotek)
-push-server/    serwer Node.js: API turnieju, SQLite, powiadomienia push
-  tournament/   silnik turnieju (czyste funkcje)
-docker/         konfiguracja nginx
-assets/         grafiki, dane przykładowe edycji
-docs/           dokumentacja
-turniej.html    szablon strony każdej edycji od 2027
+admin/          admin panel (plain JS, no libraries)
+push-server/    Node.js server: tournament API, SQLite, push notifications
+  tournament/   tournament engine (pure functions)
+docker/         nginx configuration
+assets/         images, sample edition data
+docs/           documentation
+turniej.html    page template for every edition from 2027 on
 ```
 
-## Dokumentacja
+## Documentation
 
-[docs/](docs/README.md): [architektura](docs/architektura.md) · [wdrożenie](docs/wdrozenie.md) · [obsługa turnieju](docs/obsluga-turnieju.md) · [edycje i dane](docs/edycje-i-dane.md) · [bezpieczeństwo](docs/bezpieczenstwo.md)
+[docs/](docs/README.md): [architecture](docs/architecture.md) · [deployment](docs/deployment.md) · [running a tournament](docs/running-a-tournament.md) · [editions and data](docs/editions-and-data.md) · [security](docs/security.md)
 
-## Dane i prywatność
+## Data and privacy
 
-To jest publiczna, oczyszczona kopia kodu. Nie zawiera rejestracji, telefonów, płatności, składów, subskrypcji push, plików `.env` ani kopii bazy; archiwum używa danych anonimowych. Prawdziwe dane trzymaj w osobnym, prywatnym repozytorium (patrz [docs/edycje-i-dane.md](docs/edycje-i-dane.md)).
+This is the public, sanitised copy of the code. It contains no registrations, phone numbers, payments, rosters, push subscriptions, `.env` files or database backups; the archive uses anonymous data. Keep real data in a separate private repository (see [docs/editions-and-data.md](docs/editions-and-data.md)).
 
-## Współpraca i bezpieczeństwo
+## Contributing and security
 
-Zasady zgłaszania zmian: [CONTRIBUTING.md](CONTRIBUTING.md) · kodeks postępowania: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · luki bezpieczeństwa: [SECURITY.md](SECURITY.md) · historia zmian: [CHANGELOG.md](CHANGELOG.md).
+How to contribute: [CONTRIBUTING.md](CONTRIBUTING.md) · code of conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · reporting vulnerabilities: [SECURITY.md](SECURITY.md) · changes: [CHANGELOG.md](CHANGELOG.md).
 
-## Licencja
+## License
 
-Kod: [MIT](LICENSE) © 2026 Jan Gawiński.
+Code: [MIT](LICENSE) © 2026 Jan Gawiński.
 
-Licencja MIT **nie obejmuje** logotypów, herbów i zdjęć podmiotów trzecich w `assets/logos/` (Gmina Bratian, Sołectwo Gwiździny, KS Wicher Gwiździny, patron medialny) — pozostają własnością ich właścicieli i służą wyłącznie do identyfikacji turnieju.
+The MIT license **does not cover** third-party logos, coats of arms and images in `assets/logos/` (Gmina Bratian, Sołectwo Gwiździny, KS Wicher Gwiździny, the media patron) — they remain the property of their owners and are used only to identify the tournament.

@@ -1,125 +1,124 @@
-# Kontrakt silnika turnieju (faza 1)
+# Tournament engine contract (phase 1)
 
-Czyste funkcje (CommonJS, `module.exports`), **bez** dostępu do bazy, sieci, `Date.now()`, losowości. Wszystkie czasy jako tekst
-`'YYYY-MM-DDTHH:MM'` (czas lokalny, bez strefy) liczony przez `Date.UTC` (bez zależności od strefy systemu).
-Błędy walidacji zwracaj jako obiekt `{ ok:false, errors:[...] }` z **polskimi komunikatami** (nie rzucaj wyjątków dla złych danych użytkownika;
-wyjątek `Error` tylko dla błędów programisty, np. zły typ argumentu).
+Pure functions (CommonJS, `module.exports`), **without** access to the database, network, `Date.now()`, or randomness. All times as text
+`'YYYY-MM-DDTHH:MM'` (local time, no time zone) computed by `Date.UTC` (independent of the system time zone).
+Validation errors are returned as an object `{ ok:false, errors:[...] }` with **Polish messages** (do not throw exceptions for bad user data; an `Error` exception only for programmer errors, e.g. a wrong argument type).
 
-## Typy
+## Types
 
 ```text
 Config   { pointsWin:3, pointsDraw:1, pointsLoss:0, teamsCount, groupsCount, advancePerGroup, koSize,
            thirdPlaceMatch:boolean, startTime:'HH:MM', matchMinutes, koMatchMinutes, finalMinutes, breakMinutes }
-Played   { team1, team2, goals1, goals2 }                 // zatwierdzony mecz grupowy (team1/team2 = id drużyn)
+Played   { team1, team2, goals1, goals2 }                 // approved group match (team1/team2 = team ids)
 Row      { teamId, played, wins, draws, losses, gf, ga, gd, points, position, tied }
-Place    'A1' | 'B4' …                                    // miejsce w grupie: /^([A-Z]+)(\d+)$/, grupa = litery, miejsce = liczba
+Place    'A1' | 'B4' …                                    // place within a group: /^([A-Z]+)(\d+)$/, group = letters, place = number
 Match    { id, stage:'GROUP'|'R16'|'QF'|'SF'|'THIRD'|'FINAL', groupId?, pitchId, round, slot,
            team1Id, team2Id, start:'YYYY-MM-DDTHH:MM', durationMin }
 ```
 
 ## config.js  (agent A)
 
-- `splitTeams(teamsCount, groupsCount)` → `number[]` rozmiarów grup: `base = floor(N/G)`, pierwsze `N % G` grup ma `base+1`.
-  Np. `(12,2)→[6,6]`, `(13,2)→[7,6]`, `(12,4)→[3,3,3,3]`. Rzuca `Error` gdy `G<1` lub `G>N`.
-- `validateConfig(cfg)` → `{ ok, errors:[], warnings:[], groupSizes, koSize }`. Błędy gdy: `teamsCount<2`; `groupsCount<1`; najmniejsza grupa `<2`;
-  `advancePerGroup<1`; `advancePerGroup > najmniejsza grupa`; `koSize ∉ {2,4,8,16}`; `groupsCount*advancePerGroup !== koSize`
-  (komunikat zawiera podaną liczbę awansujących i `koSize`). `warnings`: gdy `koSize > teamsCount`? (nie dotyczy — błąd, bo awansujących nie może być więcej niż drużyn).
-- `validCombinations(teamsCount)` → tablica `{ groupsCount, groupSizes, advancePerGroup, koSize }` dla `G=1..8`, `K=1..najmniejsza grupa`,
-  gdzie `G*K ∈ {2,4,8,16}` i najmniejsza grupa `≥2`; sortowana rosnąco po `groupsCount`, potem `advancePerGroup`.
+- `splitTeams(teamsCount, groupsCount)` → `number[]` of group sizes: `base = floor(N/G)`, the first `N % G` groups have `base+1`.
+  E.g. `(12,2)→[6,6]`, `(13,2)→[7,6]`, `(12,4)→[3,3,3,3]`. Throws `Error` when `G<1` or `G>N`.
+- `validateConfig(cfg)` → `{ ok, errors:[], warnings:[], groupSizes, koSize }`. Errors when: `teamsCount<2`; `groupsCount<1`; smallest group `<2`;
+  `advancePerGroup<1`; `advancePerGroup > smallest group`; `koSize ∉ {2,4,8,16}`; `groupsCount*advancePerGroup !== koSize`
+  (the message includes the given number of advancing teams and `koSize`). `warnings`: when `koSize > teamsCount`? (not applicable — it is an error, because there cannot be more advancing teams than teams).
+- `validCombinations(teamsCount)` → array of `{ groupsCount, groupSizes, advancePerGroup, koSize }` for `G=1..8`, `K=1..smallest group`,
+  where `G*K ∈ {2,4,8,16}` and the smallest group is `≥2`; sorted ascending by `groupsCount`, then by `advancePerGroup`.
 
-Testy: `(12,2)→[6,6]`; `(13,2)→[7,6]`; `validateConfig` ok dla 12/2/4/8; ok dla 12/2/2/4; błąd dla 12/3/2/(koSize 4 lub 8); ok dla 16/4/2/8;
-`validCombinations(12)` zawiera `{2,[6,6],4,8}` i `{2,[6,6],2,4}` i `{4,[3,3,3,3],2,8}` oraz **nie** zawiera `G=3`; zła liczba grup → `Error`.
+Tests: `(12,2)→[6,6]`; `(13,2)→[7,6]`; `validateConfig` ok for 12/2/4/8; ok for 12/2/2/4; error for 12/3/2/(koSize 4 or 8); ok for 16/4/2/8;
+`validCombinations(12)` contains `{2,[6,6],4,8}` and `{2,[6,6],2,4}` and `{4,[3,3,3,3],2,8}` and **does not** contain G=3; wrong number of groups → `Error`.
 
 ## roundrobin.js  (agent B)
 
-- `roundRobin(teamIds)` → `rounds`: tablica rund; runda = tablica par `[a,b]` (id drużyn). Metoda kołowa; nieparzysta liczba drużyn = jedna pauza w rundzie (bez wpisu z `null`).
-  `n` parzyste → `n-1` rund po `n/2` meczów; `n` nieparzyste → `n` rund po `(n-1)/2` meczów. Każda para dokładnie raz. Deterministyczne (bez losowania).
-- `flatten(rounds)` → płaska lista par `[a,b]` w kolejności grania: runda po rundzie; **wewnątrz rundy zmień kolejność meczów** tak, by pierwszy mecz rundy `r+1` nie
-  zawierał żadnej drużyny z ostatniego meczu rundy `r` (jeśli to możliwe). Nie zmienia zestawu par.
+- `roundRobin(teamIds)` → `rounds`: array of rounds; a round = array of pairs `[a,b]` (team ids). Circle method; an odd number of teams = one bye in each round (no `null` entry).
+  `n` even → `n-1` rounds of `n/2` matches; `n` odd → `n` rounds of `(n-1)/2` matches. Each pair exactly once. Deterministic (no randomness).
+- `flatten(rounds)` → flat list of pairs `[a,b]` in playing order: round after round; **within a round, reorder the matches** so that the first match of round `r+1` does not
+  contain any team from the last match of round `r` (if possible). Does not change the set of pairs.
 
-Testy: 6 drużyn → 5 rund po 3 mecze, 15 par, każda dokładnie raz, w `flatten` brak dwóch kolejnych meczów z tą samą drużyną (sprawdź dla `[1..6]`);
-5 drużyn → 5 rund po 2 mecze, 10 par, w każdej rundzie dokładnie jedna drużyna pauzuje (łącznie każda pauzuje raz); 4 drużyny → 3 rundy po 2; 2 drużyny → 1 mecz; 1 drużyna → `[]`.
+Tests: 6 teams → 5 rounds of 3 matches, 15 pairs, each exactly once; in `flatten` no two consecutive matches share a team (check for `[1..6]`);
+5 teams → 5 rounds of 2 matches, 10 pairs, in each round exactly one team has a bye (each team has one bye in total); 4 teams → 3 rounds of 2; 2 teams → 1 match; 1 team → `[]`.
 
 ## result.js  (agent B)
 
-- `validateResult(input)` gdzie
+- `validateResult(input)` where
   `input = { goals1, goals2, players1:[{playerId,goals}], players2:[{playerId,goals}], own1, own2, knockout:boolean, pen1?, pen2? }`
-  (`own1` = samobójcze zawodników drużyny 1 → na korzyść drużyny 2; `own2` analogicznie).
-  Zasady: wszystkie liczby to nieujemne liczby całkowite (`pen*` mogą być `null/undefined` poza przypadkiem poniżej);
-  `goals1 === suma(players1.goals) + own2` oraz `goals2 === suma(players2.goals) + own1`.
-  `knockout` i `goals1===goals2` → wymagane `pen1`,`pen2` (całkowite ≥0) i `pen1 !== pen2`. `knockout` i `goals1!==goals2` → `pen1/pen2` muszą być puste.
-  Faza grupowa: `pen*` ignorowane/puste.
-- Zwraca `{ ok, errors:[], winner:1|2|null, diff1, diff2 }`, gdzie `diff1 = goals1 - (suma1 + own2)`, `diff2 = goals2 - (suma2 + own1)`;
-  `winner` = `1`/`2` z wyniku lub karnych, `null` przy remisie w grupie.
-  Komunikaty błędów po polsku, z podaniem różnicy (np. „Drużyna 1: brakuje 1 bramki do wyniku 3”).
+  (`own1` = own goals of team 1's players → in favor of team 2; `own2` likewise).
+  Rules: all numbers are non-negative integers (`pen*` may be `null/undefined` except in the case below);
+  `goals1 === sum(players1.goals) + own2` and `goals2 === sum(players2.goals) + own1`.
+  `knockout` and `goals1===goals2` → `pen1`, `pen2` required (integers ≥0) and `pen1 !== pen2`. `knockout` and `goals1!==goals2` → `pen1/pen2` must be empty.
+  Group stage: `pen*` ignored/empty.
+- Returns `{ ok, errors:[], winner:1|2|null, diff1, diff2 }`, where `diff1 = goals1 - (sum1 + own2)`, `diff2 = goals2 - (sum2 + own1)`;
+  `winner` = `1`/`2` from the score or penalties, `null` for a group-stage draw.
+  Error messages are in Polish, with the difference stated (e.g. „Drużyna 1: brakuje 1 bramki do wyniku 3” = "Team 1: 1 goal missing for score 3").
 
-Testy: przykład `4:2` — drużyna 1: zawodnicy 3 + `own2=1` = 4 ✓; drużyna 2: zawodnicy 2 + `own1=0` = 2 ✓ → `ok`, `winner 1`;
-niezgodność (wynik 3:1, zawodnicy 2) → `ok:false`, `diff1=1`; remis w grupie 1:1 ok `winner null`; KO 1:1 bez karnych → błąd; KO 1:1 karne 4:3 → `winner 1`;
-KO 2:1 z karnymi → błąd; ujemne/ułamkowe liczby → błąd.
+Tests: example `4:2` — team 1: players 3 + `own2=1` = 4 ✓; team 2: players 2 + `own1=0` = 2 ✓ → `ok`, `winner 1`;
+mismatch (score 3:1, players 2) → `ok:false`, `diff1=1`; group draw 1:1 ok, `winner null`; KO 1:1 without penalties → error; KO 1:1 with penalties 4:3 → `winner 1`;
+KO 2:1 with penalties → error; negative/fractional numbers → error.
 
 ## standings.js  (agent C)
 
 - `standings(teamIds, played, config, overrides)` → `{ rows:Row[], needsDecision:number[][] }`.
-  `played` to **tylko zatwierdzone** mecze grupy (team1/team2 ∈ `teamIds`). Punkty z `config.pointsWin/Draw/Loss`. `gd = gf-ga`.
-  `overrides` (opcjonalne) = tablica uporządkowań `[[idA,idB,...], ...]` — ręczna kolejność dla zbioru nierozstrzygniętych drużyn
-  (użyta, gdy zbiór drużyn w uporządkowaniu jest **dokładnie** zbiorem nierozstrzygniętego remisu).
-- Kolejność (UEFA), dla drużyn z równą liczbą punktów (zbiór `T`, `|T|>1`):
-  1. mini-tabela tylko z meczów **pomiędzy drużynami z `T`**: punkty, potem różnica bramek, potem bramki zdobyte;
-  2. jeśli mini-tabela rozdzieliła `T` na podzbiory **mniejsze niż `T`**, dla każdego podzbioru o `|·|>1` **ponów krok 1** (tylko dla niego);
-  3. jeśli mini-tabela nie rozdzieliła nic (jedna grupa równa `T`) → różnica bramek w **całej** tabeli, potem bramki zdobyte w całej tabeli
-     (bez ponownego liczenia meczów bezpośrednich);
-  4. nadal remis → drużyny wchodzą do `needsDecision` jako jeden zbiór (kolejność wewnątrz: rosnąco po `teamId`), z `tied:true`; `overrides` może ją ustalić (wtedy `tied:false`).
-- `position` = 1..n po kolejności; drużyny w nierozstrzygniętym remisie dostają kolejne pozycje w kolejności `teamId`, `tied:true`.
+  `played` is **only approved** group matches (team1/team2 ∈ `teamIds`). Points from `config.pointsWin/Draw/Loss`. `gd = gf-ga`.
+  `overrides` (optional) = array of orderings `[[idA,idB,...], ...]` — a manual order for a set of unresolved teams
+  (used when the set of teams in the ordering is **exactly** the set of an unresolved tie).
+- Order (UEFA), for teams with equal points (set `T`, `|T|>1`):
+  1. mini-table of only the matches **between teams in `T`**: points, then goal difference, then goals scored;
+  2. if the mini-table split `T` into subsets **smaller than `T`**, for each subset with `|·|>1` **repeat step 1** (only for it);
+  3. if the mini-table split nothing (one group equal to `T`) → goal difference in the **whole** table, then goals scored in the whole table
+     (without recounting head-to-head matches);
+  4. still tied → the teams go into `needsDecision` as one set (order inside: ascending by `teamId`), with `tied:true`; `overrides` can set the order (then `tied:false`).
+- `position` = 1..n by order; teams in an unresolved tie get consecutive positions in `teamId` order, `tied:true`.
 
-Testy: brak meczów → wszystkie 0, remis wszystkich (`needsDecision` = jeden zbiór wszystkich) ; zwykła tabela 4 drużyn; remis 2 drużyn rozstrzygnięty meczem bezpośrednim;
-remis 3 drużyn rozstrzygnięty mini-tabelą; remis 3, mini-tabela wydziela jedną, pozostałe dwie liczone ponownie (krok 2);
-mini-tabela nic nie rozdziela → różnica bramek ogółem; pełny remis → `needsDecision`; `overrides` ustala kolejność i zeruje `tied`.
+Tests: no matches → all 0, all teams tied (`needsDecision` = one set of all); regular 4-team table; 2-team tie resolved by a head-to-head match; 3-team tie resolved by the mini-table;
+3-team tie where the mini-table separates one team and the other two are counted again (step 2);
+mini-table separates nothing → overall goal difference; full tie → `needsDecision`; `overrides` sets the order and clears `tied`.
 
 ## bracket.js  (agent D)
 
-Nazwy etapów dla liczby par `p` w pierwszej rundzie: `p=8→['R16','QF','SF','FINAL']`, `p=4→['QF','SF','FINAL']`, `p=2→['SF','FINAL']`, `p=1→['FINAL']`.
+Stage names for the number of pairs `p` in the first round: `p=8→['R16','QF','SF','FINAL']`, `p=4→['QF','SF','FINAL']`, `p=2→['SF','FINAL']`, `p=1→['FINAL']`.
 
-- `qualifiedPlaces(groupNames, advancePerGroup)` → `['A1','A2',...,'B1',...]` (grupa po grupie, miejsce rosnąco).
-- `validateFirstRound(pairs, qualified)` → `{ ok, errors:[], warnings:[] }`; `pairs` = `[[placeA,placeB],...]`, `qualified` = lista kodów miejsc.
-  Błędy: liczba par `!== qualified.length/2`; miejsce spoza `qualified`; miejsce użyte więcej niż raz; brakujące miejsce; para z tym samym miejscem.
-  Ostrzeżenie (nie błąd): para z jednej grupy (`warnings` zawiera kod pary, np. „Para 2: A1 i A2 są z tej samej grupy”).
-- `buildBracket(pairs, { thirdPlace })` → tablica meczów `{ id, stage, pairNo, src1, src2 }` (pairNo = numer w rundzie od 1), wszystkie rundy od pierwszej do finału:
-  id: `R16-1`…`R16-8`, `QF1`…`QF4`, `SF1`, `SF2`, **`FINAL`**, **`THIRD`** (dla `R16` z myślnikiem, dla pozostałych `stage+pairNo` bez myślnika). Pierwsza runda: `src1/src2` = kody miejsc z pary.
-  Kolejne rundy: `src` = `'W:QF1'` (zwycięzca meczu o id `QF1`). Mecz `2k-1` i `2k` rundy prowadzą do meczu `k` następnej rundy (`src1` = zwycięzca `2k-1`, `src2` = zwycięzca `2k`).
-  `THIRD` (gdy `thirdPlace` i `p≥2`): `src1='L:SF1'`, `src2='L:SF2'`. Przy `p=1` samo `FINAL` (bez `THIRD`).
-- `resolve(bracket, placeToTeam, results)` → mecze z `team1Id/team2Id` (lub `null`, gdy nieznane). `placeToTeam` = obiekt `{ 'A1': teamId, ... }` (tylko rozstrzygnięte miejsca);
-  `results` = obiekt `{ QF1: { winnerId, loserId }, ... }` (zatwierdzone mecze KO). `W:`/`L:` pobiera z `results`.
-- `earliestSameGroupMeeting(pairs)` → `{ meetings:[{a,b,stage}], earliest: stage|null }` dla par miejsc z **tej samej grupy**, gdzie `stage` = etap, w którym drużyny **mogą** się spotkać
-  (mecze pierwszej rundy indeksowane od 0; dwa mecze `i`,`j` łączą się po `k` poziomach, gdy `floor(i/2^k)==floor(j/2^k)` — najmniejsze takie `k`; `k=0` = ten sam mecz = etap pierwszej rundy).
-  `earliest` = najwcześniejszy etap z listy lub `null`.
+- `qualifiedPlaces(groupNames, advancePerGroup)` → `['A1','A2',...,'B1',...]` (group by group, place ascending).
+- `validateFirstRound(pairs, qualified)` → `{ ok, errors:[], warnings:[] }`; `pairs` = `[[placeA,placeB],...]`, `qualified` = list of place codes.
+  Errors: number of pairs `!== qualified.length/2`; place outside `qualified`; place used more than once; missing place; pair with the same place twice.
+  Warning (not an error): a pair from the same group (`warnings` contains the pair's code, e.g. „Para 2: A1 i A2 są z tej samej grupy” (Pair 2: A1 and A2 are from the same group)).
+- `buildBracket(pairs, { thirdPlace })` → array of matches `{ id, stage, pairNo, src1, src2 }` (pairNo = number within the round, from 1), all rounds from the first to the final:
+  id: `R16-1`…`R16-8`, `QF1`…`QF4`, `SF1`, `SF2`, **`FINAL`**, **`THIRD`** (`R16` with a hyphen; for the others `stage+pairNo` without a hyphen). First round: `src1/src2` = place codes from the pair.
+  Subsequent rounds: `src` = `'W:QF1'` (winner of the match with id `QF1`). Matches `2k-1` and `2k` of a round lead to match `k` of the next round (`src1` = winner of `2k-1`, `src2` = winner of `2k`).
+  `THIRD` (when `thirdPlace` and `p≥2`): `src1='L:SF1'`, `src2='L:SF2'`. With `p=1` only `FINAL` (no `THIRD`).
+- `resolve(bracket, placeToTeam, results)` → matches with `team1Id/team2Id` (or `null` when unknown). `placeToTeam` = object `{ 'A1': teamId, ... }` (only resolved places);
+  `results` = object `{ QF1: { winnerId, loserId }, ... }` (approved KO matches). `W:`/`L:` are taken from `results`.
+- `earliestSameGroupMeeting(pairs)` → `{ meetings:[{a,b,stage}], earliest: stage|null }` for pairs of places from the **same group**, where `stage` = the stage at which the teams **can** meet
+  (first-round matches indexed from 0; two matches `i`,`j` join after `k` levels when `floor(i/2^k)==floor(j/2^k)` — the smallest such `k`; `k=0` = the same match = first-round stage).
+  `earliest` = the earliest stage from the list, or `null`.
 
-Testy: `qualifiedPlaces(['A','B'],4)` = 8 kodów; `validateFirstRound` ok dla `[[A1,B4],[A2,B3],[A3,B2],[A4,B1]]` (bez ostrzeżeń); ostrzeżenie dla `[[A1,A2],...]`; błąd dla duplikatu i dla złej liczby par;
-`buildBracket` dla 4 par: `QF1..QF4`, `SF1`(W:QF1,W:QF2), `SF2`(W:QF3,W:QF4), `FINAL`(W:SF1,W:SF2), `THIRD`(L:SF1,L:SF2) gdy `thirdPlace`, razem 8 meczów (7 bez trzeciego);
-dla 2 par: `SF1,SF2,FINAL,THIRD`; dla 1 pary tylko `FINAL`; dla 8 par: R16×8,QF×4,SF×2,FINAL(+THIRD) = 15(+1);
-`resolve` podstawia zwycięzców; `earliestSameGroupMeeting` dla układu przykładu B (`A1–B2, C1–D2, B1–A2, D1–C2`): A1 i A2 → `FINAL`; dla `[[A1,A2],...]` → pierwsza runda (`QF`).
+Tests: `qualifiedPlaces(['A','B'],4)` = 8 codes; `validateFirstRound` ok for `[[A1,B4],[A2,B3],[A3,B2],[A4,B1]]` (no warnings); warning for `[[A1,A2],...]`; error for a duplicate and for a wrong number of pairs;
+`buildBracket` for 4 pairs: `QF1..QF4`, `SF1`(W:QF1,W:QF2), `SF2`(W:QF3,W:QF4), `FINAL`(W:SF1,W:SF2), `THIRD`(L:SF1,L:SF2) when `thirdPlace`, 8 matches in total (7 without the third-place match);
+for 2 pairs: `SF1,SF2,FINAL,THIRD`; for 1 pair only `FINAL`; for 8 pairs: R16×8, QF×4, SF×2, FINAL(+THIRD) = 15(+1);
+`resolve` substitutes the winners; `earliestSameGroupMeeting` for the layout of example B (`A1–B2, C1–D2, B1–A2, D1–C2`): A1 and A2 → `FINAL`; for `[[A1,A2],...]` → first round (`QF`).
 
 ## schedule.js  (agent E)
 
-Czas: `'YYYY-MM-DDTHH:MM'`; pomocnicze (eksportowane): `addMinutes(ts, n)`, `diffMinutes(a, b)` (b−a), `endOf(match)`.
+Time: `'YYYY-MM-DDTHH:MM'`; helpers (exported): `addMinutes(ts, n)`, `diffMinutes(a, b)` (b−a), `endOf(match)`.
 
-- `generateGroupSchedule({ date, startTime, matchMinutes, breakMinutes, groups, orderMatches })` gdzie `groups = [{ id, pitchId, teamIds }]`
-  i `orderMatches(teamIds)` zwraca listę par `[a,b]` w kolejności grania (domyślnie importuj `roundRobin`+`flatten` z `./roundrobin`).
-  Zwraca `Match[]` (`stage:'GROUP'`, `groupId`, `pitchId`, `round`, `slot`, `team1Id`, `team2Id`, `start`, `durationMin`).
-  Na każdym boisku mecze idą kolejno; start `slot k` = `date T startTime` + `k*(matchMinutes+breakMinutes)`. Gdy kilka grup dzieli boisko, ich mecze **przeplatają się**
-  (grupa 1 mecz 1, grupa 2 mecz 1, grupa 1 mecz 2, …) w kolejności z tablicy `groups`. `round` = numer rundy (od 1) w obrębie grupy; `slot` = numer na boisku (od 0).
-- `defaultKoStart(matches, breakMinutes)` → timestamp: koniec ostatniego meczu + `breakMinutes`.
-- `generateKnockoutSchedule({ bracket, pitchIds, startAt, koMatchMinutes, finalMinutes, breakMinutes })` → `Match[]` (id z bracket; `stage`, `pitchId`, `round`, `slot`, `start`, `durationMin`; `team1Id/team2Id` = `null`).
-  Etapy kolejno: `R16, QF, SF, THIRD, FINAL`; każdy etap zaczyna się po końcu ostatniego meczu poprzedniego + `breakMinutes`; w etapie mecze rozdzielone na boiska kolejno (`i % pitchIds.length`), na boisku jeden po drugim
-  (`koMatchMinutes`; `FINAL` i `THIRD` mają `finalMinutes` dla finału, `koMatchMinutes` dla meczu o 3.).
-- `findConflicts(matches)` → `[{ type:'PITCH'|'TEAM', matchIds:[a,b] }]` — nakładanie przedziałów `[start, start+durationMin)` na tym samym boisku lub dla tej samej drużyny (`team1Id/team2Id` niepuste).
-- `shift(matches, { groupId, fromMatchId, minutes, includePitchMates })` → `{ matches, changed:[{id,from,to}], warnings:[] }` (bez mutowania wejścia).
-  Przesuwa wskazany mecz **i wszystkie mecze tej samej grupy zaczynające się nie wcześniej niż on**. Z `includePitchMates:true` przesuwa też mecze **innych grup na tym samym boisku** zaczynające się nie wcześniej niż wskazany mecz.
-  Bez tej flagi, gdy po przesunięciu pojawia się nakładanie na boisku z meczem innej grupy → `warnings` (tekst z id meczów). `minutes` może być ujemne. Błąd (`ok:false`) przy nieznanym `fromMatchId`.
+- `generateGroupSchedule({ date, startTime, matchMinutes, breakMinutes, groups, orderMatches })` where `groups = [{ id, pitchId, teamIds }]`
+  and `orderMatches(teamIds)` returns a list of pairs `[a,b]` in playing order (by default import `roundRobin`+`flatten` from `./roundrobin`).
+  Returns `Match[]` (`stage:'GROUP'`, `groupId`, `pitchId`, `round`, `slot`, `team1Id`, `team2Id`, `start`, `durationMin`).
+  On each pitch the matches go one after another; start of `slot k` = `date T startTime` + `k*(matchMinutes+breakMinutes)`. When several groups share a pitch, their matches **interleave**
+  (group 1 match 1, group 2 match 1, group 1 match 2, …) in the order of the `groups` array. `round` = round number (from 1) within the group; `slot` = number on the pitch (from 0).
+- `defaultKoStart(matches, breakMinutes)` → timestamp: end of the last match + `breakMinutes`.
+- `generateKnockoutSchedule({ bracket, pitchIds, startAt, koMatchMinutes, finalMinutes, breakMinutes })` → `Match[]` (id from the bracket; `stage`, `pitchId`, `round`, `slot`, `start`, `durationMin`; `team1Id/team2Id` = `null`).
+  Stages in order: `R16, QF, SF, THIRD, FINAL`; each stage starts after the end of the last match of the previous stage + `breakMinutes`; within a stage the matches are spread across pitches in turn (`i % pitchIds.length`), and on a pitch one after another
+  (`koMatchMinutes`; `FINAL` and `THIRD` use `finalMinutes` for the final and `koMatchMinutes` for the 3rd-place match).
+- `findConflicts(matches)` → `[{ type:'PITCH'|'TEAM', matchIds:[a,b] }]` — overlapping intervals `[start, start+durationMin)` on the same pitch or for the same team (`team1Id/team2Id` non-empty).
+- `shift(matches, { groupId, fromMatchId, minutes, includePitchMates })` → `{ matches, changed:[{id,from,to}], warnings:[] }` (without mutating the input).
+  Shifts the given match **and all matches of the same group starting no earlier than it**. With `includePitchMates:true` it also shifts matches of **other groups on the same pitch** starting no earlier than the given match.
+  Without this flag, when after the shift an overlap appears on a pitch with a match of another group → `warnings` (text with match ids). `minutes` may be negative. Error (`ok:false`) for an unknown `fromMatchId`.
 
-Testy: 2 grupy po 6 (15 meczów każda), boiska 1 i 2, `09:00`, 8 min + 3 min przerwy: pierwszy mecz każdej grupy `09:00`, drugi `09:11`, piętnasty `11:34`, brak konfliktów;
-dwie grupy na jednym boisku → przeplatanie `A1,B1,A2,B2…`, brak nakładania; `shift` od meczu nr 4 grupy A o +10: mecze 4–15 grupy A +10, grupa B bez zmian, `changed.length===12`;
-`shift` grupy A na wspólnym boisku bez flagi → ostrzeżenie; z flagą → przesunięte też mecze grupy B od tej chwili; ujemne przesunięcie; `findConflicts` wykrywa nakładanie drużyny i boiska;
-`generateKnockoutSchedule` dla 4 par + trzecie miejsce na 2 boiskach: QF×4 (po 2 na boisko), potem SF×2, THIRD, FINAL, każdy etap po poprzednim + przerwa.
+Tests: 2 groups of 6 (15 matches each), pitches 1 and 2, `09:00`, 8 min + 3 min break: first match of each group `09:00`, second `09:11`, fifteenth `11:34`, no conflicts;
+two groups on one pitch → interleaving `A1,B1,A2,B2…`, no overlap; `shift` from match no. 4 of group A by +10: matches 4–15 of group A +10, group B unchanged, `changed.length===12`;
+`shift` of group A on a shared pitch without the flag → warning; with the flag → group B matches from that point are also moved; negative shift; `findConflicts` detects team and pitch overlaps;
+`generateKnockoutSchedule` for 4 pairs + third place on 2 pitches: QF×4 (2 per pitch), then SF×2, THIRD, FINAL, each stage after the previous one + break.
 
-## index.js  (kierownik)
-Eksportuje wszystko z modułów (`module.exports = { ...config, ...roundrobin, ... }`).
+## index.js  (lead)
+Exports everything from the modules (`module.exports = { ...config, ...roundrobin, ... }`).

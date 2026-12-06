@@ -1,34 +1,34 @@
-name: Błąd
-description: Coś nie działa tak, jak powinno
+name: Bug
+description: Something does not work as it should
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Nie podawaj danych osobowych, haseł ani tokenów. Lukę bezpieczeństwa zgłoś prywatnie (zakładka Security).
+        Do not include personal data, passwords or tokens. Report security vulnerabilities privately (Security tab).
   - type: textarea
-    id: opis
+    id: description
     attributes:
-      label: Co się dzieje
-      description: Opisz błąd i czego oczekiwałeś(-aś).
+      label: What happens
+      description: Describe the bug and what you expected.
     validations:
       required: true
   - type: textarea
-    id: kroki
+    id: steps
     attributes:
-      label: Jak odtworzyć
-      placeholder: "1. Wejdź w …\n2. Kliknij …\n3. Zobacz …"
+      label: How to reproduce
+      placeholder: "1. Go to …\n2. Click …\n3. See …"
     validations:
       required: true
   - type: dropdown
-    id: miejsce
+    id: area
     attributes:
-      label: Gdzie
-      options: [Panel admina, Strona turnieju, Powiadomienia push, Serwer/API, Docker/wdrożenie, Dokumentacja, Inne]
+      label: Where
+      options: [Admin panel, Tournament page, Push notifications, Server/API, Docker/deployment, Documentation, Other]
     validations:
       required: true
   - type: input
-    id: srodowisko
+    id: environment
     attributes:
-      label: Przeglądarka / urządzenie / wersja
-      placeholder: "np. Chrome 130, Android 15, commit abc1234"
+      label: Browser / device / version
+      placeholder: "e.g. Chrome 130, Android 15, commit abc1234"

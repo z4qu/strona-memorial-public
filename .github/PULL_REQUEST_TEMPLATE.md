@@ -1,15 +1,15 @@
-## Co i dlaczego
+## What and why
 
-<!-- Krótki opis zmiany i powód. Powiąż z issue: Closes #… -->
+<!-- Short description of the change and the reason. Link the issue: Closes #… -->
 
-## Jak sprawdzić
+## How to verify
 
-<!-- Kroki lub polecenia; przy zmianach wyglądu dołącz zrzuty (laptop i telefon 360 px) -->
+<!-- Steps or commands; for visual changes attach screenshots (desktop and a 360 px phone) -->
 
-## Lista kontrolna
+## Checklist
 
-- [ ] Testy przechodzą (`cd push-server && node --test`, `node --test admin/bracket-ascii.test.js`)
-- [ ] Brak `innerHTML` z danymi, brak nowych zależności bez uzasadnienia
-- [ ] Brak sekretów, plików `.env`, kopii bazy i danych osobowych
-- [ ] Zaktualizowana dokumentacja / CHANGELOG (jeśli zmiana jest widoczna dla użytkownika)
-- [ ] Zmiany w `auth/`, `docker/`, `Dockerfile` opisane powyżej
+- [ ] Tests pass (`cd push-server && node --test`, `node --test admin/bracket-ascii.test.js`)
+- [ ] No `innerHTML` with data, no new dependencies without justification
+- [ ] No secrets, `.env` files, database copies or personal data
+- [ ] Documentation / CHANGELOG updated (if the change is visible to users)
+- [ ] Changes to `auth/`, `docker/`, `Dockerfile` are described above

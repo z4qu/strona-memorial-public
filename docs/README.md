@@ -1,13 +1,15 @@
-# Dokumentacja
+# Documentation
 
-Krótki zestaw — wszystko, co potrzebne do uruchomienia i prowadzenia turnieju.
+A short set of documents — everything needed to run the site and a tournament.
 
-| Plik | Po co |
-|------|-------|
-| [architektura.md](architektura.md) | Z czego składa się system i jak płyną dane |
-| [wdrozenie.md](wdrozenie.md) | Uruchomienie lokalne, produkcja, aktualizacja, kopie zapasowe |
-| [obsluga-turnieju.md](obsluga-turnieju.md) | Prowadzenie turnieju w panelu admina, krok po kroku |
-| [edycje-i-dane.md](edycje-i-dane.md) | Archiwum edycji, następne edycje, dane prywatne |
-| [bezpieczenstwo.md](bezpieczenstwo.md) | Zabezpieczenia i zasady postępowania z danymi |
+| File | Purpose |
+|------|---------|
+| [architecture.md](architecture.md) | What the system consists of and how data flows |
+| [deployment.md](deployment.md) | Local run, production, updates, backups |
+| [running-a-tournament.md](running-a-tournament.md) | Running a tournament in the admin panel, step by step |
+| [editions-and-data.md](editions-and-data.md) | Edition archive, next editions, private data |
+| [security.md](security.md) | Safeguards and rules for handling data |
 
-Skrypty pomocnicze: `docs/scripts/` (`sync-private-data.sh`, `push-admin.sh`) oraz `deploy.sh` (w repozytorium kodu i w prywatnym repozytorium danych).
+Helper scripts live in `docs/scripts/` (`sync-private-data.sh`, `push-admin.sh`); `deploy.sh` exists both in this repository and in the private data repository.
+
+The site itself (UI, tournament content) is in Polish; documentation is in English.

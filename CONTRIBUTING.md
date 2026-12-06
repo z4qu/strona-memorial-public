@@ -1,14 +1,14 @@
-# Współpraca
+# Contributing
 
-Dziękuję za chęć pomocy! Poniżej to, co ułatwia szybkie przyjęcie zmiany.
+Thanks for wanting to help! The notes below make a change easy to accept.
 
-## Zanim zaczniesz
+## Before you start
 
-- Błąd lub pomysł zgłoś jako **issue** (są szablony). Większe zmiany najpierw omów w issue.
-- **Luki bezpieczeństwa nie zgłaszaj publicznie** — patrz [SECURITY.md](SECURITY.md).
-- Obowiązuje [kodeks postępowania](CODE_OF_CONDUCT.md).
+- Report a bug or an idea as an **issue** (templates are provided). Discuss larger changes in an issue first.
+- **Do not report security vulnerabilities publicly** — see [SECURITY.md](SECURITY.md).
+- The [code of conduct](CODE_OF_CONDUCT.md) applies.
 
-## Środowisko
+## Environment
 
 ```bash
 cp push-server/.env.example push-server/.env
@@ -17,34 +17,34 @@ docker compose up --build -d
 docker compose exec -it push-server node scripts/create-admin.js
 ```
 
-Strona: <http://localhost:8082>, panel: <http://localhost:8082/admin/>. Do testu po HTTP ustaw w `push-server/.env`: `SITE_URL=http://localhost:8082` i `COOKIE_SECURE=0`. Dane próbne: `docs/wdrozenie.md`.
+Site: <http://localhost:8082>, admin panel: <http://localhost:8082/admin/>. For testing over HTTP set `SITE_URL=http://localhost:8082` and `COOKIE_SECURE=0` in `push-server/.env`. Demo data: see [docs/deployment.md](docs/deployment.md).
 
-Testy (Node 24):
+Tests (Node 24):
 
 ```bash
 cd push-server && npm ci && node --test
 node --test admin/bracket-ascii.test.js
 ```
 
-## Zasady kodu
+## Code guidelines
 
-- **Serwer:** bez nowych zależności bez uzasadnienia (korzystamy z wbudowanych `node:sqlite`, `node:test`, `node:crypto`). Logika turnieju w czystych funkcjach (`push-server/tournament/`), zapytania w `db/repo/`, reguły w `service/`, trasy cienkie. Nowe zachowanie = test.
-- **Panel i strony:** czysty JS bez bibliotek i bundlera. **Zero `innerHTML` z danymi** — dane wstawiaj przez `textContent` / `Admin.el`. Szczegóły: [admin/contract.md](admin/contract.md).
-- **Bezpieczeństwo:** nie osłabiaj sprawdzania sesji, `Origin`, limitów ani nagłówków; zmiany w `auth/`, `docker/` i `Dockerfile` opisz w PR.
-- **Język:** interfejs i dokumentacja po polsku; nazwy w kodzie angielskie lub polskie zgodnie z otoczeniem.
-- Punkty w tabelach są na stałe 3/1/0.
+- **Server:** no new dependencies without justification (we use the built-in `node:sqlite`, `node:test`, `node:crypto`). Tournament logic in pure functions (`push-server/tournament/`), queries in `db/repo/`, rules in `service/`, thin routes. New behaviour comes with a test.
+- **Panel and pages:** plain JS, no libraries or bundler. **No `innerHTML` with data** — insert data with `textContent` / `Admin.el`. Details: [admin/contract.md](admin/contract.md).
+- **Security:** do not weaken session checks, `Origin` checks, rate limits or headers; describe changes to `auth/`, `docker/` and `Dockerfile` in the PR.
+- **Language:** the site UI is in Polish; documentation and new code comments in English (existing Polish comments are fine to leave).
+- Points in standings are fixed at 3/1/0.
 
-## Czego nie commitować
+## What never to commit
 
-Nigdy: plików `.env`, kluczy i tokenów, kopii bazy (`*.db`), nazwisk, telefonów, danych płatności, składów z nazwiskami, raportów z danymi osobowymi. Prawdziwe dane żyją w osobnym repozytorium prywatnym.
+`.env` files, keys and tokens, database copies (`*.db`), names, phone numbers, payment data, rosters with names, reports with personal data. Real data lives in a separate private repository.
 
-## Commity i Pull Requesty
+## Commits and pull requests
 
-- Małe, tematyczne PR-y. Komunikat commita po polsku, tryb rozkazujący, najlepiej `typ(zakres): opis` (np. `feat(admin): …`, `fix(turniej): …`, `docs: …`, `security: …`).
-- Przed PR: testy przechodzą, opisz co i dlaczego, dołącz zrzut ekranu przy zmianach wyglądu (laptop i telefon 360 px).
-- Aktualizuj dokumentację w `docs/` i [CHANGELOG.md](CHANGELOG.md), gdy zmiana jest widoczna dla użytkownika.
-- Obrazy Docker: `docker build --no-cache` przed oceną podatności (workflow „Obrazy Docker” uruchamiasz ręcznie w zakładce Actions).
+- Small, focused PRs. Commit messages in the imperative, ideally `type(scope): description` (e.g. `feat(admin): …`, `fix(tournament): …`, `docs: …`, `security: …`).
+- Before opening a PR: tests pass, explain what and why, attach screenshots for visual changes (desktop and a 360 px phone).
+- Update the documentation in `docs/` and [CHANGELOG.md](CHANGELOG.md) when a change is visible to users.
+- Docker images: build with `--no-cache` before judging vulnerabilities (the "Docker images" workflow is run manually from the Actions tab).
 
-## Licencja
+## License
 
-Wysyłając zmianę, zgadzasz się na jej licencjonowanie na zasadach [MIT](LICENSE).
+By submitting a change you agree to license it under the [MIT license](LICENSE).

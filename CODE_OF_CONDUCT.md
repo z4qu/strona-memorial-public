@@ -1,28 +1,28 @@
-# Kodeks postępowania
+# Code of Conduct
 
-Projekt przyjmuje zasady [Contributor Covenant 2.1](https://www.contributor-covenant.org/pl/version/2/1/code_of_conduct/) (wersja polska pod tym adresem jest obowiązującą pełną treścią). Poniżej streszczenie.
+This project adopts the [Contributor Covenant 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/) (the full text at that address is authoritative). A summary follows.
 
-## Nasze zobowiązanie
+## Our pledge
 
-Chcemy, by udział w projekcie był wolny od nękania — niezależnie od wieku, wyglądu, niepełnosprawności, pochodzenia, płci, doświadczenia, narodowości, poglądów czy orientacji.
+We want participation in this project to be free of harassment — regardless of age, appearance, disability, background, gender, experience, nationality, beliefs or orientation.
 
-## Oczekiwane zachowania
+## Expected behaviour
 
-- Uprzejmość i szacunek, konstruktywna krytyka, uznanie pracy innych.
-- Branie odpowiedzialności za błędy i wyciąganie wniosków.
-- Skupienie na tym, co dobre dla projektu i społeczności.
+- Be kind and respectful, give constructive feedback, acknowledge the work of others.
+- Take responsibility for mistakes and learn from them.
+- Focus on what is best for the project and the community.
 
-## Niedopuszczalne zachowania
+## Unacceptable behaviour
 
-- Obelgi, wyśmiewanie, nękanie, groźby, seksualizacja.
-- Publikowanie cudzych danych osobowych (telefony, adresy, składy z nazwiskami) bez zgody.
-- Spam i inne zachowania nieprofesjonalne w przestrzeni projektu.
+- Insults, mockery, harassment, threats, sexualisation.
+- Publishing other people's personal data (phone numbers, addresses, rosters with names) without consent.
+- Spam and other unprofessional conduct in project spaces.
 
-## Egzekwowanie
+## Enforcement
 
-Utrzymujący projekt mogą usuwać komentarze, issue, PR-y i commity niezgodne z kodeksem oraz blokować osoby, które go łamią.
+Maintainers may remove comments, issues, pull requests and commits that violate this code, and block people who break it.
 
-Naruszenia zgłaszaj prywatnie przez zgłoszenie bezpieczeństwa GitHub
-(<https://github.com/z4qu/strona-memorial-public/security/advisories/new>) lub wiadomością do właściciela repozytorium na GitHubie. Każde zgłoszenie zostanie rozpatrzone poufnie i bezstronnie.
+Report violations privately through GitHub's security advisory form
+(<https://github.com/z4qu/strona-memorial-public/security/advisories/new>) or by messaging the repository owner on GitHub. Every report will be handled confidentially and impartially.
 
-Kodeks obowiązuje we wszystkich przestrzeniach projektu (issue, PR, dyskusje) oraz gdy ktoś publicznie reprezentuje projekt.
+The code applies in all project spaces (issues, pull requests, discussions) and when someone publicly represents the project.
