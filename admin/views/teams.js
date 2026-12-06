@@ -1,6 +1,6 @@
 /**
- * admin/views/teams.js — widok „Drużyny” panelu admina: lista drużyn, dodawanie,
- * edytor zgłoszenia (wpisowe, płatność, protokół), trener/kierownik i skład zawodników.
+ * admin/views/teams.js — widok „Drużyny” panelu admina: podsumowanie zgłoszeń, karty drużyn,
+ * dodawanie, edytor zgłoszenia (dane, płatność, protokół, zawodnicy, sztab) w oknie modalnym.
  * Kontrakt: admin/contract.md. Dane wstawiane wyłącznie przez Admin.el (bez innerHTML).
  */
 (function () {
@@ -18,11 +18,18 @@
   const MIN_PLAYER_ROWS = 6;
 
   const toInt = (v) => Math.max(0, Math.round(Number(v) || 0));
+  /** Pole liczby osób: puste = null (a nie 0). */
+  const isBlank = (v) => String(v == null ? '' : v).trim() === '';
+  const intOrNull = (v) => (isBlank(v) ? null : toInt(v));
   const maxPlayersOf = (v) => (Number(v) > 0 ? Number(v) : Infinity);
   const fmtMax = (m) => (Number.isFinite(m) ? String(m) : '?');
 
   function field(label, control) {
     return Admin.el('label', { class: 'field' }, Admin.el('span', null, label), control);
+  }
+
+  function section(title, ...children) {
+    return Admin.el('section', { class: 'card' }, Admin.el('h3', null, title), ...children);
   }
 
   function input(type, value, opts) {
@@ -43,25 +50,58 @@
     return Admin.el('span', { class: 'badge ' + p.cls }, p.label);
   }
 
-  // ── lista drużyn ──────────────────────────────────────────────────────
-  function teamRow(t, ctx, maxP) {
-    const open = () => openEditor(t.id, ctx);
-    return Admin.el('tr', {
-      class: 'clickable' + (t.isReserve ? ' reserve' : ''),
-      tabindex: 0,
-      onclick: open,
-      onkeydown: (e) => { if (e.key === 'Enter') open(); },
-    },
-      Admin.el('td', { class: 'num' }, t.listNo),
-      Admin.el('td', null, t.name, ' ', t.isReserve ? Admin.el('span', { class: 'badge warn' }, 'rezerwowa') : null),
-      Admin.el('td', null, t.contactPerson || '—'),
-      Admin.el('td', { class: 'num' }, t.peopleCount),
-      Admin.el('td', null,
-        Admin.el('span', { class: 'badge ' + (t.paid ? 'ok' : 'warn') }, t.paid ? '✅ opłacone' : '⏳ nieopłacone'),
-        ' ', `${t.feeAmount || 0} zł`),
-      Admin.el('td', null, protoBadge(t.protocolStatus)),
-      Admin.el('td', { class: 'num' }, `${(t.players || []).length} / ${fmtMax(maxP)}`),
-    );
+  function paidBadge(t) {
+    return Admin.el('span', { class: 'badge ' + (t.paid ? 'ok' : 'warn') }, t.paid ? '✅ opłacone' : '⏳ nieopłacone');
+  }
+
+  // ── podsumowanie i lista kontrolna ────────────────────────────────────
+  function checkRow(ok, label, badgeText, badgeCls) {
+    return Admin.el('div', { class: 'check' },
+      Admin.el('span', { class: 'dot', 'aria-hidden': 'true' }, ok ? '✅' : '⏳'),
+      Admin.el('span', { style: 'flex:1' }, label),
+      Admin.el('span', { class: 'badge ' + badgeCls }, badgeText));
+  }
+
+  function summaryCard(data, teams, mainCount, reserveCount) {
+    const limit = data.teamLimit == null ? null : data.teamLimit;
+    const paidCount = teams.filter((t) => t.paid).length;
+    const protoCount = teams.filter((t) => t.protocolStatus === 'WPISANY').length;
+    const full = limit != null && mainCount >= limit;
+    const allPaid = teams.length > 0 && paidCount === teams.length;
+    const allProto = teams.length > 0 && protoCount === teams.length;
+    return Admin.el('section', { class: 'card' },
+      Admin.el('h3', null, 'Zgłoszenia'),
+      checkRow(full, 'Zgłoszone (lista główna)', `${mainCount} z ${limit == null ? '—' : limit}`, full ? 'ok' : 'accent'),
+      checkRow(allPaid, 'Opłacone', `${paidCount} z ${teams.length}`, allPaid ? 'ok' : 'warn'),
+      checkRow(allProto, 'Protokoły wpisane', `${protoCount} z ${teams.length}`, allProto ? 'ok' : 'warn'),
+      Admin.el('div', { class: 'check' },
+        Admin.el('span', { class: 'dot', 'aria-hidden': 'true' }, '•'),
+        Admin.el('span', { style: 'flex:1' }, 'Rezerwa'),
+        Admin.el('span', { class: 'badge ' + (reserveCount ? 'accent' : 'muted') }, String(reserveCount))));
+  }
+
+  // ── karta drużyny ─────────────────────────────────────────────────────
+  function teamCard(t, ctx, maxP) {
+    const playersN = (t.players || []).length;
+    const contact = t.contactPerson || '—';
+    return Admin.el('article', { class: 'card' },
+      Admin.el('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:var(--space-2)' },
+        Admin.el('span', { class: 'badge muted' }, `Nr ${t.listNo}`),
+        t.isReserve ? Admin.el('span', { class: 'badge accent' }, 'Rezerwa') : null),
+      Admin.el('div', { class: 'team', style: 'font-size:1.15rem;overflow-wrap:anywhere;margin-bottom:var(--space-3)' }, t.name),
+      Admin.el('div', { class: 'row', style: 'margin-bottom:var(--space-3)' },
+        paidBadge(t),
+        protoBadge(t.protocolStatus),
+        Admin.el('span', { class: 'badge ' + (playersN ? 'ok' : 'warn') }, `Zawodnicy ${playersN} / ${fmtMax(maxP)}`)),
+      Admin.el('div', { class: 'summary' },
+        Admin.el('div', null, `Kontakt: ${contact}${t.phone ? ' · ' + t.phone : ''}`),
+        Admin.el('div', null, `Osób: ${t.peopleCount == null ? '—' : t.peopleCount} · Wpisowe: ${t.feeAmount || 0} zł`)),
+      Admin.el('div', { class: 'row end', style: 'margin-top:var(--space-3);margin-bottom:0' },
+        Admin.el('button', {
+          type: 'button', class: 'btn small primary',
+          'aria-label': `Edytuj drużynę ${t.name}`,
+          onclick: () => openEditor(t.id, ctx),
+        }, 'Edytuj')));
   }
 
   // ── dodawanie drużyny ─────────────────────────────────────────────────
@@ -76,7 +116,7 @@
         field('Nazwa drużyny (wymagana)', name),
         field('Osoba kontaktowa', contact),
         field('Telefon', phone),
-        field('Ilość osób', people)),
+        field('Liczba osób (puste = nie podano)', people)),
       actions: [
         { label: 'Anuluj' },
         {
@@ -88,7 +128,7 @@
               name: n,
               contactPerson: contact.value.trim() || undefined,
               phone: phone.value.trim() || undefined,
-              peopleCount: toInt(people.value),
+              peopleCount: isBlank(people.value) ? undefined : toInt(people.value),
             });
             Admin.toast('Dodano drużynę', 'ok');
             ctx.refresh();
@@ -109,7 +149,7 @@
     const ro = !!ctx.readOnly;
     const max = maxPlayersOf(data.maxPlayers || (ctx.tournament && ctx.tournament.settings && ctx.tournament.settings.maxPlayers));
 
-    // Zgłoszenie
+    // Dane zgłoszenia (pole liczby osób: null → puste pole, bez 0)
     const f = {
       name: input('text', team.name, { disabled: ro, required: true }),
       regAt: input('datetime-local', team.registeredAt ? String(team.registeredAt).slice(0, 16) : '', { disabled: ro }),
@@ -197,7 +237,7 @@
           registeredAt: f.regAt.value ? `${f.regAt.value}:00.000Z` : null,
           contactPerson: f.contact.value.trim() || null,
           phone: f.phone.value.trim() || null,
-          peopleCount: toInt(f.people.value),
+          peopleCount: intOrNull(f.people.value),
           feeAmount: toInt(f.fee.value),
           paid: f.paid.checked,
           payMethod: f.pay.value || null,
@@ -232,31 +272,33 @@
 
     const body = Admin.el('div', null,
       ro ? Admin.el('p', { class: 'muted' }, 'Turniej zarchiwizowany — dane są tylko do odczytu.') : null,
-      Admin.el('section', { class: 'card' },
-        Admin.el('h3', null, 'Zgłoszenie'),
+      section('Dane',
         Admin.el('div', { class: 'form-grid' },
           field('Nazwa drużyny', f.name),
           field('Data zgłoszenia', f.regAt),
           field('Osoba do kontaktu', f.contact),
           field('Telefon', f.phone),
-          field('Ilość osób', f.people),
-          field('Wpisowe (zł)', f.fee),
-          Admin.el('label', { class: 'inline' }, f.paid, Admin.el('span', null, 'Opłacone')),
-          field('Forma płatności', f.pay),
-          field('Protokół drużyny', f.proto),
+          field('Liczba osób (puste = nie podano)', f.people),
           field('Notatka', f.note))),
-      Admin.el('section', { class: 'card' },
-        Admin.el('h3', null, 'Trener i kierownik'),
+      section('Płatność',
         Admin.el('div', { class: 'form-grid' },
-          STAFF_ROLES.map(([role, lab]) => [
-            field(`${lab} — imię`, staffIn[role].first),
-            field(`${lab} — nazwisko`, staffIn[role].last),
-            field(`${lab} — telefon`, staffIn[role].phone),
-          ]))),
-      Admin.el('section', { class: 'card' },
-        Admin.el('h3', null, 'Zawodnicy'),
+          field('Wpisowe (zł)', f.fee),
+          field('Forma płatności', f.pay),
+          Admin.el('label', { class: 'inline', style: 'align-self:end;min-height:44px' }, f.paid, Admin.el('span', null, 'Opłacone')))),
+      section('Protokół',
+        Admin.el('div', { class: 'form-grid' },
+          field('Protokół drużyny', f.proto))),
+      section('Zawodnicy',
         countEl,
-        playersBox));
+        playersBox),
+      section('Sztab',
+        STAFF_ROLES.map(([role, lab]) => [
+          Admin.el('p', { class: 'summary', style: 'margin-bottom:var(--space-2)' }, Admin.el('strong', null, lab)),
+          Admin.el('div', { class: 'form-grid', style: 'margin-bottom:var(--space-4)' },
+            field('Imię', staffIn[role].first),
+            field('Nazwisko', staffIn[role].last),
+            field('Telefon', staffIn[role].phone)),
+        ])));
 
     const actions = ro
       ? [{ label: 'Zamknij' }]
@@ -278,25 +320,22 @@
       const mainCount = teams.filter((t) => !t.isReserve).length;
       const reserveCount = teams.length - mainCount;
 
-      container.appendChild(Admin.el('div', { class: 'row' },
-        Admin.el('span', { class: 'spacer' },
-          `Lista główna: ${mainCount} z limitu ${data.teamLimit == null ? '—' : data.teamLimit}; rezerwowa: ${reserveCount}`),
+      container.appendChild(summaryCard(data, teams, mainCount, reserveCount));
+      container.appendChild(Admin.el('div', { class: 'row end' },
         Admin.el('button', {
-          type: 'button', class: 'btn primary', disabled: !!ctx.readOnly,
+          type: 'button', class: 'btn primary',
+          style: 'min-height:52px;padding:var(--space-3) var(--space-5);font-size:1.05rem',
+          disabled: !!ctx.readOnly,
           onclick: () => openAddModal(ctx),
-        }, 'Dodaj drużynę')));
+        }, '+ Dodaj drużynę')));
 
       if (!teams.length) {
         container.appendChild(Admin.el('p', { class: 'muted' }, 'Brak drużyn. Dodaj pierwszą drużynę przyciskiem powyżej.'));
         return;
       }
 
-      const head = ['Lp', 'Nazwa', 'Osoba kontaktowa', 'Osób', 'Wpisowe / płatność', 'Protokół', 'Zawodnicy']
-        .map((h) => Admin.el('th', null, h));
-      container.appendChild(Admin.el('div', { class: 'table-wrap' },
-        Admin.el('table', { class: 't' },
-          Admin.el('thead', null, Admin.el('tr', null, head)),
-          Admin.el('tbody', null, teams.map((t) => teamRow(t, ctx, maxP))))));
+      container.appendChild(Admin.el('div', { class: 'grid three' },
+        teams.map((t) => teamCard(t, ctx, maxP))));
     },
   });
 })();

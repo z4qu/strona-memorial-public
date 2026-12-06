@@ -217,12 +217,83 @@
     Admin.showLogin();
   };
 
+  // ── menu: laptop (>= 900 px) = boczne menu ze wszystkimi pozycjami;
+  //    telefon = dolny pasek z głównymi zakładkami + przycisk „Więcej” (rzadsze pozycje)
+  const NAV_ICON = { home: '🏠', teams: '👥', groups: '🧩', schedule: '📅', knockout: '🏆', tables: '📊', tournaments: '🗂️', settings: '⚙️', users: '👤' };
+  const NAV_SHORT = { home: 'Start', teams: 'Drużyny', schedule: 'Mecze', knockout: 'Puchar', tables: 'Tabele' };
+  const NAV_MAIN = new Set(['home', 'teams', 'schedule', 'knockout', 'tables']);
+  const BAR_LINK_STYLE = { flexDirection: 'column', justifyContent: 'center', gap: '2px', flex: '1 1 0', minWidth: '0', padding: '6px 2px', fontSize: '.7rem', lineHeight: '1.15', textAlign: 'center' };
+  const wideMQ = window.matchMedia ? window.matchMedia('(min-width: 900px)') : null;
+  const isWide = () => (wideMQ ? wideMQ.matches : true);
+
+  /** mode: 'side' (boczne menu), 'bar' (dolny pasek, krótka etykieta), 'menu' (pozycja w „Więcej”). */
+  function navItem(id, label, mode) {
+    const active = id === Admin.current;
+    const bar = mode === 'bar';
+    const icon = Admin.el('span', { class: 'nav-icon', 'aria-hidden': 'true' }, NAV_ICON[id] || '');
+    const name = Admin.el('span', { class: 'nav-label' }, bar ? (NAV_SHORT[id] || label) : label);
+    const a = Admin.el('a', {
+      href: '#/' + id,
+      class: active ? 'active' : null,
+      'aria-current': active ? 'page' : null,
+      'aria-label': label,
+    }, icon, bar ? null : ' ', name);
+    if (bar) {
+      Object.assign(a.style, BAR_LINK_STYLE);
+      Object.assign(name.style, { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '100%' });
+    }
+    if (mode === 'menu') a.addEventListener('click', () => setMoreOpen(false));
+    return a;
+  }
+
+  function setMoreOpen(open) {
+    const nav = document.getElementById('nav');
+    const btn = nav && nav.querySelector('.nav-more');
+    const menu = nav && nav.querySelector('.nav-more-menu');
+    if (!btn || !menu) return;
+    menu.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  // zamknięcie „Więcej”: klik poza menu oraz Esc (gdy nie ma otwartego okna modalnego)
+  document.addEventListener('click', (e) => {
+    const nav = document.getElementById('nav');
+    const menu = nav && nav.querySelector('.nav-more-menu');
+    if (menu && !menu.hidden && !nav.contains(e.target)) setMoreOpen(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || document.querySelector('.overlay')) return;
+    const nav = document.getElementById('nav');
+    const btn = nav && nav.querySelector('.nav-more');
+    const menu = nav && nav.querySelector('.nav-more-menu');
+    if (menu && !menu.hidden) { setMoreOpen(false); if (btn) btn.focus(); }
+  });
+  if (wideMQ) {
+    const onLayout = () => renderChrome();
+    if (wideMQ.addEventListener) wideMQ.addEventListener('change', onLayout);
+    else wideMQ.addListener(onLayout);
+  }
+
   // ── powłoka ───────────────────────────────────────────────────────────
   function renderChrome() {
     const nav = document.getElementById('nav');
     Admin.clear(nav);
-    for (const [id, label] of NAV) {
-      nav.appendChild(Admin.el('a', { href: '#/' + id, class: id === Admin.current ? 'active' : null, 'aria-current': id === Admin.current ? 'page' : null }, label));
+    if (isWide()) {
+      for (const [id, label] of NAV) nav.appendChild(navItem(id, label, 'side'));
+    } else {
+      for (const [id, label] of NAV) if (NAV_MAIN.has(id)) nav.appendChild(navItem(id, label, 'bar'));
+      const rest = NAV.filter(([id]) => !NAV_MAIN.has(id));
+      const restActive = rest.some(([id]) => id === Admin.current);
+      const menu = Admin.el('div', { class: 'nav-more-menu', id: 'nav-more-menu', hidden: true },
+        rest.map(([id, label]) => navItem(id, label, 'menu')));
+      const btn = Admin.el('button', {
+        type: 'button', class: 'nav-more', 'aria-expanded': 'false', 'aria-haspopup': 'true', 'aria-controls': 'nav-more-menu',
+        onclick: () => setMoreOpen(menu.hidden),
+      }, Admin.el('span', { class: 'nav-icon', 'aria-hidden': 'true' }, '⋯'), Admin.el('span', { class: 'nav-label' }, 'Więcej'));
+      Object.assign(btn.style, BAR_LINK_STYLE);
+      if (restActive) Object.assign(btn.style, { background: 'var(--accent)', color: 'var(--accent-text)' });
+      nav.appendChild(btn);
+      nav.appendChild(menu);
     }
     const sel = document.getElementById('tournament-select');
     Admin.clear(sel);

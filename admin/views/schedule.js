@@ -1,13 +1,19 @@
 /**
- * admin/views/schedule.js — widok „Terminarz”: akcje (generuj, drukuj), karty grup, karty fazy pucharowej.
- * Dane: GET /admin/tournaments/:tid/matches. Kontrakt: admin/contract.md. Dane wstawiane wyłącznie przez Admin.el.
+ * admin/views/schedule.js — widok „Terminarz”: karta akcji (generuj, drukuj), filtry jako przyciski,
+ * karty grup i fazy pucharowej z wierszami meczów. Dane: GET /admin/tournaments/:tid/matches.
+ * Kontrakt: admin/contract.md. Dane wstawiane wyłącznie przez Admin.el (textContent).
  */
 (function () {
   'use strict';
 
   const GROUP = 'GROUP';
   const KO_STAGES = ['R16', 'QF', 'SF', 'THIRD', 'FINAL'];
-  const ICONS = { scheduled: '⏳', in_progress: '🟡', awaiting_result: '✏️', approved: '✅' };
+  const STATE_BADGE = {
+    scheduled: ['zaplanowany', 'muted'],
+    in_progress: ['trwa', 'accent'],
+    awaiting_result: ['czeka na wynik', 'warn'],
+    approved: ['zatwierdzony', 'ok'],
+  };
 
   const srcLabel = (src) => String(src || '').replace(/^W:/, 'zw. ').replace(/^L:/, 'przegr. ');
 
@@ -130,7 +136,7 @@
     menu = Admin.modal({ title: `Mecz ${m.code}`, body: Admin.el('div', { class: 'grid' }, items) });
   }
 
-  // ── wiersz meczu i karty ─────────────────────────────────────────────
+  // ── wiersz meczu: czas/boisko (mały tekst) · stan · drużyny + wynik · duży przycisk ──
   function matchRow(m, env) {
     const { ctx } = env;
     const open = () => {
@@ -138,41 +144,52 @@
       else Admin.toast('Drużyny tego meczu nie są jeszcze znane');
     };
     const side = (name, src, right) => Admin.el('div', {
-      class: 'team' + (right ? ' right' : '') + (name ? '' : ' muted'),
+      style: 'overflow-wrap:anywhere;font-weight:600;line-height:1.25;min-width:0'
+        + (right ? ';text-align:right' : '')
+        + (name ? '' : ';color:var(--muted);font-weight:400'),
     }, name || srcLabel(src) || '–');
 
-    const stateText = Admin.stateLabel(m.state);
+    const [stateText, stateCls] = STATE_BADGE[m.state] || [String(m.state || '–'), 'muted'];
+    const pts = pointsText(m, (ctx.tournament && ctx.tournament.settings) || {});
+    const btnLabel = ctx.readOnly ? 'Podgląd' : (m.approved ? 'Popraw' : 'Wpisz wynik');
     const menuBtn = Admin.el('button', {
       type: 'button', class: 'icon-btn', 'aria-label': 'Akcje meczu',
       onclick: (e) => { e.stopPropagation(); openMenu(m, env); },
     }, '⋮');
 
-    const row = Admin.el('div', {
-      class: 'match-row', role: 'button', tabindex: '0',
-      style: m.state === 'awaiting_result' ? 'font-weight:700' : null,
-      onclick: open,
-      onkeydown: (e) => {
-        if (e.target === row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(); }
-      },
+    return Admin.el('div', {
+      class: 'match-item', 'data-state': m.state || '',
+      style: 'display:flex;flex-direction:column;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)',
     },
-    Admin.el('div', { class: 'meta' }, Admin.el('div', null, Admin.fmtTime(m.start)), Admin.el('div', null, m.code || '')),
-    side(m.team1Name, m.src1, false),
-    Admin.el('div', { class: 'score' }, scoreText(m)),
-    side(m.team2Name, m.src2, true),
-    Admin.el('div', { class: 'pts' }, pointsText(m, (ctx.tournament && ctx.tournament.settings) || {})),
-    Admin.el('div', { style: 'display:flex;gap:.2rem;align-items:center;justify-content:flex-end' },
-      Admin.el('span', { role: 'img', title: stateText, 'aria-label': stateText }, ICONS[m.state] || '•'),
-      menuBtn));
-    return row;
+    Admin.el('div', { style: 'display:flex;align-items:center;gap:8px;flex-wrap:wrap' },
+      Admin.el('div', { class: 'muted', style: 'flex:1 1 8rem;min-width:0;font-size:.85rem;line-height:1.35' },
+        Admin.el('div', null, `${Admin.fmtTime(m.start)} · ${m.pitchName || 'boisko –'}`),
+        Admin.el('div', null, m.code || '')),
+      Admin.el('span', { class: 'badge ' + stateCls }, stateText),
+      menuBtn),
+    Admin.el('div', { style: 'display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px' },
+      side(m.team1Name, m.src1, false),
+      Admin.el('div', { style: 'text-align:center;min-width:4.5rem' },
+        Admin.el('div', { style: 'font-weight:800;font-size:1.3rem;font-variant-numeric:tabular-nums' }, scoreText(m)),
+        pts ? Admin.el('div', { class: 'muted', style: 'font-size:.78rem' }, pts) : null),
+      side(m.team2Name, m.src2, true)),
+    Admin.el('button', {
+      type: 'button', class: m.approved || ctx.readOnly ? 'btn' : 'btn primary',
+      style: 'width:100%;min-height:48px',
+      onclick: open,
+    }, btnLabel));
   }
 
   function card(title, list, env) {
     return Admin.el('div', { class: 'card' }, Admin.el('h3', null, title), list.map((m) => matchRow(m, env)));
   }
 
+  // ── karta akcji (na górze) ───────────────────────────────────────────
   function actionBar(env, now) {
     const { ctx } = env;
-    const genBtn = Admin.el('button', { type: 'button', class: 'btn primary', disabled: ctx.readOnly }, 'Generuj terminarz');
+    const genBtn = Admin.el('button', {
+      type: 'button', class: 'btn primary', style: 'min-height:48px', disabled: ctx.readOnly,
+    }, 'Generuj terminarz');
     genBtn.addEventListener('click', async () => {
       if (env.matches.length && !(await Admin.confirm('Terminarz zostanie wygenerowany od nowa'))) return;
       await Admin.busy(genBtn, async () => {
@@ -182,7 +199,7 @@
       });
     });
 
-    const sel = Admin.el('select', { 'aria-label': 'Zakres wydruku' },
+    const sel = Admin.el('select', { 'aria-label': 'Zakres wydruku', style: 'width:auto;min-width:12rem' },
       Admin.el('option', { value: 'all' }, 'Wszystkie'),
       env.groupNames.map((g) => Admin.el('option', { value: 'group:' + g }, 'Grupa ' + g)));
     const printBtn = Admin.el('button', {
@@ -190,13 +207,20 @@
     }, 'Drukuj protokoły');
 
     return Admin.el('div', { class: 'card' },
+      Admin.el('h3', null, 'Akcje'),
       Admin.el('div', { class: 'row' },
         genBtn,
-        Admin.el('span', { class: 'spacer' }),
-        Admin.el('label', { class: 'inline' }, Admin.el('span', { class: 'muted' }, 'Zakres:'), sel),
-        printBtn,
-        now ? Admin.el('span', { class: 'muted' }, `Teraz: ${Admin.fmtTime(now)}`) : null));
+        now ? Admin.el('span', { class: 'muted' }, `Teraz: ${Admin.fmtTime(now)}`) : null),
+      Admin.el('div', { class: 'row', style: 'margin-bottom:0' },
+        Admin.el('label', { class: 'inline' }, Admin.el('span', { class: 'muted' }, 'Zakres wydruku:'), sel),
+        printBtn));
   }
+
+  // przycisk-chip filtra: aktywny = wypełniony (primary), nieaktywny = obrys
+  const chip = (label, active, onPick) => Admin.el('button', {
+    type: 'button', class: 'btn small ' + (active ? 'primary' : 'ghost'),
+    'aria-pressed': active ? 'true' : 'false', onclick: onPick,
+  }, label);
 
   Admin.register('schedule', {
     async render(container, ctx) {
@@ -212,15 +236,65 @@
         return;
       }
 
-      for (const name of groupNames) {
-        const list = matches.filter((m) => m.stage === GROUP && m.groupName === name).sort(byStart);
-        const pitch = (list.find((m) => m.pitchName) || {}).pitchName;
-        container.appendChild(card(`Grupa ${name}` + (pitch ? ` · ${pitch}` : ''), list, env));
-      }
-      for (const stage of KO_STAGES) {
-        const list = matches.filter((m) => m.stage === stage).sort(byStart);
-        if (list.length) container.appendChild(card(Admin.stageLabel(stage), list, env));
-      }
+      // filtry: stan, grupa/faza, boisko (przyciski przełączane; wybory łączą się przez AND)
+      const filter = { status: 'all', scope: 'all', pitch: 'all' };
+      const filterBox = Admin.el('div', { class: 'card' });
+      const listBox = Admin.el('div', null);
+
+      const statusOpts = [
+        { value: 'all', label: 'Wszystkie' },
+        { value: 'todo', label: 'Do wpisania' },
+        { value: 'done', label: 'Zatwierdzone' },
+      ];
+      const scopeOpts = [{ value: 'all', label: 'Wszystkie' }].concat(
+        groupNames.map((g) => ({ value: 'group:' + g, label: 'Grupa ' + g })),
+        KO_STAGES.filter((s) => matches.some((m) => m.stage === s))
+          .map((s) => ({ value: 'stage:' + s, label: Admin.stageLabel(s) })));
+      const pitchOpts = [{ value: 'all', label: 'Wszystkie' }]
+        .concat(env.pitches.map((p) => ({ value: String(p.id), label: p.name })));
+
+      const passes = (m) => {
+        if (filter.status === 'todo' && m.approved) return false;
+        if (filter.status === 'done' && !m.approved) return false;
+        if (filter.scope !== 'all') {
+          const cut = filter.scope.indexOf(':');
+          const kind = filter.scope.slice(0, cut);
+          const val = filter.scope.slice(cut + 1);
+          if (kind === 'group' ? !(m.stage === GROUP && m.groupName === val) : m.stage !== val) return false;
+        }
+        if (filter.pitch !== 'all' && String(m.pitchId) !== filter.pitch) return false;
+        return true;
+      };
+
+      const chipRow = (label, opts, key) => Admin.el('div', { class: 'row', style: 'margin-bottom:8px' },
+        Admin.el('span', { class: 'muted', style: 'min-width:6.5rem;font-size:.9rem' }, label),
+        opts.map((o) => chip(o.label, filter[key] === o.value, () => { filter[key] = o.value; redraw(); })));
+
+      const redraw = () => {
+        Admin.clear(filterBox);
+        filterBox.appendChild(Admin.el('h3', null, 'Filtry'));
+        filterBox.appendChild(chipRow('Stan', statusOpts, 'status'));
+        filterBox.appendChild(chipRow('Grupa / faza', scopeOpts, 'scope'));
+        if (env.pitches.length > 1) filterBox.appendChild(chipRow('Boisko', pitchOpts, 'pitch'));
+
+        Admin.clear(listBox);
+        const shown = matches.filter(passes);
+        if (!shown.length) listBox.appendChild(Admin.el('p', { class: 'muted' }, 'Brak meczów dla wybranych filtrów.'));
+        for (const name of groupNames) {
+          const list = shown.filter((m) => m.stage === GROUP && m.groupName === name).sort(byStart);
+          if (!list.length) continue;
+          const pitch = (matches.find((m) => m.stage === GROUP && m.groupName === name && m.pitchName) || {}).pitchName;
+          listBox.appendChild(card(`Grupa ${name}` + (pitch ? ` · ${pitch}` : ''), list, env));
+        }
+        for (const stage of KO_STAGES) {
+          const list = shown.filter((m) => m.stage === stage).sort(byStart);
+          if (list.length) listBox.appendChild(card(Admin.stageLabel(stage), list, env));
+        }
+      };
+
+      container.appendChild(filterBox);
+      container.appendChild(listBox);
+      redraw();
     },
   });
 })();

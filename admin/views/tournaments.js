@@ -1,5 +1,5 @@
 /**
- * admin/views/tournaments.js — widok „Turnieje”: lista turniejów (wybierz, aktywuj, archiwizuj, usuń)
+ * admin/views/tournaments.js — widok „Turnieje”: lista turniejów jako karty (wybierz, aktywuj, archiwizuj, usuń szkic)
  * oraz kreator nowego turnieju (5 kroków). Kontrakt: admin/contract.md.
  * Działa także przy tid === null (brak wybranego turnieju).
  */
@@ -16,9 +16,8 @@
     return Admin.el('span', { class: kind ? 'badge ' + kind : 'badge' }, label);
   }
 
-  function card(...children) {
-    return Admin.el('section', { class: 'card' }, children);
-  }
+  // krótki opis pomocniczy pod polem (.muted)
+  const help = (text) => Admin.el('small', { class: 'muted', style: 'font-size:.85rem;line-height:1.35' }, text);
 
   function groupsWord(n) {
     if (n === 1) return 'grupa';
@@ -84,23 +83,28 @@
       const b = Admin.el('button', { type: 'button', class: 'btn small' + (extra ? ' ' + extra : ''), onclick: (e) => onClick(t, e.currentTarget, ctx) }, label);
       btns.push(b);
     };
-    btn('Wybierz', selectTournament);
+    btn('Wybierz', selectTournament, 'primary');
     if (t.status === 'DRAFT') btn('Aktywuj', activateTournament);
     if (t.status === 'ACTIVE') btn('Archiwizuj', archiveTournament);
     if (t.status === 'DRAFT') btn('Usuń', deleteTournament, 'danger');
     return Admin.el('div', { class: 'row' }, btns);
   }
 
-  function listTable(list, ctx) {
-    const head = ['Rok', 'Nazwa', 'Data', 'Status', 'Akcje'];
-    return Admin.el('div', { class: 'table-wrap' }, Admin.el('table', { class: 't' },
-      Admin.el('thead', null, Admin.el('tr', null, head.map((h) => Admin.el('th', { scope: 'col' }, h)))),
-      Admin.el('tbody', null, list.map((t) => Admin.el('tr', null,
-        Admin.el('td', null, t.year),
-        Admin.el('td', null, t.name || '', t.id === ctx.tid ? [' ', Admin.el('span', { class: 'badge accent' }, 'wybrany')] : null),
-        Admin.el('td', null, Admin.fmtDate(t.eventDate)),
-        Admin.el('td', null, statusBadge(t.status)),
-        Admin.el('td', null, actionButtons(t, ctx)))))));
+  // karta turnieju: nazwa + status w nagłówku, rok i data, potem przyciski akcji
+  function tournamentCard(t, ctx) {
+    const selected = t.id === ctx.tid;
+    return Admin.el('section', { class: 'card' },
+      Admin.el('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:var(--space-2)' },
+        Admin.el('strong', { style: 'font-size:1.1rem;overflow-wrap:anywhere' }, t.name || ''),
+        statusBadge(t.status)),
+      Admin.el('p', { class: 'muted', style: 'margin-bottom:var(--space-3)' },
+        `Rok ${t.year} · ${Admin.fmtDate(t.eventDate)}`,
+        selected ? Admin.el('span', { class: 'badge accent', style: 'margin-left:var(--space-2)' }, 'wybrany') : null),
+      actionButtons(t, ctx));
+  }
+
+  function listCards(list, ctx) {
+    return Admin.el('div', { class: 'grid two' }, list.map((t) => tournamentCard(t, ctx)));
   }
 
   // ── kreator ───────────────────────────────────────────────────────────
@@ -141,13 +145,21 @@
       input.addEventListener('change', sync);
       return input;
     };
-    const field = (label, input) => Admin.el('label', { class: 'field' }, Admin.el('span', null, label), input);
+    const field = (label, input, hint) => Admin.el('label', { class: 'field' },
+      Admin.el('span', null, label), input, hint ? help(hint) : null);
 
-    const progressText = Admin.el('p', { class: 'muted', 'aria-live': 'polite' });
-    const progressBar = Admin.el('progress', { max: WIZARD_STEPS.length, value: 1, style: 'width:100%' });
+    // pasek kroków: numer + nazwa bieżącego kroku i pasek postępu
+    const stepBadge = Admin.el('span', { class: 'badge accent' });
+    const stepName = Admin.el('strong', { style: 'font-size:1.05rem' });
+    const barFill = Admin.el('div', { style: 'height:100%;background:var(--accent);border-radius:999px;transition:width .2s' });
+    const progressHead = Admin.el('div', { class: 'row', style: 'margin-bottom:var(--space-2)', 'aria-live': 'polite' }, stepBadge, stepName);
+    const progressBar = Admin.el('div', {
+      role: 'progressbar', 'aria-valuemin': 1, 'aria-valuemax': WIZARD_STEPS.length,
+      style: 'height:6px;background:var(--card);border-radius:999px;overflow:hidden;margin-bottom:var(--space-4)',
+    }, barFill);
     const stepBox = Admin.el('div');
-    const errBox = Admin.el('p', { class: 'error', role: 'alert' });
-    const body = Admin.el('div', null, progressText, progressBar, stepBox, errBox);
+    const errBox = Admin.el('p', { class: 'error', role: 'alert', style: 'min-height:1.2rem' });
+    const body = Admin.el('div', null, progressHead, progressBar, stepBox, errBox);
 
     const modal = Admin.modal({
       title: 'Nowy turniej',
@@ -168,10 +180,10 @@
     // ── kroki (budowa DOM) ────────────────────────────────────────────
     function buildStep1() {
       return Admin.el('div', { class: 'form-grid' },
-        field('Nazwa turnieju', textInput('name', { required: true, maxlength: 120 })),
-        field('Rok', numInput('year', 2000, 2100)),
-        field('Data turnieju', boundInput('date', 'eventDate')),
-        field('Godzina startu', boundInput('time', 'startTime')));
+        field('Nazwa turnieju', textInput('name', { required: true, maxlength: 120 }), 'Nazwa wyświetlana w panelu.'),
+        field('Rok', numInput('year', 2000, 2100), 'Rok edycji, np. ' + (THIS_YEAR + 1) + '.'),
+        field('Data turnieju', boundInput('date', 'eventDate'), 'Dzień, w którym odbywa się turniej.'),
+        field('Godzina startu', boundInput('time', 'startTime'), 'Godzina pierwszego meczu; od niej liczy się terminarz.'));
     }
 
     function buildStep2() {
@@ -182,10 +194,10 @@
         if (!draft.teamLimitTouched) { draft.teamLimit = teams.value; teamLimit.value = teams.value; }
       });
       return Admin.el('div', { class: 'form-grid' },
-        field('Liczba drużyn', teams),
-        field('Liczba grup', numInput('groupsCount', 1, 16)),
-        field('Limit zawodników na drużynę', numInput('maxPlayers', 1, 50)),
-        field('Limit miejsc (drużyny na liście głównej)', teamLimit));
+        field('Liczba drużyn', teams, 'Ile drużyn zakładasz w turnieju (2–64).'),
+        field('Liczba grup', numInput('groupsCount', 1, 16), 'Na ile grup podzielone zostaną drużyny. Od tego zależy faza pucharowa w następnym kroku.'),
+        field('Limit zawodników na drużynę', numInput('maxPlayers', 1, 50), 'Maksymalna liczba zawodników w składzie jednej drużyny.'),
+        field('Limit miejsc (drużyny na liście głównej)', teamLimit, 'Ile drużyn trafia na listę główną. Zgłoszenia ponad limit są na liście rezerwowej.'));
     }
 
     function buildStep3() {
@@ -209,21 +221,23 @@
         radio.addEventListener('change', () => { draft.comboIndex = i; });
         const koLabel = KO_LABEL[Number(c.koSize)] || `koSize ${c.koSize}`;
         const text = `${koLabel} — awansuje ${c.advancePerGroup} z grupy (${c.koSize} drużyn)`;
-        box.appendChild(Admin.el('label', { class: 'row' }, radio, Admin.el('span', null, text)));
+        box.appendChild(Admin.el('label', { class: 'row', style: 'padding:var(--space-2) 0' }, radio, Admin.el('span', null, text)));
       });
       const third = Admin.el('input', { type: 'checkbox', checked: draft.thirdPlaceMatch });
       third.addEventListener('change', () => { draft.thirdPlaceMatch = third.checked; });
-      box.appendChild(Admin.el('label', { class: 'row' }, third, Admin.el('span', null, 'Mecz o 3. miejsce')));
+      box.appendChild(Admin.el('div', { class: 'field', style: 'margin-top:var(--space-3)' },
+        Admin.el('label', { class: 'inline' }, third, Admin.el('span', null, 'Mecz o 3. miejsce')),
+        help('Dodatkowy mecz między przegranymi w półfinałach, jeśli faza ma półfinały.')));
       return box;
     }
 
     function buildStep4() {
       return Admin.el('div', { class: 'form-grid' },
-        field('Liczba boisk', numInput('pitchCount', 1, 20)),
-        field('Długość meczu grupowego (min)', numInput('matchMinutes', 1, 120)),
-        field('Długość meczu pucharowego (min)', numInput('koMatchMinutes', 1, 120)),
-        field('Długość finału (min)', numInput('finalMinutes', 1, 180)),
-        field('Przerwa między meczami (min)', numInput('breakMinutes', 0, 120)));
+        field('Liczba boisk', numInput('pitchCount', 1, 20), 'Ile boisk pracuje równolegle.'),
+        field('Długość meczu grupowego (min)', numInput('matchMinutes', 1, 120), 'Czas jednego meczu w fazie grupowej.'),
+        field('Długość meczu pucharowego (min)', numInput('koMatchMinutes', 1, 120), 'Czas meczu w fazie pucharowej, bez finału.'),
+        field('Długość finału (min)', numInput('finalMinutes', 1, 180), 'Czas meczu finałowego.'),
+        field('Przerwa między meczami (min)', numInput('breakMinutes', 0, 120), 'Odstęp między kolejnymi meczami na tym samym boisku.'));
     }
 
     function buildStep5() {
@@ -244,12 +258,10 @@
         ['Mecz grupowy / pucharowy / finał (min)', `${draft.matchMinutes} / ${draft.koMatchMinutes} / ${draft.finalMinutes}`],
         ['Przerwa (min)', draft.breakMinutes],
       ];
-      const dl = Admin.el('dl', { class: 'summary' });
-      for (const [k, v] of rows) {
-        dl.appendChild(Admin.el('dt', { class: 'muted' }, k));
-        dl.appendChild(Admin.el('dd', null, String(v)));
-      }
-      return dl;
+      return Admin.el('div', { class: 'table-wrap' }, Admin.el('table', { class: 't' },
+        Admin.el('tbody', null, rows.map(([k, v]) => Admin.el('tr', null,
+          Admin.el('th', { scope: 'row', style: 'width:45%;color:var(--muted);font-weight:600' }, k),
+          Admin.el('td', null, String(v)))))));
     }
 
     const BUILDERS = [null, buildStep1, buildStep2, buildStep3, buildStep4, buildStep5];
@@ -257,8 +269,10 @@
     function showStep(n) {
       step = n;
       errBox.textContent = '';
-      progressText.textContent = `Krok ${n} z ${WIZARD_STEPS.length}: ${WIZARD_STEPS[n - 1]}`;
-      progressBar.value = n;
+      stepBadge.textContent = `Krok ${n} z ${WIZARD_STEPS.length}`;
+      stepName.textContent = WIZARD_STEPS[n - 1];
+      barFill.style.width = `${(n / WIZARD_STEPS.length) * 100}%`;
+      progressBar.setAttribute('aria-valuenow', String(n));
       Admin.clear(stepBox);
       stepBox.appendChild(BUILDERS[n]());
       backBtn.hidden = n === 1;
@@ -398,8 +412,11 @@
 
   Admin.register('tournaments', {
     async render(container, ctx) {
-      container.appendChild(Admin.el('div', { class: 'row end' },
-        Admin.el('button', { type: 'button', class: 'btn primary', onclick: () => openWizard() }, 'Nowy turniej')));
+      container.appendChild(Admin.el('button', {
+        type: 'button', class: 'btn primary',
+        style: 'width:100%;max-width:420px;min-height:52px;font-size:1.05rem;margin-bottom:var(--space-4)',
+        onclick: () => openWizard(),
+      }, 'Nowy turniej'));
 
       let list;
       try {
@@ -411,9 +428,12 @@
         return;
       }
       const items = Array.isArray(list) ? list : [];
-      container.appendChild(card(items.length
-        ? listTable(items, ctx)
-        : Admin.el('p', { class: 'muted' }, 'Brak turniejów. Utwórz pierwszy przyciskiem „Nowy turniej”.')));
+      if (items.length) {
+        container.appendChild(listCards(items, ctx));
+      } else {
+        container.appendChild(Admin.el('section', { class: 'card' },
+          Admin.el('p', { class: 'muted', style: 'margin:0' }, 'Brak turniejów. Utwórz pierwszy przyciskiem „Nowy turniej”.')));
+      }
     },
   });
 })();
