@@ -30,9 +30,10 @@
   }
 
   // style wspólne dla pól i wierszy
-  const BIG = 'flex:1 1 auto;min-width:0;min-height:56px;text-align:center;font-size:1.8rem;font-weight:800';
-  const COMPACT = 'flex:0 0 4.5rem;width:4.5rem;min-width:0;text-align:center;font-weight:700';
-  const PLAYER_ROW = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--border)';
+  const BIG = 'flex:0 0 3.4rem;width:3.4rem;min-width:0;min-height:36px;padding:0 4px;text-align:center;font-size:1.1rem;font-weight:800';
+  const COMPACT = 'flex:0 0 3rem;width:3rem;min-width:0;min-height:34px;padding:0 4px;text-align:center;font-weight:700';
+  const PLAYER_ROW = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid var(--border)';
+  const LINE = 'display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0';
 
   /** Stepper: [−] [pole liczby] [+]. Przyciski 44 px obok pola; zmiana wysyła 'input' (przelicza zgodność). */
   function stepRow(input, label, archived) {
@@ -43,10 +44,10 @@
     const btn = (d) => Admin.el('button', {
       type: 'button', class: 'btn', disabled: archived,
       'aria-label': (d > 0 ? 'Więcej: ' : 'Mniej: ') + label,
-      style: 'flex:0 0 44px;width:44px;min-height:44px;padding:0;font-size:1.4rem;font-weight:800;line-height:1',
+      style: 'flex:0 0 34px;width:34px;min-height:34px;padding:0;font-size:1.15rem;font-weight:800;line-height:1',
       onclick: () => bump(d),
     }, d > 0 ? '+' : '−');
-    return Admin.el('div', { style: 'display:flex;align-items:center;gap:8px;min-width:0' },
+    return Admin.el('div', { style: 'display:flex;align-items:center;gap:6px;min-width:0;flex:0 0 auto' },
       btn(-1), input, btn(1));
   }
 
@@ -87,15 +88,15 @@
         : Admin.el('p', { class: 'muted' }, 'Brak zawodników w składzie');
       const node = Admin.el('section', { class: 'card' },
         Admin.el('h3', null, t.name || ''),
-        Admin.el('div', { class: 'field' },
-          Admin.el('span', null, 'Bramki drużyny (wynik)'),
-          stepRow(goalsIn, `wynik ${tname}`, archived)),
-        Admin.el('p', null, status),
-        Admin.el('div', { class: 'muted', style: 'font-size:.88rem;font-weight:600;margin-bottom:4px' }, 'Strzelcy'),
-        playerRows,
-        Admin.el('div', { class: 'field', style: 'margin-top:12px' },
-          Admin.el('span', null, 'Samobójcze (bramki zawodników tej drużyny na korzyść przeciwnika)'),
-          stepRow(ownIn, `samobójcze ${tname}`, archived)));
+        Admin.el('div', { style: 'padding:0 var(--space-3) var(--space-3)' },
+          Admin.el('div', { style: LINE },
+            Admin.el('strong', null, 'Gole'),
+            Admin.el('span', { style: 'display:flex;align-items:center;gap:8px' }, status, stepRow(goalsIn, `wynik ${tname}`, archived))),
+          Admin.el('div', { class: 'muted', style: 'font-size:.78rem;font-weight:600;margin:8px 0 2px' }, 'Strzelcy'),
+          playerRows,
+          Admin.el('div', { style: LINE },
+            Admin.el('span', { class: 'muted', style: 'font-size:.85rem' }, 'Samobójcze (na korzyść przeciwnika)'),
+            stepRow(ownIn, `samobójcze ${tname}`, archived))));
       return { node, goalsIn, ownIn, status, players };
     };
 
@@ -106,22 +107,25 @@
     const penIn2 = numInput(approved && m.pen2 != null ? m.pen2 : '', `Karne: ${team[2].name || 'drużyna 2'}`, BIG);
     const penBox = Admin.el('div', { class: 'card', hidden: true, style: 'border-color:var(--accent2)' },
       Admin.el('h3', null, 'Rzuty karne (remis w meczu pucharowym)'),
-      Admin.el('div', { class: 'field' },
-        Admin.el('span', null, team[1].name || 'Drużyna 1'),
-        stepRow(penIn1, `karne ${team[1].name || 'drużyna 1'}`, archived)),
-      Admin.el('div', { class: 'field' },
-        Admin.el('span', null, team[2].name || 'Drużyna 2'),
-        stepRow(penIn2, `karne ${team[2].name || 'drużyna 2'}`, archived)));
+      Admin.el('div', { style: 'padding:0 var(--space-3) var(--space-3)' },
+        Admin.el('div', { style: LINE },
+          Admin.el('span', null, team[1].name || 'Drużyna 1'),
+          stepRow(penIn1, `karne ${team[1].name || 'drużyna 1'}`, archived)),
+        Admin.el('div', { style: LINE },
+          Admin.el('span', null, team[2].name || 'Drużyna 2'),
+          stepRow(penIn2, `karne ${team[2].name || 'drużyna 2'}`, archived))));
 
     // podsumowanie zawsze widoczne u góry (przyklejone; top ustawiamy po otwarciu, pod nagłówkiem okna)
-    const scoreEl = Admin.el('div', { style: 'font-size:2rem;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums' }, '');
-    const hint = Admin.el('div', { class: 'muted', style: 'font-size:.9rem;color:var(--accent2);margin-top:4px', hidden: true });
+    const scoreEl = Admin.el('div', { style: 'font-size:1.35rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap' }, '');
+    const hint = Admin.el('div', { style: 'font-size:.78rem;color:var(--accent2);margin-top:2px;line-height:1.2', hidden: true });
     const summary = Admin.el('div', {
       class: 'card',
-      style: 'position:sticky;top:0;z-index:3;text-align:center;padding:10px 16px;margin:calc(-1 * var(--space-4)) calc(-1 * var(--gutter)) 12px;border-radius:0;border-width:0 0 1px 0;background:var(--card);box-shadow:0 6px 10px -8px rgba(0,0,0,.6)',
+      style: 'position:sticky;top:0;z-index:3;text-align:center;padding:6px 16px;margin:calc(-1 * var(--space-4)) calc(-1 * var(--gutter)) 10px;border-radius:0;border-width:0 0 1px 0;background:var(--card);box-shadow:0 6px 10px -8px rgba(0,0,0,.6)',
     },
-    Admin.el('div', { class: 'muted', style: 'font-size:.85rem' }, 'Podsumowanie'),
-    scoreEl,
+    Admin.el('div', { style: 'display:flex;align-items:center;justify-content:center;gap:12px' },
+      Admin.el('span', { style: 'flex:1 1 0;text-align:right;font-weight:600;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, team[1].name || ''),
+      scoreEl,
+      Admin.el('span', { style: 'flex:1 1 0;text-align:left;font-weight:600;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, team[2].name || '')),
     hint);
 
     const read = () => ({
@@ -144,7 +148,7 @@
       const penProvided = penIn1.value.trim() !== '' && penIn2.value.trim() !== '';
       const penOk = !draw || (penProvided && num(penIn1.value) !== num(penIn2.value));
 
-      scoreEl.textContent = `Wynik: ${v.goals1} : ${v.goals2}`;
+      scoreEl.textContent = `${v.goals1} : ${v.goals2}`;
       const reasons = [];
       if (!(c.ok1 && c.ok2)) reasons.push('Bramki zawodników muszą zgadzać się z wynikiem.');
       if (draw && !penProvided) reasons.push('Podaj rzuty karne.');
