@@ -3,7 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { bracketAscii } = require('./bracket-ascii');
 
-// wzorzec ze szkicu docs/19-drabinka-2027.md (2 grupy po 6, awans 4)
+// wzorzec z podglądu drabinki (2 grupy po 6, awans 4)
 const EXPECTED_4 = `1#  A1 ──┐
          ├── zw. 1# ──┐
     B4 ──┘            │

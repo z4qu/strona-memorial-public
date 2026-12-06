@@ -118,7 +118,7 @@
         }
 
         if (Array.isArray(p.bracket) && p.bracket.length) {
-          // drzewo ASCII jak w docs/19-drabinka-2027.md (pary pierwszej rundy z podglądu serwera)
+          // drzewo ASCII jak w podglądzie drabinki (pary pierwszej rundy z podglądu serwera)
           const firstStage = p.bracket[0].stage;
           const firstRound = p.bracket.filter((b) => b.stage === firstStage).sort((x, y) => x.pairNo - y.pairNo);
           const tree = window.BracketAscii

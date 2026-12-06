@@ -1,5 +1,5 @@
 /**
- * bracket-ascii.js — rysuje drabinkę pucharową jako drzewo ASCII (jak w docs/19-drabinka-2027.md).
+ * bracket-ascii.js — rysuje drabinkę pucharową jako drzewo ASCII (jak w podglądzie drabinki).
  * bracketAscii(pairs, { thirdPlace }) → tekst; pairs = [['A1','B4'], ...] (1, 2, 4 lub 8 par).
  * Dostępne jako window.BracketAscii (przeglądarka) i module.exports (testy w Node).
  */

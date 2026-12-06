@@ -1,6 +1,6 @@
 /**
  * admin/views/result-modal.js — okno wpisywania wyniku i strzelców: Admin.openResultModal(matchId, onDone).
- * Reguła zgodności (docs/20-panel-admina-2027.md): wynik drużyny = bramki jej zawodników + samobójcze przeciwnika.
+ * Reguła zgodności: wynik drużyny = bramki jej zawodników + samobójcze przeciwnika.
  * Układ: podsumowanie „Wynik: X : Y” u góry, pola goli ze stepperami −/+ (przyciski 44 px), strzelcy w wierszach,
  * karne przy remisie w meczu pucharowym, komunikaty niezgodności nad przyciskami (stopka = Admin.modal actions).
  * Dane z serwera wstawiane wyłącznie przez Admin.el (textContent). Kontrakt: admin/contract.md.
