@@ -43,7 +43,8 @@
       <h2 id="memorial-hero-title">Turniej, który łączy pamięć o człowieku z pasją do sportu</h2>
       <p>Memoriał im. Bolesława Groszkowskiego upamiętnia wieloletniego Prezesa KS Wicher Gwiździny i ważną postać lokalnej społeczności. Każda edycja łączy sportową rywalizację, spotkanie mieszkańców i wspólne pielęgnowanie pamięci.</p>
       <div class="memorial-hero-actions">
-        <a class="memorial-btn memorial-btn-primary" href="/memorial-2027">Zobacz edycję 2027</a>
+        <a id="home-hero-edition" class="memorial-btn memorial-btn-primary" href="/" style="display:none">Zobacz edycję</a>
+        <span id="home-hero-soon" class="memorial-btn memorial-btn-secondary" aria-disabled="true" style="display:none">Wkrótce</span>
         <button class="memorial-btn memorial-btn-secondary" type="button" onclick="openEditionsModal()">Wybierz edycję</button>
       </div>
     </div>
@@ -83,7 +84,7 @@
       <span>02</span>
       <div>
         <div class="memorial-eyebrow">Następna edycja</div>
-        <h2>Zapisy do Memoriału 2027</h2>
+        <h2 id="home-reg-title">Zapisy do Memoriału</h2>
       </div>
     </div>
     <div class="registration-home-card">
@@ -93,7 +94,8 @@
         <h3>Informacje organizacyjne są w przygotowaniu</h3>
         <p>Termin rozpoczęcia zapisów, limit drużyn i formularze zgłoszeniowe opublikujemy na tej stronie. Numer telefonu kontaktowego jest obecnie ukryty.</p>
       </div>
-      <a class="memorial-btn memorial-btn-primary" href="/memorial-2027">Strona edycji 2027</a>
+      <a id="home-reg-edition" class="memorial-btn memorial-btn-primary" href="/" style="display:none">Strona edycji</a>
+      <span id="home-reg-soon" class="memorial-btn memorial-btn-secondary" aria-disabled="true" style="display:none">Wkrótce</span>
     </div>
   </section>
 
@@ -106,12 +108,12 @@
       </div>
     </div>
     <div class="home-editions-grid">
-      <article class="home-edition-card home-edition-upcoming">
-        <div class="home-edition-year">2027</div>
+      <article id="home-upcoming-card" class="home-edition-card home-edition-upcoming" style="display:none">
+        <div id="home-upcoming-year" class="home-edition-year"></div>
         <div class="home-edition-status">W przygotowaniu</div>
-        <h3>II Memoriał im. Bolesława Groszkowskiego</h3>
+        <h3 id="home-upcoming-name">Memoriał im. Bolesława Groszkowskiego</h3>
         <p>Data, zapisy, harmonogram i ogłoszenia pojawią się po zakończeniu przygotowań organizacyjnych.</p>
-        <a class="memorial-btn memorial-btn-primary" href="/memorial-2027">Przejdź do edycji</a>
+        <a id="home-upcoming-link" class="memorial-btn memorial-btn-primary" href="/">Przejdź do edycji</a>
       </article>
       <article class="home-edition-card">
         <div class="home-edition-year">2026</div>
@@ -191,12 +193,49 @@
 
 <button id="back-to-top" aria-label="Do góry" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
 
-<script src="/nav.js?v=16.14.11.26"></script>
+<script src="/nav.js?v=16.06.12.26"></script>
 <script>
   window.addEventListener('scroll', function () {
     document.getElementById('back-to-top')
       .classList.toggle('visible', window.scrollY > 300);
   }, { passive: true });
+
+  // Linki do edycji z danych API (/push-api/t/*) — przez window.memorialEditions z nav.js
+  (function () {
+    function byId(id) { return document.getElementById(id); }
+    function show(el, on) { if (el) el.style.display = on ? '' : 'none'; }
+    // Brak edycji: ukryj link i pokaż „Wkrótce”
+    function setButton(link, soon, ed, label) {
+      if (ed) {
+        if (link) { link.href = '/memorial-' + ed.year; link.textContent = label + ' ' + ed.year; show(link, true); }
+        show(soon, false);
+      } else {
+        show(link, false);
+        show(soon, true);
+      }
+    }
+    if (!window.memorialEditions) return;
+    window.memorialEditions.load().then(function (data) {
+      const current = window.memorialEditions.current(data); // aktywna lub ostatnia archiwalna
+      const active = data && data.active ? data.active : null; // „następna edycja” = tylko aktywna
+      setButton(byId('home-hero-edition'), byId('home-hero-soon'), current, 'Zobacz edycję');
+
+      const title = byId('home-reg-title');
+      if (title) title.textContent = 'Zapisy do Memoriału' + (active ? ' ' + active.year : '');
+      setButton(byId('home-reg-edition'), byId('home-reg-soon'), active, 'Strona edycji');
+
+      const card = byId('home-upcoming-card');
+      if (card) show(card, !!active);
+      if (active) {
+        const y = byId('home-upcoming-year');
+        const n = byId('home-upcoming-name');
+        const up = byId('home-upcoming-link');
+        if (y) y.textContent = String(active.year);
+        if (n && active.name) n.textContent = active.name;
+        if (up) up.href = '/memorial-' + active.year;
+      }
+    }).catch(function () { /* bez danych linki pozostają ukryte */ });
+  })();
 </script>
 
 </body>

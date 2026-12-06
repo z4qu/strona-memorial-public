@@ -3,13 +3,13 @@
  * Odbiera powiadomienia push i wyświetla je nawet gdy app jest zamknięta.
  *
  * Strategia cache:
- *  - HTML (/, memorial-2027, memorial-2026)
+ *  - HTML (/, memorial-2026, każda /memorial-<rok>)
  *    → network-first (zawsze świeże)
  *  - Ikony / statyczne assety                → cache-first (rzadko się zmieniają)
  *  - Reszta (CSV, API, wersjonowane JS/CSS)  → brak przechwytu (sieć)
  */
 
-const CACHE_NAME = 'memorial-v15.14.11.26';
+const CACHE_NAME = 'memorial-v16.06.12.26';
 
 // Tylko pliki rzadko się zmieniające — ikony PWA
 const CACHE_FIRST_ASSETS = [
@@ -20,9 +20,11 @@ const CACHE_FIRST_ASSETS = [
 // Pliki HTML — zawsze pobierane z sieci, ale cache jako fallback
 const NETWORK_FIRST_ASSETS = [
   '/',
-  '/memorial-2027',
   '/memorial-2026',
 ];
+
+// Strony edycji: /memorial-<rok> (2027, 2028, …) — ta sama strona-szablon, network-first
+const EDITION_PAGE_RE = /^\/memorial-\d{4}\/?$/;
 
 self.addEventListener('install', event => {
   self.skipWaiting();
@@ -124,7 +126,7 @@ self.addEventListener('fetch', function (event) {
   const path = reqUrl.pathname;
 
   // ── Network-first dla HTML (zawsze świeże, fallback na cache) ────────
-  if (NETWORK_FIRST_ASSETS.includes(path)) {
+  if (NETWORK_FIRST_ASSETS.includes(path) || EDITION_PAGE_RE.test(path)) {
     event.respondWith(
       fetch(req).then(resp => {
         if (resp.ok && resp.type === 'basic') {

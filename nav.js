@@ -10,8 +10,192 @@
   const path = window.location.pathname;
   const isHome = path === '/' || path === '' || path.endsWith('index.html') || path.includes('o-memoriale');
   const isArchive2026 = path === '/memorial-2026' || path === '/memorial-2026/';
-  const isEdition2027 = path === '/memorial-2027' || path === '/memorial-2027/';
+  // Strona edycji: /memorial-<rok> (jedna strona-szablon dla każdej edycji; 2026 to archiwum)
+  const pageYearMatch = path.match(/^\/memorial-(\d{4})\/?$/);
+  const pageYear = pageYearMatch ? Number(pageYearMatch[1]) : null;
+  const isEditionPage = pageYear !== null && pageYear !== 2026;
   const hasActiveNotifications = false;
+
+  // ── Bieżąca edycja (dane z /push-api/t/state i /push-api/t/archive) ─
+  // Błąd lub brak danych = brak edycji (linki się ukrywają, reszta nawigacji działa).
+  const EDITIONS_STATE_URL   = '/push-api/t/state';
+  const EDITIONS_ARCHIVE_URL = '/push-api/t/archive';
+  const EDITIONS_CACHE_KEY   = 'memorial-editions-v1';
+  const EDITIONS_CACHE_TTL   = 5 * 60 * 1000;
+  // Awaryjna karta 2026 (archiwum) — gdy API nie zwróci tej edycji
+  const FALLBACK_EDITION_2026 = { year: 2026, name: 'I Memoriał', eventDate: '2026-06-28', isActive: false };
+  let editionsPromise = null;
+
+  function parseEdition(obj) {
+    if (!obj || typeof obj !== 'object') return null;
+    const year = Number(obj.year);
+    if (!Number.isInteger(year) || year < 2000 || year > 2100) return null;
+    return {
+      year: year,
+      name: String(obj.name || '').slice(0, 120),
+      eventDate: typeof obj.eventDate === 'string' ? obj.eventDate.slice(0, 32) : '',
+    };
+  }
+
+  // 404 = brak wpisu (np. brak aktywnego turnieju); inny błąd HTTP rzuca wyjątek
+  function getEditionJson(url) {
+    return fetch(url, { headers: { Accept: 'application/json' } }).then(function (r) {
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+
+  function readEditionsCache() {
+    try {
+      const c = JSON.parse(sessionStorage.getItem(EDITIONS_CACHE_KEY) || 'null');
+      if (!c || typeof c.ts !== 'number' || Date.now() - c.ts > EDITIONS_CACHE_TTL) return null;
+      if (!c.data || !Array.isArray(c.data.archive)) return null;
+      return c.data;
+    } catch (e) { return null; }
+  }
+
+  function writeEditionsCache(data) {
+    try { sessionStorage.setItem(EDITIONS_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: data })); } catch (e) { /* prywatne okno */ }
+  }
+
+  function loadEditionsFromApi() {
+    const stateP = getEditionJson(EDITIONS_STATE_URL).then(function (body) {
+      return body && body.tournament ? parseEdition(body.tournament) : null;
+    });
+    const archiveP = getEditionJson(EDITIONS_ARCHIVE_URL).then(function (body) {
+      const list = body && Array.isArray(body.editions) ? body.editions : [];
+      return list.map(parseEdition).filter(Boolean);
+    });
+    return Promise.all([
+      stateP.catch(function () { return undefined; }),
+      archiveP.catch(function () { return undefined; }),
+    ]).then(function (res) {
+      // complete = obie odpowiedzi doszły (404 liczy się jako odpowiedź); niekompletnego wyniku nie cachujemy
+      const complete = res[0] !== undefined && res[1] !== undefined;
+      return { complete: complete, data: { active: res[0] || null, archive: res[1] || [] } };
+    });
+  }
+
+  // Jedno pobranie na załadowanie strony; sessionStorage na ~5 min
+  function loadEditions() {
+    if (!editionsPromise) {
+      const cached = readEditionsCache();
+      editionsPromise = cached
+        ? Promise.resolve(cached)
+        : loadEditionsFromApi().then(function (res) {
+            if (res.complete) writeEditionsCache(res.data);
+            return res.data;
+          }).catch(function () { return { active: null, archive: [] }; });
+    }
+    return editionsPromise;
+  }
+
+  // Lista edycji: aktywna + zarchiwizowane, bez duplikatów, malejąco po roku
+  function editionList(data) {
+    const seen = {};
+    const all = (data.active ? [data.active] : []).concat(data.archive);
+    const list = [];
+    all.forEach(function (ed) {
+      if (seen[ed.year]) return;
+      seen[ed.year] = true;
+      list.push(Object.assign({}, ed, { isActive: !!data.active && data.active.year === ed.year }));
+    });
+    return list.sort(function (a, b) { return b.year - a.year; });
+  }
+
+  // Bieżąca edycja: aktywna; gdy brak — najnowsza zarchiwizowana; null = brak edycji
+  function currentEdition(data) {
+    if (!data) return null;
+    if (data.active) return data.active;
+    const list = editionList(data);
+    return list.length ? list[0] : null;
+  }
+
+  window.memorialEditions = { load: loadEditions, current: currentEdition, list: editionList };
+
+  function applyCurrentEditionLinks(cur) {
+    const center = document.querySelector('[data-current-edition="center"]');
+    if (center) {
+      if (cur) {
+        center.href = '/memorial-' + cur.year;
+        center.textContent = '⚽ Edycja ' + cur.year;
+        center.style.display = '';
+      } else {
+        center.style.display = 'none';
+      }
+    }
+    const mobile = document.querySelector('[data-current-edition="mobile"]');
+    if (mobile) {
+      const a = mobile.querySelector('a');
+      if (cur && a) {
+        a.href = '/memorial-' + cur.year;
+        a.textContent = '⚽ Edycja ' + cur.year;
+        mobile.style.display = '';
+      } else {
+        mobile.style.display = 'none';
+      }
+    }
+  }
+
+  function loadCurrentEditionLinks() {
+    loadEditions().then(function (data) { applyCurrentEditionLinks(currentEdition(data)); });
+  }
+
+  function formatEventDate(iso) {
+    if (!/^\d{4}-\d{2}-\d{2}/.test(iso || '')) return '';
+    const d = new Date(iso.slice(0, 10) + 'T12:00:00');
+    return isNaN(d) ? '' : d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  function buildEditionCard(ed) {
+    const isCurrentPage = pageYear === ed.year;
+    const a = document.createElement('a');
+    a.className = 'edition-card' + (ed.isActive ? ' edition-card-current' : '') + (isCurrentPage ? ' active' : '');
+    a.href = '/memorial-' + ed.year;
+
+    const icon = document.createElement('span');
+    icon.className = 'edition-card-icon';
+    icon.textContent = ed.isActive ? '⚽' : '🏆';
+
+    const copy = document.createElement('span');
+    copy.className = 'edition-card-copy';
+    const strong = document.createElement('strong');
+    strong.textContent = (ed.name || 'Memoriał') + ' · ' + ed.year;
+    const small = document.createElement('small');
+    small.textContent = ed.isActive
+      ? 'Edycja bieżąca'
+      : [formatEventDate(ed.eventDate), 'edycja zakończona'].filter(Boolean).join(' · ');
+    copy.appendChild(strong);
+    copy.appendChild(small);
+
+    const action = document.createElement('span');
+    action.className = 'edition-card-action';
+    action.textContent = isCurrentPage ? 'Oglądasz' : 'Zobacz →';
+
+    a.appendChild(icon);
+    a.appendChild(copy);
+    a.appendChild(action);
+    return a;
+  }
+
+  function renderEditionsModal(data) {
+    const box = document.getElementById('editions-list');
+    if (!box) return;
+    const list = editionList(data || { active: null, archive: [] });
+    if (!list.some(function (e) { return e.year === 2026; })) {
+      list.push(Object.assign({}, FALLBACK_EDITION_2026));
+      list.sort(function (a, b) { return b.year - a.year; });
+    }
+    box.textContent = '';
+    list.forEach(function (ed) { box.appendChild(buildEditionCard(ed)); });
+  }
+
+  // Od razu pokazuje listę awaryjną, potem dociąga dane z API
+  function refreshEditionsModal() {
+    renderEditionsModal(null);
+    loadEditions().then(renderEditionsModal);
+  }
 
   // Czy aplikacja działa jako zainstalowane PWA (standalone)
   const isPwa = window.matchMedia('(display-mode: standalone)').matches
@@ -24,9 +208,10 @@
     const memorialLink = isHome
       ? `<span class="nav-center-link active" style="cursor:default">🏠 Memoriał</span>`
       : `<a href="/" class="nav-center-link">🏠 Memoriał</a>`;
-    const nextEditionLink = isEdition2027
-      ? `<span class="nav-center-link active" style="cursor:default">⚽ Edycja 2027</span>`
-      : `<a href="/memorial-2027" class="nav-center-link">⚽ Edycja 2027</a>`;
+    // Link do bieżącej edycji wypełnia loadCurrentEditionLinks() (domyślnie ukryty)
+    const nextEditionLink = isEditionPage
+      ? `<span class="nav-center-link active" style="cursor:default">⚽ Edycja ${pageYear}</span>`
+      : `<a href="/" class="nav-center-link" data-current-edition="center" style="display:none">⚽ Edycja</a>`;
     const editionsLink = `<a href="/historia-edycji" class="nav-center-link"
       onclick="openEditionsModal();return false;">🏆 Edycje</a>`;
 
@@ -63,15 +248,15 @@
       </li>`;
 
     const placeholderSectionLinks = `
-      <li><a href="/memorial-2027#informacje" onclick="closeNav()">ℹ️ Informacje</a></li>
-      <li><a href="/memorial-2027#co-dalej" onclick="closeNav()">🗓️ Co pojawi się później</a></li>
+      <li><a href="/memorial-${pageYear}#informacje" onclick="closeNav()">ℹ️ Informacje</a></li>
+      <li><a href="/memorial-${pageYear}#co-dalej" onclick="closeNav()">🗓️ Co pojawi się później</a></li>
       <li><a href="/#zapisy" onclick="closeNav()">📝 Status zapisów</a></li>
       <li><a href="/#organizatorzy" onclick="closeNav()">🤝 Organizatorzy</a></li>
       <li><a href="/#lokalizacja" onclick="closeNav()">📍 Lokalizacja</a></li>`;
 
     const pageSectionLinks = isArchive2026
       ? archiveSectionLinks
-      : isEdition2027
+      : isEditionPage
         ? placeholderSectionLinks
         : homeSectionLinks;
 
@@ -105,7 +290,9 @@
                onclick="${isHome
                  ? 'window.scrollTo({top:0,behavior:\'smooth\'});closeNav();return false;'
                  : 'closeNav()'}">🏠 Strona Memoriału</a></li>
-        <li><a href="/memorial-2027" onclick="closeNav()">⚽ Edycja 2027</a></li>
+        ${isEditionPage
+          ? `<li><a href="/memorial-${pageYear}" onclick="closeNav()">⚽ Edycja ${pageYear}</a></li>`
+          : `<li data-current-edition="mobile" style="display:none"><a href="/" onclick="closeNav()">⚽ Edycja</a></li>`}
         <li><a href="/historia-edycji"
                onclick="closeNav();openEditionsModal();return false;">🏆 Wybierz edycję</a></li>
         <li class="nav-divider"></li>
@@ -130,22 +317,7 @@
                   onclick="closeEditionsModal()">✕</button>
         </div>
         <div class="modal-body editions-modal-body">
-          <a class="edition-card edition-card-current${isEdition2027 ? ' active' : ''}" href="/memorial-2027">
-            <span class="edition-card-icon">⚽</span>
-            <span class="edition-card-copy">
-              <strong>II Memoriał · 2027</strong>
-              <small>Edycja w przygotowaniu</small>
-            </span>
-            <span class="edition-card-action">${isEdition2027 ? 'Oglądasz' : 'Zobacz →'}</span>
-          </a>
-          <a class="edition-card${isArchive2026 ? ' active' : ''}" href="/memorial-2026">
-            <span class="edition-card-icon">🏆</span>
-            <span class="edition-card-copy">
-              <strong>I Memoriał · 2026</strong>
-              <small>28 czerwca 2026 · edycja zakończona</small>
-            </span>
-            <span class="edition-card-action">${isArchive2026 ? 'Oglądasz' : 'Zobacz →'}</span>
-          </a>
+          <div id="editions-list" class="editions-list"></div>
         </div>
       </div>
     </div>
@@ -231,12 +403,14 @@
     const navInner = document.querySelector('#main-nav .nav-inner');
     if (navInner) navInner.innerHTML = buildNavHTML();
     loadDocLinks();
+    loadCurrentEditionLinks();
     syncStickyLayout();
 
     // Wstrzyknij modalne okna (tylko raz)
     if (!document.getElementById('calendar-modal')) {
       document.body.insertAdjacentHTML('beforeend', MODALS_HTML);
     }
+    refreshEditionsModal();
 
     if (new URLSearchParams(window.location.search).get('historia') === '1') {
       setTimeout(function () { window.openEditionsModal(); }, 0);
@@ -329,6 +503,7 @@
     window.closeNav();
     const modal = document.getElementById('editions-modal');
     if (!modal) return;
+    refreshEditionsModal();
     modal.classList.add('open');
     document.body.style.overflow = 'hidden';
     const closeButton = modal.querySelector('.modal-close');
@@ -446,13 +621,13 @@
     const url = window.location.origin + window.location.pathname + window.location.hash;
     const title = isArchive2026
       ? 'I Memoriał im. Bolesława Groszkowskiego — 2026'
-      : isEdition2027
-        ? 'II Memoriał im. Bolesława Groszkowskiego — 2027'
+      : isEditionPage
+        ? 'Memoriał im. Bolesława Groszkowskiego — ' + pageYear
         : 'Memoriał im. Bolesława Groszkowskiego';
     const text = isArchive2026
       ? 'Archiwum wyników edycji 2026.'
-      : isEdition2027
-        ? 'Edycja 2027 jest w przygotowaniu.'
+      : isEditionPage
+        ? 'Strona edycji ' + pageYear + '.'
         : 'Pamięć, sport i wspólnota w Gwiździnach.';
     const isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent);
 
