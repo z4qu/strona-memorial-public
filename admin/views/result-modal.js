@@ -118,7 +118,7 @@
     const hint = Admin.el('div', { class: 'muted', style: 'font-size:.9rem;color:var(--accent2);margin-top:4px', hidden: true });
     const summary = Admin.el('div', {
       class: 'card',
-      style: 'position:sticky;top:0;z-index:3;text-align:center;padding:12px 16px;margin-bottom:12px',
+      style: 'position:sticky;top:0;z-index:3;text-align:center;padding:10px 16px;margin:calc(-1 * var(--space-4)) calc(-1 * var(--gutter)) 12px;border-radius:0;border-width:0 0 1px 0;background:var(--card);box-shadow:0 6px 10px -8px rgba(0,0,0,.6)',
     },
     Admin.el('div', { class: 'muted', style: 'font-size:.85rem' }, 'Podsumowanie'),
     scoreEl,
@@ -224,7 +224,11 @@
       wide: true,
     });
     const head = modal.el.querySelector('.modal-head');
-    summary.style.top = (head ? head.offsetHeight : 0) + 'px';
+    // Gdy przewija się sama zawartość okna (laptop), pasek przykleja się do jej górnej krawędzi;
+    // gdy przewija się całe okno (telefon), musi się przykleić pod nagłówkiem okna.
+    const mbody = modal.el.querySelector('.modal-body');
+    const bodyScrolls = mbody && /(auto|scroll)/.test(getComputedStyle(mbody).overflowY);
+    summary.style.top = bodyScrolls ? 'calc(-1 * var(--space-4))' : (head ? head.offsetHeight : 0) + 'px';
     if (!archived) acceptBtn = modal.el.querySelector('.modal-actions .btn.primary');
     update();
   };
