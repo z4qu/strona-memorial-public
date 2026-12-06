@@ -247,17 +247,24 @@
         </ul>
       </li>`;
 
-    const placeholderSectionLinks = `
-      <li><a href="/memorial-${pageYear}#informacje" onclick="closeNav()">ℹ️ Informacje</a></li>
-      <li><a href="/memorial-${pageYear}#co-dalej" onclick="closeNav()">🗓️ Co pojawi się później</a></li>
-      <li><a href="/#zapisy" onclick="closeNav()">📝 Status zapisów</a></li>
-      <li><a href="/#organizatorzy" onclick="closeNav()">🤝 Organizatorzy</a></li>
-      <li><a href="/#lokalizacja" onclick="closeNav()">📍 Lokalizacja</a></li>`;
+    // Strona edycji (2027 i dalej): to samo menu co w archiwum 2026, bez zdjęć i dokumentów edycji
+    const editionPath = `/memorial-${pageYear}`;
+    const editionSectionLinks = `
+      <li><a href="#terminarz" onclick="closeNav()">📅 Terminarz</a></li>
+      <li><a href="#tabele" onclick="closeNav()">📊 Tabele</a></li>
+      <li><a href="#faza-pucharowa" onclick="closeNav()">🥊 Faza Pucharowa</a></li>
+      <li><a href="#klasyfikacja" onclick="closeNav()">📋 Klasyfikacja generalna</a></li>
+      <li><a href="#" onclick="_navCall('openScorerModal','${editionPath}');return false;">👑 Król Strzelców</a></li>
+      <li><a href="#" onclick="_navCall('openTeamsModal','${editionPath}');return false;">📋 Drużyny</a></li>
+      <li><a href="#" onclick="_navCall('openLineupsModal','${editionPath}');return false;">👥 Składy meczowe</a></li>
+      <li><a href="#" onclick="_navCall('openStatsModal','${editionPath}');return false;">📊 Statystyki drużyn</a></li>
+      <li><a href="#" onclick="_navCall('openTournamentStatsModal','${editionPath}');return false;">📈 Statystyki turnieju</a></li>
+      <li><a href="#lokalizacja" onclick="closeNav()">📍 Lokalizacja</a></li>`;
 
     const pageSectionLinks = isArchive2026
       ? archiveSectionLinks
       : isEditionPage
-        ? placeholderSectionLinks
+        ? editionSectionLinks
         : homeSectionLinks;
 
     return `

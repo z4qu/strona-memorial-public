@@ -334,7 +334,7 @@
 <button id="help-fab" aria-label="Pomoc" onclick="openHelpModal()">❓</button>
 <div id="team-tooltip" popover="auto"></div>
 
-<script src="/nav.js?v=16.06.12.26"></script>
+<script src="/nav.js?v=16.06.12.27"></script>
 <script>
   const IS_ARCHIVE_2026 = false; // kompatybilność ze wzorcem (tryb archiwum 2026 jest osobną stroną)
   const YEAR = Number((location.pathname.match(/memorial-(\d{4})/) || [])[1]) || new Date().getFullYear();
@@ -2136,6 +2136,7 @@ function isEmptyRow(row) { return !row || row.every(cell => !normalizeCell(cell)
         if (st.tournament.year === YEAR) {
           IS_ARCHIVE = false;
           scorersData = scorersFrom(st.scorers);
+          window._lineups = st.lineups || [];
           buildScorerGoalsByPlayer(scorersData); renderScorerTop3(scorersData); renderScorerModalTable(scorersData);
           await applyData(fromState(st), { eventDate: st.tournament.eventDate, name: st.tournament.name, location: st.location });
           renderAnnouncements(st.announcements);
@@ -2149,6 +2150,7 @@ function isEmptyRow(row) { return !row || row.every(cell => !normalizeCell(cell)
       const a = await ar.json();
       IS_ARCHIVE = true;
       scorersData = scorersFrom(a.parsed?.scorers);
+      window._lineups = a.parsed?.lineups || [];
       buildScorerGoalsByPlayer(scorersData); renderScorerTop3(scorersData); renderScorerModalTable(scorersData);
       await applyData(fromArchive(a), { eventDate: a.edition?.date, name: a.edition?.name, location: a.edition?.location });
       renderAnnouncements(a.edition?.announcements);
@@ -2190,7 +2192,14 @@ function isEmptyRow(row) { return !row || row.every(cell => !normalizeCell(cell)
   async function loadScorers() {}
 
   // Składy meczowe nie są publikowane
-  async function getLineupsData() { return []; }
+  // Składy z /t/state (turniej w toku) lub z archiwum; w modalu imię i nazwisko jako jedno pole
+  window._lineups = [];
+  async function getLineupsData() {
+    return (window._lineups || []).map(t => ({
+      name: t.name,
+      players: (t.players || []).map((p, i) => ({ lp: String(i + 1), firstName: typeof p === 'string' ? p : p.name, lastName: '' })),
+    }));
+  }
 
   // Odświeżanie co 30 s (bez SSE) – ETag oszczędza transfer
   function startSSE() {
@@ -2292,18 +2301,6 @@ function isEmptyRow(row) { return !row || row.every(cell => !normalizeCell(cell)
     setInterval(updateLiveBadge, 60_000);
   }
 
-  /* Składy meczowe nie są publikowane – ukryj pozycję w menu nav.js (menu powstaje asynchronicznie, więc z ponowieniem) */
-  function hideLineupsMenu() {
-    document.querySelectorAll('a[onclick*=openLineupsModal]').forEach(a => {
-      const li = a.closest('li');
-      (li || a).style.display = 'none';
-    });
-  }
-  hideLineupsMenu();
-  setTimeout(hideLineupsMenu, 0);
-  setTimeout(hideLineupsMenu, 300);
-  setTimeout(hideLineupsMenu, 1500);
-  window.addEventListener('load', hideLineupsMenu);
 
   /* ── Skracanie nagłówka po przewinięciu (mobile) - po zmniejszeniu zostaje ─── */
   let headerShrunk = false;

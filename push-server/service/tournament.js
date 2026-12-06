@@ -364,6 +364,9 @@ function createTournamentService({ db, repos, now = () => nowLocal(), hooks = {}
         winner: m.approved && m.winnerId ? nameOf.get(m.winnerId) || null : null, state: matchState(m, nowTs),
       })),
       scorers: matches.topScorers(tournamentId).map((s) => ({ name: s.name, team: s.teamName, total: s.total, byStage: s.byStage })),
+      // składy meczowe (tylko imiona i nazwiska zawodników — bez kontaktów), jak w edycji 2026
+      lineups: teams.listTeams(tournamentId, t.settings.teamLimit).filter((x) => !x.isReserve)
+        .map((x) => ({ name: x.name, players: teams.listPlayers(x.id).map((p) => p.name) })),
     };
     const etag = `"${crypto.createHash('sha1').update(JSON.stringify(state)).digest('hex')}"`;
     return { state, etag };
