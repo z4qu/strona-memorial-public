@@ -4,6 +4,7 @@ set -Eeuo pipefail
 
 APP_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_NAME="${COMPOSE_PROJECT_NAME:-strona-memorial}"
+export COMPOSE_PROJECT_NAME="$PROJECT_NAME"
 BUILD_CACHE_MAX_AGE="${BUILD_CACHE_MAX_AGE:-24h}"
 HEALTH_URL="${HEALTH_URL:-http://127.0.0.1:8082/}"
 API_HEALTH_URL="${API_HEALTH_URL:-http://127.0.0.1:8082/push-api/vapid-public-key}"
