@@ -73,3 +73,9 @@ Creates a DEMO tournament (12 teams, fictional data), using the first free year.
 - Health: `curl http://localhost:8082/push-api/vapid-public-key`.
 - Panel returns 401 after login: check `SITE_URL` (it must match the address in the browser) and `COOKIE_SECURE`.
 - Server tests: `cd push-server && npm ci && node --test`.
+
+## Forgejo and LXC 248 (images from a registry)
+
+On the homelab server the stack runs from prebuilt, clean images built by Forgejo Actions
+(`.forgejo/workflows/build.yml`); see `deploy/248/README.md`. The edition data (private data repository)
+is mounted read-only and never baked into an image. `deploy.sh` is not used there.

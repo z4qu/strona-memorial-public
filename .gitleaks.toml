@@ -1,0 +1,7 @@
+# Konfiguracja Gitleaks dla Forgejo Actions (skan 10 ostatnich commitów).
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Atrapy kluczy w testach logowania (wartości testowe, nie prawdziwe sekrety)"
+paths = ['''push-server/auth/auth\.test\.js''']

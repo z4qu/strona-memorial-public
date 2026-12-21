@@ -1,0 +1,190 @@
+# Memoriał (kod): testy, skan sekretów i budowa obrazów do rejestru Forgejo.
+# Obrazy są CZYSTE: nie zawierają danych edycji ani sekretów (dane edycji 2026 montuje się na serwerze
+# tylko do odczytu, patrz deploy/248/README.md). Wdrożenie na 248 jest ręczne; workflow nigdy nie łączy się z serwerem.
+# Nie używa akcji JS: checkout robi przez git, a budowę przez docker CLI.
+#
+# Wymagany sekret: REGISTRY_TOKEN (token użytkownika z uprawnieniem write:package; sekret na poziomie użytkownika).
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  REGISTRY: git.z4quuu.com
+  DOCKER_CLI_URL: https://download.docker.com/linux/static/stable/x86_64/docker-27.5.1.tgz
+  DOCKER_CLI_SHA256: 4f798b3ee1e0140eab5bf30b0edc4e84f4cdb53255a429dc3bbae9524845d640
+  COMPOSE_URL: https://github.com/docker/compose/releases/download/v2.32.4/docker-compose-linux-x86_64
+  COMPOSE_SHA256: ed1917fb54db184192ea9d0717bcd59e3662ea79db48bff36d3475516c480a6b
+
+jobs:
+  test:
+    name: Testy
+    runs-on: docker
+    timeout-minutes: 20
+    container:
+      image: node:24-bookworm
+    steps:
+      - name: Checkout
+        run: |
+          set -eu
+          git init -q .
+          git remote add origin "${{ github.server_url }}/${{ github.repository }}.git"
+          git -c http.extraheader="Authorization: token ${{ github.token }}" fetch -q --depth 1 origin "${{ github.sha }}"
+          git checkout -q FETCH_HEAD
+      - name: Docker CLI i Compose (tylko do walidacji compose, bez daemona)
+        run: |
+          set -eu
+          curl -fsSL -o /tmp/docker.tgz "$DOCKER_CLI_URL"
+          echo "$DOCKER_CLI_SHA256  /tmp/docker.tgz" | sha256sum -c -
+          tar -xzf /tmp/docker.tgz -C /tmp docker/docker
+          install -m 0755 /tmp/docker/docker /usr/local/bin/docker
+          mkdir -p /usr/local/lib/docker/cli-plugins
+          curl -fsSL -o /usr/local/lib/docker/cli-plugins/docker-compose "$COMPOSE_URL"
+          echo "$COMPOSE_SHA256  /usr/local/lib/docker/cli-plugins/docker-compose" | sha256sum -c -
+          chmod 0755 /usr/local/lib/docker/cli-plugins/docker-compose
+          docker compose version
+      - name: Wersja release (CHANGELOG.md)
+        run: |
+          set -eu
+          release="$(sed -n 's/^## \[\([0-9][0-9.]*\)\].*/\1/p' CHANGELOG.md | head -n 1)"
+          [ -n "$release" ] || { echo "Brak wydania ## [x.y.z] w CHANGELOG.md"; exit 1; }
+          echo "Wersja release: $release"
+      - name: Walidacja compose (repo i 248)
+        run: |
+          set -eu
+          docker compose config --quiet
+          : > deploy/248/.env
+          MEMORIAL_IMAGE_TAG=ci docker compose -f deploy/248/docker-compose.yml config --quiet
+          rm -f deploy/248/.env
+      - name: Składnia skryptów powłoki
+        run: bash -n deploy.sh deploy/248/apply-data.sh
+      - name: Zależności push-servera
+        run: npm ci --prefix push-server --no-audit --no-fund
+      - name: Testy push-servera
+        run: cd push-server && node --test
+      - name: Testy panelu
+        run: node --test admin/bracket-ascii.test.js
+      - name: Składnia skryptów panelu i strony
+        run: |
+          set -eu
+          for f in admin/lib.js admin/views/*.js nav.js sw.js historia-edycji.js; do node --check "$f"; done
+
+  gitleaks:
+    name: Gitleaks (10 ostatnich commitów)
+    runs-on: docker
+    timeout-minutes: 5
+    container:
+      image: ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+    steps:
+      - name: Checkout (10 ostatnich commitów)
+        run: |
+          set -eu
+          command -v git >/dev/null 2>&1 || apk add --no-cache git >/dev/null
+          git init -q .
+          git remote add origin "${{ github.server_url }}/${{ github.repository }}.git"
+          git -c http.extraheader="Authorization: token ${{ github.token }}" fetch -q --depth 11 --filter=blob:none origin "${{ github.sha }}"
+          git checkout -q FETCH_HEAD
+      - name: Skan bez wypisywania sekretów
+        run: gitleaks git --redact --no-banner --exit-code 1 --log-opts="-n 10" .
+
+  npm-audit:
+    name: npm audit (informacyjnie)
+    runs-on: docker
+    timeout-minutes: 10
+    continue-on-error: true
+    container:
+      image: node:24-bookworm
+    steps:
+      - name: Checkout
+        run: |
+          set -eu
+          git init -q .
+          git remote add origin "${{ github.server_url }}/${{ github.repository }}.git"
+          git -c http.extraheader="Authorization: token ${{ github.token }}" fetch -q --depth 1 --filter=blob:none origin "${{ github.sha }}"
+          git sparse-checkout set --cone push-server
+          git checkout -q FETCH_HEAD
+      - name: Raport zagrożeń high i critical
+        run: |
+          set -eu
+          npm ci --prefix push-server --ignore-scripts --no-audit --no-fund
+          npm audit --prefix push-server --audit-level=high
+
+  images:
+    name: Budowa i push obrazów
+    needs: [test, gitleaks]
+    if: github.event_name != 'pull_request'
+    runs-on: docker
+    timeout-minutes: 30
+    container:
+      image: docker:27-cli
+    steps:
+      - name: Checkout
+        run: |
+          set -eu
+          apk add --no-cache git >/dev/null
+          git init -q .
+          git remote add origin "${{ github.server_url }}/${{ github.repository }}.git"
+          git -c http.extraheader="Authorization: token ${{ github.token }}" fetch -q --depth 1 --filter=blob:none origin "${{ github.sha }}"
+          git checkout -q FETCH_HEAD
+      - name: Logowanie do rejestru
+        env:
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        run: |
+          if [ -z "$REGISTRY_TOKEN" ]; then
+            echo "BŁĄD: brak sekretu REGISTRY_TOKEN (sekret użytkownika, uprawnienie write:package)."
+            exit 1
+          fi
+          printf '%s' "$REGISTRY_TOKEN" | docker login "$REGISTRY" -u "${{ github.repository_owner }}" --password-stdin
+      - name: Budowa obrazów
+        run: |
+          set -eu
+          release="$(sed -n 's/^## \[\([0-9][0-9.]*\)\].*/\1/p' CHANGELOG.md | head -n 1)"
+          [ -n "$release" ] || { echo "Brak wydania w CHANGELOG.md"; exit 1; }
+          sha="${{ github.sha }}"
+          tag="$release-$(printf '%s' "$sha" | cut -c1-7)"
+          base="$REGISTRY/${{ github.repository_owner }}"
+          echo "TAG=$tag" | tee /tmp/build.env
+          labels="--label org.opencontainers.image.version=$release --label org.opencontainers.image.revision=$sha --label org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}"
+          docker build --pull $labels -f Dockerfile \
+            -t "$base/strona-memorial-web:$tag" -t "$base/strona-memorial-web:sha-$sha" .
+          docker build --pull $labels -f push-server/Dockerfile \
+            -t "$base/strona-memorial-push:$tag" -t "$base/strona-memorial-push:sha-$sha" push-server
+      - name: Szybki test uruchomienia obrazów
+        run: |
+          set -eu
+          . /tmp/build.env
+          base="$REGISTRY/${{ github.repository_owner }}"
+          docker run --rm --add-host push-server:127.0.0.1 --entrypoint nginx "$base/strona-memorial-web:$TAG" -t
+          # tymczasowe klucze VAPID tylko na czas testu (generator z obrazu, nic nie jest wypisywane ani zapisywane w repo)
+          docker run --rm --entrypoint node "$base/strona-memorial-push:$TAG" scripts/generate-keys.js > /tmp/smoke.env
+          printf "VAPID_EMAIL=mailto:ci@example.invalid\nSITE_URL=http://127.0.0.1:8082\nCOOKIE_SECURE=0\n" >> /tmp/smoke.env
+          docker run -d --name smoke-push --env-file /tmp/smoke.env "$base/strona-memorial-push:$TAG" >/dev/null
+          rm -f /tmp/smoke.env
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            [ "$(docker inspect -f '{{.State.Status}}' smoke-push)" = running ] || break
+            docker exec smoke-push wget -q -O /dev/null http://127.0.0.1:3001/vapid-public-key && { echo "push-server odpowiada"; docker rm -f smoke-push >/dev/null; exit 0; }
+            sleep 2
+          done
+          docker logs smoke-push 2>&1 | tail -n 20 | sed 's/[A-Za-z0-9_-]\{40,\}/[ukryte]/g'
+          docker rm -f smoke-push >/dev/null
+          exit 1
+      - name: Push
+        run: |
+          set -eu
+          . /tmp/build.env
+          base="$REGISTRY/${{ github.repository_owner }}"
+          for image in web push; do
+            docker push "$base/strona-memorial-$image:$TAG"
+            docker push "$base/strona-memorial-$image:sha-${{ github.sha }}"
+          done
+          echo "Wypchnięto tag $TAG:"
+          for image in web push; do
+            docker image inspect --format '{{index .RepoDigests 0}}' "$base/strona-memorial-$image:$TAG"
+          done

@@ -1,0 +1,48 @@
+# Memoriał na LXC 248: tylko gotowe obrazy z rejestru Forgejo, bez budowania.
+# Plik kopiuje się do /opt/strona-memorial/ razem z .env (nazwy zmiennych: deploy/248/README.md).
+# Nazwa projektu zostaje `strona-memorial` (jak dotychczas), żeby nie powstały zdublowane kontenery.
+name: strona-memorial
+
+services:
+  web:
+    image: git.z4quuu.com/z4quuu/strona-memorial-web:${MEMORIAL_IMAGE_TAG:?ustaw MEMORIAL_IMAGE_TAG w .env}
+    depends_on:
+      - push-server
+    ports:
+      - "${WEB_BIND_ADDRESS:-0.0.0.0}:${APP_PORT:-8082}:8080"
+    volumes:
+      # Dane edycji 2026 z repozytorium danych (tylko odczyt; wypełnia je deploy/248/apply-data.sh)
+      - /mnt/docker_backup/docker/248/strona-memorial/data/editions-data:/usr/share/nginx/html/assets/data/editions:ro
+      - /mnt/docker_backup/docker/248/strona-memorial/data/editions:/usr/share/nginx/html/assets/editions:ro
+      - /mnt/docker_backup/docker/248/strona-memorial/data/pdf:/usr/share/nginx/html/assets/pdf:ro
+      - /mnt/docker_backup/docker/248/strona-memorial/data/overlay/raport-memorial-2026.html:/usr/share/nginx/html/assets/raport-memorial-2026.html:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  push-server:
+    image: git.z4quuu.com/z4quuu/strona-memorial-push:${MEMORIAL_IMAGE_TAG:?ustaw MEMORIAL_IMAGE_TAG w .env}
+    env_file:
+      - path: ./.env
+        required: true
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3001
+      DATA_DIR: /app/data
+      NODE_ENV: production
+    volumes:
+      # Baza turnieju (SQLite), subskrypcje push i backupy bazy; zapisuje UID/GID 1000:1000
+      - /mnt/docker_backup/docker/248/strona-memorial/push-data:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped

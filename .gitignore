@@ -40,3 +40,6 @@ node_modules/
 .env
 .env.*
 !.env.example
+
+# Konfiguracja wdrożenia na 248 (sekrety)
+deploy/248/.env
