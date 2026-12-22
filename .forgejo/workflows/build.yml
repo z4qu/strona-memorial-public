@@ -153,9 +153,9 @@ jobs:
           echo "TAG=$tag" | tee /tmp/build.env
           labels="--label org.opencontainers.image.version=$release --label org.opencontainers.image.revision=$sha --label org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}"
           docker build --pull $labels -f Dockerfile \
-            -t "$base/strona-memorial-web:$tag" -t "$base/strona-memorial-web:sha-$sha" .
+            -t "$base/strona-memorial-web:$tag" .
           docker build --pull $labels -f push-server/Dockerfile \
-            -t "$base/strona-memorial-push:$tag" -t "$base/strona-memorial-push:sha-$sha" push-server
+            -t "$base/strona-memorial-push:$tag" push-server
       - name: Szybki test uruchomienia obrazów
         run: |
           set -eu
@@ -182,8 +182,16 @@ jobs:
           base="$REGISTRY/${{ github.repository_owner }}"
           for image in web push; do
             docker push "$base/strona-memorial-$image:$TAG"
-            docker push "$base/strona-memorial-$image:sha-${{ github.sha }}"
           done
+          # Sama wersja i latest tylko z main, żeby build z gałęzi ich nie nadpisał
+          if [ "${{ github.ref }}" = refs/heads/main ]; then
+            for image in web push; do
+              for alias in "${TAG%-*}" latest; do
+                docker tag "$base/strona-memorial-$image:$TAG" "$base/strona-memorial-$image:$alias"
+                docker push "$base/strona-memorial-$image:$alias"
+              done
+            done
+          fi
           echo "Wypchnięto tag $TAG:"
           for image in web push; do
             docker image inspect --format '{{index .RepoDigests 0}}' "$base/strona-memorial-$image:$TAG"

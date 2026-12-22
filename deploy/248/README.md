@@ -12,7 +12,7 @@ CI nigdy nie łączy się z serwerem. Obrazy nie zawierają danych edycji ani se
 | `git.z4quuu.com/z4quuu/strona-memorial-push` | push-server (Node 24), baza turnieju SQLite | 3001 | UID/GID 1000:1000 (node) |
 
 Tag: `<wersja>-<sha7>`, np. `2.0.0-96c4b08`. Wersja to najnowsze wydanie w `CHANGELOG.md`, `sha7` to początek commitu.
-Dodatkowo każdy obraz ma tag `sha-<pełny commit>`. Do wdrożenia używaj tagu `<wersja>-<sha7>` (jest niezmienny w praktyce).
+Build z `main` dodaje tagi `<wersja>` i `latest`, nadpisywane przy kolejnych buildach. Do wdrożenia używaj tagu `<wersja>-<sha7>` (jest niezmienny w praktyce).
 Aktualny tag zobaczysz w logu ostatniego przebiegu workflow („Wypchnięto tag …”).
 
 ## Układ na serwerze
