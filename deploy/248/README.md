@@ -36,10 +36,10 @@ Compose używa pełnych ścieżek bind mount (bez `./` i wolumenów Dockera).
 Plik `/opt/strona-memorial/.env` ładuje push-server oraz compose (`MEMORIAL_IMAGE_TAG`, `WEB_BIND_ADDRESS`, `APP_PORT`).
 - Compose: `MEMORIAL_IMAGE_TAG` (wymagany), `WEB_BIND_ADDRESS` (domyślnie `0.0.0.0`), `APP_PORT` (domyślnie `8082`).
 - Push-server: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_EMAIL`, `SITE_URL`, `ADMIN_ORIGINS` (opcjonalnie),
-  `COOKIE_SECURE` (opcjonalnie, `0` tylko do testów po HTTP), `TOURNAMENT_TZ`, `STATS_API_KEY`,
-  `CF_TURNSTILE_SECRET`, `FEEDBACK_SCRIPT_URL`, `FEEDBACK_TOKEN`, `PHOTOS_URL_1`, `PHOTOS_URL_2`,
-  oraz (tylko stara edycja 2026) `CSV_URL`, `SCORERS_CSV_URL`, `TEAMS_CSV_URL`, `LINEUPS_CSV_URL`,
-  `TOURNAMENT_START`, `FINAL_APPROX_START`, `POLL_INTERVAL_MS`. Szablon dla 248: `deploy/248/.env.example`, opis zmiennych: `push-server/.env.example`.
+  `COOKIE_SECURE` (opcjonalnie, `0` tylko do testów po HTTP), `TOURNAMENT_TZ`,
+  `CF_TURNSTILE_SECRET`, `FEEDBACK_SCRIPT_URL`, `FEEDBACK_TOKEN`,
+  oraz (tylko stara edycja 2026) `CSV_URL`, `SCORERS_CSV_URL`, `TEAMS_CSV_URL`, `LINEUPS_CSV_URL`.
+  Szablon dla 248: `deploy/248/.env.example`, opis zmiennych: `push-server/.env.example`.
 
 **Nie zmieniaj kluczy VAPID**, jeśli są subskrybenci powiadomień: po zmianie subskrypcje przestają działać.
 Weź je z dotychczasowego `push-server/.env`.

@@ -29,7 +29,6 @@ Site: <http://localhost:8082>, admin panel: <http://localhost:8082/admin/>.
 | `SITE_URL` | Site address (the allowed `Origin` of the panel is derived from it) |
 | `ADMIN_ORIGINS` | Extra allowed panel origins, comma separated (optional) |
 | `COOKIE_SECURE` | `0` only for testing over HTTP; by default the session cookie is `Secure` |
-| `STATS_API_KEY` | Key for statistics and test notifications (`docs/scripts/push-admin.sh`) |
 | `TOURNAMENT_TZ` | Tournament time zone (default `Europe/Warsaw`) |
 | `CF_TURNSTILE_SECRET`, `FEEDBACK_*` | Site feedback form (optional) |
 | `CSV_URL` and related | Only for the old Google Sheets edition (optional) |
