@@ -39,7 +39,7 @@ Plik `/opt/strona-memorial/.env` ładuje push-server oraz compose (`MEMORIAL_IMA
   `COOKIE_SECURE` (opcjonalnie, `0` tylko do testów po HTTP), `TOURNAMENT_TZ`, `STATS_API_KEY`,
   `CF_TURNSTILE_SECRET`, `FEEDBACK_SCRIPT_URL`, `FEEDBACK_TOKEN`, `PHOTOS_URL_1`, `PHOTOS_URL_2`,
   oraz (tylko stara edycja 2026) `CSV_URL`, `SCORERS_CSV_URL`, `TEAMS_CSV_URL`, `LINEUPS_CSV_URL`,
-  `TOURNAMENT_START`, `FINAL_APPROX_START`, `POLL_INTERVAL_MS`. Pełny szablon: `push-server/.env.example`.
+  `TOURNAMENT_START`, `FINAL_APPROX_START`, `POLL_INTERVAL_MS`. Szablon dla 248: `deploy/248/.env.example`, opis zmiennych: `push-server/.env.example`.
 
 **Nie zmieniaj kluczy VAPID**, jeśli są subskrybenci powiadomień: po zmianie subskrypcje przestają działać.
 Weź je z dotychczasowego `push-server/.env`.

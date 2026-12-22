@@ -1,6 +1,7 @@
 # Memoriał na LXC 248: tylko gotowe obrazy z rejestru Forgejo, bez budowania.
 # Plik kopiuje się do /opt/strona-memorial/ razem z .env (nazwy zmiennych: deploy/248/README.md).
 # Nazwa projektu zostaje `strona-memorial` (jak dotychczas), żeby nie powstały zdublowane kontenery.
+# Obrazy wybiera MEMORIAL_IMAGE_TAG z .env (szablon: deploy/248/.env.example): <wersja>-<sha7>, nie latest.
 name: strona-memorial
 
 services:
